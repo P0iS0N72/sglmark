@@ -1,0 +1,201 @@
+/* Партионный учёт, Меркурий, меню пользователя, история, поле со списком. Порядок файлов важен — см. BUNDLES в tools/build_static.py */
+/* ПАРТИОННЫЙ УЧЁТ — раздел «Партии КМ»
+   Две формы рядом одинакового строения и таблица резерва под ними. */
+
+/* Раскладка двух форм. Карточка лежит внутри колонки, а не является ею:
+   иначе «.card + .card» опускает вторую карточку. Колонки одной высоты,
+   кнопки прижаты к низу; высота тела — через flex, а не height:100%
+   (иначе тело вылезает за .card с overflow:hidden). */
+.pn-forms{gap:18px;margin-bottom:18px;align-items:flex-start}
+.pn-forms>.col{display:flex}
+.pn-card{display:flex;flex-direction:column;flex:1 1 auto;width:100%}
+.pn-card>.card-b{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.pn-card>.card-b>.btn{margin-top:auto;width:100%;justify-content:center}
+/* Шапки одинаковой высоты независимо от длины названия. */
+.pn-card>.card-h{min-height:52px}
+
+/* Товарная группа подставляется по GTIN и не редактируется: ГИС МТ
+   сверяет её с кодом товара сама. */
+.pn-pg{font-size:11.5px;margin-top:6px;min-height:17px;line-height:1.45;color:var(--text-muted)}
+.pn-pg b{color:var(--text)}
+.pn-pg.bad,.pn-pg .err{color:var(--red)}
+.pn-pg .ok{color:var(--green)}
+
+/* Схема номера партии — три группы данных подряд. */
+.pn-fmt{font-size:11px;color:var(--text-dim);margin:0 0 14px;line-height:1.6}
+.pn-fmt b{display:block;color:var(--text-muted);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
+
+.pn-fmt-note{display:block}
+
+/* Строка результата постоянной высоты — форма не подпрыгивает. */
+.pn-res{font-size:11.5px;margin-top:8px;min-height:17px;line-height:1.45}
+.pn-res .ok{color:var(--green)}
+.pn-res .err{color:var(--red)}
+.pn-res .warn{color:var(--yellow)}
+
+/* Компактное поле для панели в шапке карточки. */
+.inp-sm{padding:7px 10px;font-size:12px;height:auto}
+
+/* Шапка карточки ВСД и партий: заголовок и отметка об обновлении — первой
+   строкой, фильтры — второй. */
+.pn-card-h,.card-h:has(.pn-tools){flex-wrap:wrap}
+
+/* Фильтры — отдельной строкой: в одну с заголовком помещаются только на широком экране. */
+.pn-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex-basis:100%;margin-top:10px}
+/* Единая высота элементов панели — по самому высокому, полю даты. */
+.pn-tools>*{height:38px;min-height:38px;box-sizing:border-box}
+.pn-tools .inp,.pn-tools .inp-sm,.pn-tools select,.pn-tools input{
+  padding-top:0;padding-bottom:0;line-height:38px
+}
+.pn-tools input[type="date"]::-webkit-datetime-edit{padding:0}
+.pn-tools input[type="date"]::-webkit-calendar-picker-indicator{margin:0;padding:0}
+.pn-tools .btn{padding-top:0;padding-bottom:0}
+.pn-tools .inp-sm{width:240px}
+.pn-tools .btn-sm{padding:6px;justify-content:center;width:var(--ctl-s);height:var(--ctl-s);min-height:var(--ctl-s)}
+.pn-tools .btn-sm .ic{margin:0}
+
+.pn-count{
+  font-size:11px;font-weight:600;color:var(--text-dim);
+  padding:2px 7px;border-radius:99px;background:var(--bg3);margin-left:7px
+}
+/* Пустой счётчик — плашка размером с тире; убираем вовсе. */
+.pn-count:empty{display:none}
+
+/* Таблица ВСД — общая типографика таблиц, здесь только выравнивание. */
+.pn-tbl td{vertical-align:middle}
+.pn-num{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.pn-num .g1{color:var(--text-muted)}
+.pn-num .g2{color:var(--accent2)}
+.pn-num .g3{color:var(--text);font-weight:600}
+.pn-gtin{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);white-space:nowrap}
+.pn-empty{padding:26px 18px;text-align:center;color:var(--text-muted);font-size:12.5px}
+.pn-empty i.ic{display:block;margin:0 auto 10px;width:26px;height:26px;opacity:.35}
+
+@media(max-width:900px){
+  .pn-tools{flex-wrap:wrap}
+  .pn-tools .inp-sm{width:100%}
+  /* Карточки друг под другом — кнопки по низу не прижимаем. */
+  .pn-card>.card-b>.btn{margin-top:0}
+}
+
+/* МЕРКУРИЙ — список площадок производства
+   Строка: название и GUID. Первая строка — площадка по умолчанию. */
+.vt-site{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.vt-site .vt-name{flex:0 0 200px}
+.vt-site .vt-guid{flex:1;min-width:0}
+.vt-site .btn{flex:0 0 auto;padding:6px;width:32px;justify-content:center;height:var(--ctl-m);min-height:var(--ctl-m)}
+.vt-site .btn .ic{margin:0}
+@media(max-width:700px){
+  .vt-site{flex-wrap:wrap}
+  .vt-site .vt-name{flex:1 1 100%}
+}
+
+/* МЕНЮ ПОЛЬЗОВАТЕЛЯ (правый верхний угол)
+   Устроено как панель уведомлений: то же позиционирование и анимация. */
+/* Меню стоит последним в шапке, у самого правого края. */
+.um-wrap{position:relative;display:inline-flex;margin-left:2px}
+
+/* Кнопка оформлена как соседние кнопки шапки — видно, что она нажимается. */
+.um-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  height:32px;padding:0 11px;box-sizing:border-box;
+  border:1px solid var(--border2);border-radius:var(--r);
+  background:var(--surface2);color:var(--text-muted);
+  font-size:14px;font-weight:600;line-height:1;letter-spacing:.01em;
+  cursor:pointer;transition:all .18s ease
+}
+.um-btn:hover{color:var(--text);border-color:var(--accent);transform:translateY(-1px)}
+.um-btn[aria-expanded="true"]{color:var(--text);border-color:var(--accent);background:var(--surface)}
+
+/* Значок пользователя слегка увеличивается при наведении. */
+.um-ava{width:16px;height:16px;color:var(--accent);
+  transition:transform .2s cubic-bezier(.34,1.4,.64,1)}
+.um-btn:hover .um-ava{transform:scale(1.12)}
+
+.um-caret{width:13px;height:13px;opacity:.55;transition:transform .2s ease}
+.um-btn[aria-expanded="true"] .um-caret{transform:rotate(180deg);opacity:.9}
+
+.um-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:60;background:var(--surface);border:1px solid var(--border);box-shadow:0 2px 6px rgba(0,0,0,.08),0 14px 34px rgba(0,0,0,.16);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s ease,transform .16s ease,visibility .16s;min-width:250px;padding:8px;border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.um-menu.open{opacity:1;visibility:visible;transform:none}
+
+.um-item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:9px 11px;border:none;border-radius:var(--r);background:none;
+  color:var(--text);font-size:14px;font-weight:500;text-align:left;cursor:pointer;
+  transition:background .14s ease,color .14s ease
+}
+.um-item:hover{background:var(--surface2)}
+.um-item .ic{width:17px;height:17px;color:var(--text-muted)}
+.um-item:hover .ic{color:var(--accent)}
+/* Выход отделён чертой: действие необратимое и стоит особняком от настроек. */
+.um-exit{margin-top:4px;border-top:1px solid var(--border);border-radius:0 0 var(--r) var(--r)}
+.um-exit:hover{color:var(--red)}
+.um-exit:hover .ic{color:var(--red)}
+
+/* ТАБЛИЦЫ ИСТОРИИ — поведение при изменении ширины окна
+   Статус, количество и дата не сжимаются, уступает наименование;
+   ниже рабочей ширины таблица прокручивается внутри .tw. */
+.tbl-hist{min-width:900px}
+.tbl-hist td:not(.trunc),.tbl-hist th:not(:nth-child(3)){white-space:nowrap}
+.tbl-hist .trunc{min-width:260px}
+
+/* Отметка о времени обновления — справа в строке заголовка карточки. */
+.pn-sync{font-size:11px;color:var(--text-dim);white-space:nowrap;margin-left:auto}
+
+/* ПОЛЕ С ВЫПАДАЮЩИМ СПИСКОМ (номер ВСД при вводе в оборот)
+   Не <datalist>: он фильтрует подсказки по введённому, и при заполненном
+   поле в списке остаётся один пункт. Свой список показывает все документы. */
+.cb-wrap{position:relative}
+.cb-wrap .inp{padding-right:38px}
+
+.cb-caret{
+  position:absolute;top:50%;right:6px;transform:translateY(-50%);
+  width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
+  border:none;border-radius:6px;background:none;cursor:pointer;
+  color:var(--text-dim);transition:color .15s ease,background .15s ease
+}
+.cb-caret:hover{color:var(--text);background:var(--surface2)}
+.cb-caret .ic{width:15px;height:15px}
+
+.cb-menu{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:40;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 28px rgba(0,0,0,.14);
+  padding:4px;max-height:240px;overflow-y:auto;display:none
+}
+.cb-menu.open{display:block}
+
+.cb-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  padding:8px 10px;border:none;border-radius:6px;background:none;cursor:pointer;
+  text-align:left;transition:background .14s ease
+}
+.cb-item:hover{background:var(--surface2)}
+.cb-num{font-family:var(--mono);font-size:11.5px;color:var(--text)}
+.cb-note{font-size:11px;color:var(--text-dim);white-space:nowrap}
+
+/* Фильтр по дате производства: кнопка сброса абсолютно по центру рамки,
+   как бы браузер (Яндекс, локаль) ни растягивал поле даты. */
+.date-flt{position:relative;display:inline-flex;align-items:center;gap:4px;height:34px;box-sizing:border-box;
+  padding:0 34px 0 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;flex-shrink:0;white-space:nowrap}
+.date-flt-ic{font-size:12px;line-height:1;flex:0 0 auto}
+.date-flt input{flex:0 0 auto;width:130px;margin:0;padding:0 2px;border:none;background:transparent;color:var(--text);font:inherit;outline:none;box-sizing:border-box;height:calc(var(--ctl-m) - 6px);font-size:13px}
+.date-flt-clr{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:1px solid var(--border2);background:var(--surface2);color:var(--text-muted);cursor:pointer;box-sizing:border-box;width:24px;height:24px;border-radius:7px}
+.date-flt-clr:hover{color:var(--text);filter:brightness(1.05)}
+.date-flt-clr .ic{width:12px;height:12px;margin:0}
+
+/* Строка выбора пользователя (userPickRow в app.js). Сброс text-transform/
+   letter-spacing — внутри .field подписи капсом с разрядкой. */
+.user-pick{display:flex!important;align-items:center;gap:10px;padding:6px 6px;margin:0!important;border-radius:6px;cursor:pointer;
+  font-size:13px;font-weight:500;color:var(--text)!important;text-transform:none!important;letter-spacing:normal!important;min-width:0}
+.user-pick:hover{background:var(--surface2)}
+.user-pick input{flex:0 0 auto;width:15px;height:15px;margin:0;cursor:pointer;accent-color:var(--accent)}
+.user-pick-t{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.user-pick-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Панели фильтров во всех разделах одной высоты; !important перекрывает
+   inline-отступы. */
+.flt-bar{align-items:center;flex-wrap:wrap}
+.flt-bar :is(.inp,.btn,select,input:not([type=checkbox]):not([type=radio])):not(.date-flt *){height:34px;min-height:34px;box-sizing:border-box;padding-top:0;padding-bottom:0;font-size:12px;line-height:normal}
+.flt-bar .btn:not(.date-flt *){display:inline-flex;align-items:center}
+.flt-bar .date-flt{height:var(--ctl-m);border-radius:var(--ctl-rm)}

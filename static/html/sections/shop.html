@@ -1,0 +1,163 @@
+<!-- МАГАЗИН (роль «shop»): сканирование кодов и отчёт о выводе из оборота.
+     Без подписи и устройств: отчёт сохраняется на сервере, отправляет его в
+     ГИС МТ администратор (меню «Отчёты магазинов»). См. shop.js. -->
+<!-- ГЛАВНАЯ МАГАЗИНА: плитки, как у оператора (shopHomeRender в shop.js).
+     Бокового меню у магазина нет — режим op-kiosk без полного экрана. -->
+<div class="section" id="s-shop-home">
+  <div class="oph-hero">
+    <div class="oph-when"><div class="oph-date" id="shhDate"></div><div class="oph-wd" id="shhWeekday"></div></div>
+    <div class="oph-clock" id="shhClock">--:--</div>
+  </div>
+  <div class="oph-main">
+    <button type="button" class="oph-hero-tile oph-c-violet" onclick="nav('shop')">
+      <span class="oph-wm"><i class="ic ic-undo"></i></span>
+      <span class="oph-ic"><i class="ic ic-undo"></i></span>
+      <span class="oph-t">Вывод из оборота</span>
+      <span class="oph-s">Новый отчёт: сканирование кодов, причина и дата</span>
+      <span class="oph-stat" id="shhStatNew"></span>
+    </button>
+    <button type="button" class="oph-hero-tile oph-c-teal" onclick="nav('shop-check')">
+      <span class="oph-wm"><i class="ic ic-km-check"></i></span>
+      <span class="oph-ic"><i class="ic ic-km-check"></i></span>
+      <span class="oph-t">Проверка КМ</span>
+      <span class="oph-s">Статус в ГИС МТ, производитель и срок годности</span>
+      <span class="oph-stat">Сканируйте списком · выгрузка в CSV</span>
+    </button>
+    <button type="button" class="oph-hero-tile oph-c-blue" onclick="shopRepsOpen('')">
+      <span class="oph-wm"><i class="ic ic-clipboard-check"></i></span>
+      <span class="oph-ic"><i class="ic ic-clipboard-check"></i></span>
+      <span class="oph-t">Мои отчёты</span>
+      <span class="oph-s">Сохранённые отчёты и статус отправки в ГИС МТ</span>
+      <span class="oph-stat" id="shhStatReps"></span>
+    </button>
+  </div>
+</div>
+
+<!-- ПРОВЕРКА КОДА МАРКИРОВКИ — только DataMatrix; список проверок
+     (shopCk* в shop.js), карточка кода — ckHtml в insights.js -->
+<div class="section" id="s-shop-check">
+  <div class="ckx-hero">
+    <span class="ckx-wm" aria-hidden="true"><i class="ic ic-km-check"></i></span>
+    <div class="ckx-head">
+      <span class="ckx-ic"><i class="ic ic-km-check"></i></span>
+      <div class="ckx-tt">
+        <b>Проверка кода маркировки</b>
+        <span>Сканируйте коды подряд — у каждого появится статус в ГИС МТ. Нажмите на строку, чтобы открыть подробности.</span>
+      </div>
+    </div>
+    <form class="ckx-scan" onsubmit="event.preventDefault();shopCkGo()">
+      <span class="ckx-scan-ic"><i class="ic ic-barcode"></i></span>
+      <input class="inp ckx-inp" id="shCkQ" placeholder="Отсканируйте DataMatrix — проверка запустится сама" autocomplete="off" spellcheck="false" aria-label="Код маркировки DataMatrix">
+      <span class="ckx-live"><i></i>готов</span>
+    </form>
+    <div class="ckx-tags"><span><i class="ic ic-qr"></i>Только DataMatrix</span><span><i class="ic ic-satellite"></i>ГИС МТ и «Честный ЗНАК»</span><span><i class="ic ic-download"></i>Выгрузка в CSV</span></div>
+    <div class="ckx-msg" id="shCkMsg" role="alert"></div>
+  </div>
+  <div class="card sh-ck-hist">
+    <div class="card-h"><div class="card-t"><i class="ic ic-clipboard-check"></i> Проверенные коды</div>
+      <div class="sh-tools"><span class="sr-cnt" id="shCkCnt"></span>
+        <button type="button" class="btn btn-g btn-sm" id="shCkCsv" onclick="shopCkCsv()" style="display:none"><i class="ic ic-download"></i> CSV</button>
+        <button type="button" class="btn btn-g btn-sm" id="shCkClr" onclick="shopCkHistClear()" style="display:none">Очистить</button></div></div>
+    <div class="sh-ck-sum" id="shCkSum"></div>
+    <div class="sh-ck-list" id="shCkHist"></div>
+  </div>
+</div>
+
+<!-- НОВЫЙ ОТЧЁТ МАГАЗИНА — рабочий экран «сначала скан»:
+     панель параметров → крупный сканер со счётчиком → список кодов →
+     закреплённая снизу панель итога с «Сохранить». См. shop.js. -->
+<div class="section" id="s-shop">
+  <div class="sw">
+    <!-- Параметры отчёта: причина, дата, место деятельности -->
+    <div class="sw-top">
+      <div class="sw-id">
+        <span class="sw-id-ic"><i class="ic ic-undo"></i></span>
+        <div class="sw-id-t"><b>Новый отчёт</b><span>о выводе из оборота</span></div>
+      </div>
+      <div class="sw-fields">
+        <div class="field sw-f-act"><label for="shActionBtn">Причина вывода</label>
+          <!-- Нативные список/календарь не используем: пока их окно открыто, нажатия
+               сканера уходят браузеру (горячие клавиши, инструменты разработчика).
+               Выбор — во всплывающей панели страницы (shopPickAction/shopPickDate). -->
+          <button type="button" class="inp sw-pick" id="shActionBtn" onclick="shopPickAction(this)" aria-haspopup="listbox"><span id="shActionTxt">Фасовка</span><i class="ic ic-down"></i></button>
+          <!-- Причины заполняет shopPop() из WD_RULES (app/core/withdraw_rules.py) -->
+          <select id="shAction" hidden tabindex="-1" aria-hidden="true" aria-label="Причина вывода" onchange="shopActionChanged()"></select></div>
+        <div class="field sw-f-date"><label for="shDateBtn">Дата вывода</label><button type="button" class="inp sw-pick" id="shDateBtn" onclick="shopPickDate(this)"><span id="shDateTxt"></span><i class="ic ic-calendar"></i></button><input type="hidden" id="shDate"></div>
+        <div class="field sw-f-other" id="shOtherWrap" style="display:none"><label for="shOther">Описание причины</label><input class="inp" id="shOther" maxlength="1024"></div>
+      </div>
+    </div>
+    <!-- Место деятельности — отдельная карточка, в одной колонке со счётчиком -->
+    <div class="sw-place">
+      <div class="sh-place" id="shPlace"></div>
+      <!-- Для продаж ГИС МТ требует КПП и ФИАС ID — из учётной записи -->
+      <div class="sw-mod" id="shModRow" title="Место деятельности — из учётной записи магазина">
+        <span><em>КПП</em><b class="tm" id="shKpp"></b></span>
+        <span><em>ФИАС</em><b class="tm" id="shFias"></b></span>
+      </div>
+    </div>
+
+    <!-- Сканер и счётчик -->
+    <div class="sw-scanrow">
+      <div class="sw-scanbox">
+        <div class="sh-scan">
+          <span class="sh-scan-ic"><i class="ic ic-qr"></i></span>
+          <input class="inp" id="shInput" placeholder="Сканируйте код маркировки…" autocomplete="off" spellcheck="false" aria-label="Код маркировки">
+          <span class="sh-scan-live"><i></i>готов</span>
+        </div>
+        <div class="co-avail" id="shAvailMsg" style="display:none"></div>
+        <div id="shRes" class="sh-res"></div>
+        <div class="sw-hints">
+          <span><i class="ic ic-stack"></i> Разные товары одной товарной группы</span>
+          <span class="sh-price-note" id="shPriceNote" style="display:none"><i class="ic ic-coins"></i> Цена — из карточки товара; нет цены — впишите в таблице</span>
+        </div>
+      </div>
+      <div class="sw-count">
+        <b id="shCnt">0</b><span id="shCntT">кодов</span>
+        <div class="sh-pg" id="shPg"></div>
+      </div>
+    </div>
+
+    <!-- Список кодов -->
+    <div class="card sw-list">
+      <div class="sw-list-h">
+        <div class="sw-list-t"><i class="ic ic-clipboard"></i> Отсканированные коды</div>
+        <div class="sh-prods" id="shProds"></div>
+      </div>
+      <div class="sh-list-wrap" id="shListWrap" style="display:none">
+        <table class="tbl sh-tbl no-rt"><thead><tr><th class="tc" style="width:56px">№</th><th>Товар</th><th class="sh-col-code" style="width:340px">Код</th><th class="tc" style="width:100px">Вес, кг</th><th class="tc sh-col-price" style="width:140px">Цена, ₽</th><th style="width:56px"></th></tr></thead><tbody id="shTB"></tbody></table>
+      </div>
+      <div class="sh-empty" id="shEmpty">
+        <span class="sh-empty-art"><i class="ic ic-qr"></i><span class="sh-empty-line"></span></span>
+        <b>Список пуст</b><span>Наведите сканер на код маркировки — коды появятся здесь</span>
+      </div>
+    </div>
+
+    <!-- Итог и действия — закреплены внизу экрана -->
+    <div class="sw-bar">
+      <div class="sw-stats">
+        <div class="sw-stat"><b id="shStGoods">0</b><span>товаров</span></div>
+        <div class="sw-stat"><b id="shStKg">—</b><span>кг</span></div>
+        <div class="sw-stat sh-stat-sum"><b id="shStSum">—</b><span>сумма, ₽</span></div>
+      </div>
+      <div class="sw-actions">
+        <button type="button" class="btn btn-g sw-clear" onclick="shopClear()"><i class="ic ic-broom"></i><span>Очистить</span></button>
+        <button type="button" class="btn btn-p sw-save sh-save" id="shSaveBtn" onclick="shopSave()"><i class="ic ic-save"></i> Сохранить отчёт</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- МАГАЗИН: «Мои отчёты» — отдельный пункт меню -->
+<div class="section" id="s-shop-reps">
+  <div class="card sh-card">
+    <div class="card-h">
+      <div class="card-t"><i class="ic ic-clipboard-check"></i> Мои отчёты</div>
+      <div class="sh-tools">
+        <span class="sr-cnt" id="shRepCnt"></span>
+        <div class="um-seg sh-seg" id="shRepSeg"><button type="button" class="on" data-v="" onclick="shopRepFilter(this)">Все</button><button type="button" data-v="new" onclick="shopRepFilter(this)">Ожидают</button><button type="button" data-v="sent" onclick="shopRepFilter(this)">Отправлены</button><button type="button" data-v="out" onclick="shopRepFilter(this)">Выбыли</button></div>
+        <button type="button" class="btn btn-g btn-sm" onclick="shopLoadReports()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+      </div>
+    </div>
+    <div class="card-b" style="padding:0"><div id="shReports" class="sr-list"></div></div>
+  </div>
+</div>

@@ -1,0 +1,385 @@
+/* Базовые переменные, сброс, компоненты (кнопки, поля, карточки, таблицы, окна). Порядок файлов важен — см. BUNDLES в tools/build_static.py */
+:root{color-scheme:dark;--bg2:#2f3238;--bg3:#373a41;--surface:#30333a;--surface2:#3a3d45;--border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.16);--text:#e7e5e0;--text-muted:#d2cdc5;--text-dim:#aca79e;--accent:#dd8a45;--accent2:#f0ac6f;--accent-rgb:221,138,69;--accent-hi:#f6ad62;--accent-lo:#d4691f;--accent-lo-rgb:212,105,31;--accent-bg:rgba(var(--accent-rgb),.12);--green:#4fb583;--green-bg:rgba(79,181,131,.1);--red:#e2685f;--red-bg:rgba(226,104,95,.1);--yellow:#dfad4c;--violet:#9b83e0;--violet-bg:rgba(155,131,224,.1);--mono:'JetBrains Mono','Cascadia Mono','Consolas','SF Mono','Menlo','DejaVu Sans Mono','Courier New',monospace;--head:'Inter Tight','Inter','Segoe UI Variable Display','Segoe UI',-apple-system,BlinkMacSystemFont,'Noto Sans','Roboto','Ubuntu',system-ui,sans-serif;--sans:'Inter','Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,'Noto Sans','Roboto','Ubuntu','Helvetica Neue',Arial,system-ui,sans-serif;--fs-2xs:.6875rem;--fs-xs:.75rem;--fs-sm:.8125rem;--fs-md:.875rem;--fs-base:.9375rem;--fs-lg:1.0625rem;--fs-xl:1.375rem;--fs-2xl:1.75rem;--r:10px;--r2:16px;--r3:22px;--sh:0 8px 24px rgba(0,0,0,.28);--sh-sm:0 2px 8px rgba(0,0,0,.2);--sh-lg:0 16px 40px rgba(0,0,0,.35);--glass:rgba(255,255,255,.035);--ring:0 0 0 3px rgba(var(--accent-rgb),.34);--ease:cubic-bezier(.22,.61,.36,1);--bg:#2a2d33;--u-rad:18px;--u-rad-s:11px;--u-sh:0 1px 2px rgba(0,0,0,.04),0 12px 28px -18px rgba(0,0,0,.35);--ctl-s:32px;--ctl-m:38px;--ctl-l:44px;--ctl-rs:9px;--ctl-rm:10px;--ctl-rl:12px;--ch-1:#94a3b8;--ch-2:var(--accent);--ch-3:#8b6cf0;--ch-4:#2fb07a;--ch-5:#0ea5e9}
+[data-theme="light"]{color-scheme:light;--bg2:#ffffff;--bg3:#edeae4;--surface:#ffffff;--surface2:#f3f0ea;--border:rgba(30,24,16,.1);--border2:rgba(30,24,16,.17);--text:#1e1a15;--text-muted:#3d3830;--text-dim:#5e574c;--accent:#c06c2c;--accent2:#a3551e;--accent-rgb:192,108,44;--accent-bg:rgba(var(--accent-rgb),.09);--green:#178a5e;--green-bg:rgba(23,138,94,.07);--red:#c8443c;--red-bg:rgba(200,68,60,.07);--yellow:#a97c14;--violet:#6f4fc0;--violet-bg:rgba(111,79,192,.07);--glass:rgba(30,24,16,.018);--sh:0 4px 18px rgba(30,24,16,.09);--sh-sm:0 1px 4px rgba(30,24,16,.07);--sh-lg:0 16px 44px rgba(30,24,16,.14)}
+[data-theme="light"] .sidebar{border-color:rgba(0,0,0,.08)}
+[data-theme="light"] .toast-s{background:#eef9f3;border-color:#c0e8d4;color:#0a7050}
+[data-theme="light"] .toast-e{background:#fdf0f0;border-color:#f0b0b0;color:#c02020}
+[data-theme="light"] .toast-i{background:#eef4fc;border-color:#b0c8f0;color:#2060b0}
+[data-theme="light"] #loginScreen{background:radial-gradient(ellipse at 50% 30%,rgba(53,112,216,.04),#f5f6f9)}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+html{font-size:100%}
+html,body{height:100%;overflow:hidden;overflow-anchor:none;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--fs-base);line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis-weight:none}
+/* Цифры одинаковой ширины: количества, веса и коды в столбцах не дёргаются
+   при обновлении. */
+body{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1,'cv05' 1}
+/* Фокус — кольцо цветом акцента: заметно и не сдвигает раскладку. */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;box-shadow:var(--ring)}
+
+/* Sidebar */
+.sidebar{width:238px;flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto;background:var(--bg);border-right:1px solid var(--border);box-shadow:1px 0 0 var(--border), 4px 0 18px rgba(0,0,0,.14);padding:0 10px 14px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent;transition:width .26s var(--ease),padding .26s var(--ease);overflow-x:hidden;contain:paint;isolation:isolate}
+.logo{font-family:var(--head);font-size:14px;font-weight:700;letter-spacing:.02em;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin:10px 0 12px;padding:14px 14px;box-shadow:0 1px 2px rgba(0,0,0,.1);cursor:pointer}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 16px rgba(var(--accent-rgb),.32),0 0 0 1px rgba(255,255,255,.06) inset;transition:transform .2s ease;border-radius:11px}
+/* Логотип — DataMatrix, рисуется заливкой модулей (обводка сливает сетку
+   в сплошной квадрат); 22px — чтобы мелкие модули различались. */
+.logo-icon svg{stroke:none;width:100%;height:100%;fill:none}
+.nav-item{display:flex;align-items:center;cursor:pointer;border:none;background:none;text-align:left;position:relative;gap:11px;padding:9px 10px;margin:1px 0;width:100%;border-radius:11px;font-weight:500;letter-spacing:.005em;line-height:1.35;color:var(--text-muted);transition:background .18s ease,color .18s ease,transform .22s cubic-bezier(.4,0,.2,1);transform-origin:left center;font-size:var(--fs-md)}
+.nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:60%;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--accent2),var(--accent));animation:navMark .22s cubic-bezier(.34,1.3,.64,1)}
+.ni{text-align:center;width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:var(--glass);font-size:16px;flex-shrink:0;transition:background .18s ease,opacity .18s ease,transform .22s cubic-bezier(.4,0,.2,1);opacity:1;color:var(--text-muted)}
+
+/* Main */
+.app{display:flex;height:100vh;overflow:hidden}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;min-width:0;overflow-anchor:none;background-image:none}
+.topbar{backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);padding:clamp(12px,1.4vw,20px) clamp(14px,1.8vw,28px);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border2);box-shadow:0 1px 0 var(--border),0 6px 18px -12px rgba(0,0,0,.55);background:var(--bg2)!important}
+.topbar h2{font-family:var(--head);line-height:1.2;font-size:clamp(1.25rem,1.05rem + .8vw,var(--fs-2xl));font-weight:800;letter-spacing:-.02em}
+.content{padding:clamp(12px,1.6vw,26px) clamp(12px,1.8vw,28px) clamp(16px,2vw,32px);flex:1;min-height:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;border:none;cursor:pointer;transition:all .18s ease;white-space:nowrap;letter-spacing:.01em}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.btn:active{transition-duration:.06s}.btn:disabled{opacity:.3;pointer-events:none}
+/* Кнопка во всю ширину узкой колонки (панель свойств этикетки): длинная
+   подпись усекается многоточием, полный текст — в title. */
+.btn-block{width:100%;justify-content:center;min-width:0;overflow:hidden}
+.btn-block>span,.btn-block{text-overflow:ellipsis}
+.btn-p{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 2px 10px -2px rgba(var(--accent-rgb),.55)}.btn-s{background:linear-gradient(135deg,var(--green),#6ecb9c);color:#fff}
+.btn-rd{background:linear-gradient(135deg,var(--red),#ff8a80);color:#fff;box-shadow:0 2px 10px rgba(239,82,82,.25)}.btn-rd:hover{box-shadow:0 4px 14px rgba(239,82,82,.35);transform:translateY(-1px)}
+.btn-d{background:rgba(239,82,82,.08);color:var(--red);border:1px solid rgba(239,82,82,.12)}.btn-d:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-v{background:linear-gradient(135deg,var(--violet),#b7a3ec);color:#fff}
+.btn-g{background:var(--surface2);color:var(--text-muted);border:1px solid var(--border2)}.btn-g:hover{color:var(--text)}
+.btn-lg{padding:11px 22px;font-size:15px}
+.topbar-btn{min-width:90px;height:32px;box-sizing:border-box;justify-content:center}
+.topbar-icon-btn{width:32px;height:32px;padding:0;box-sizing:border-box;justify-content:center}
+#balanceModalTB tr:nth-child(even){background:var(--bg3)}
+#balanceModalTB tr.total-row{background:var(--surface2);font-weight:700}
+#balanceModalTB tr.total-row td{border-top:2px solid var(--border2)}
+
+/* Cards */
+.card{background:var(--surface);overflow:hidden;transition:box-shadow .22s ease,border-color .22s ease}
+.card+.card:not(.two>.card):not(.db-stats-grid>.card){margin-top:18px}
+.db-stats-grid>.card{margin-top:0}
+
+.card-h{border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-b{padding:clamp(14px,1.5vw,22px);overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+
+/* Forms */
+.field{margin-bottom:14px}.field label{display:block;font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+/* ── Парные числовые поля в панели свойств этикетки ──
+   Поля ввода выравниваются по нижнему краю, чтобы стоять на одной линии,
+   даже если одна из подписей перенеслась на вторую строку. */
+.field-pair{display:flex;gap:8px;align-items:flex-end}
+.field-pair>.field{flex:1;min-width:0}
+/* Подписи в паре — плотнее и мельче, но без nowrap: запрет переноса
+   выдавливает длинную подпись на соседнюю колонку. */
+.field-pair>.field label{letter-spacing:.03em;font-size:11px;overflow-wrap:anywhere}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.inp{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:15px}
+textarea.inp{resize:vertical;max-height:360px}
+input[type="date"].inp{height:41px}
+/* ── Экранная клавиатура количества ("Запасы КМ" → "На весы") ──
+   Единая сетка 3 колонки, кнопки одного размера под палец на сенсорном экране. */
+/* Без стрелок-степпера у числовых полей: их легко задеть колесом мыши
+   (сама прокрутка колесом перекрыта в app.js). */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.16)}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%237a8ba8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:24px;cursor:pointer}
+.row{display:flex;gap:clamp(8px,1vw,14px);flex-wrap:wrap}.col{flex:1 1 190px;min-width:0}
+@media(max-width:560px){
+  #catModal .row{flex-direction:column}
+}
+
+/* Status */
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}.dot-g{background:var(--green);box-shadow:0 0 6px var(--green)}.dot-r{background:var(--red);box-shadow:0 0 6px var(--red)}.dot-y{background:var(--yellow);box-shadow:0 0 6px var(--yellow)}.dot-x{background:var(--text-dim)}
+.badge{font-family:var(--mono);align-items:center;gap:5px;box-shadow:inset 0 0 0 1px currentColor;--tw:0;font-size:var(--fs-xs);padding:4px 11px;letter-spacing:.015em;display:inline-block;max-width:100%;vertical-align:middle;line-height:1.6;white-space:nowrap;text-align:center;border-radius:999px;font-weight:700}
+.b-g{background:var(--green-bg);color:var(--green);border:1px solid rgba(32,212,146,.12)}
+.b-r{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,82,82,.12)}
+.b-y{background:rgba(232,166,48,.06);color:var(--yellow);border:1px solid rgba(232,166,48,.12)}
+
+/* Toast */
+#toastArea{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{padding:12px 16px;border-radius:var(--r);border:1px solid;font-size:13px;font-weight:500;min-width:210px;max-width:340px;pointer-events:all;animation:ti .2s ease}
+.toast-s{background:rgba(12,36,24,.92);border-color:rgba(32,212,146,.25);color:var(--green)}
+.toast-e{background:rgba(40,12,12,.92);border-color:rgba(239,82,82,.25);color:var(--red)}
+.toast-i{background:rgba(30,24,16,.94);border-color:rgba(var(--accent-rgb),.3);color:var(--accent2)}
+@keyframes ti{from{transform:translateX(110%);opacity:0}to{transform:none;opacity:1}}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(800px 500px at 50% 40%,rgba(var(--accent-rgb),.16),transparent 70%),
+    linear-gradient(180deg,rgba(10,10,14,.62),rgba(10,10,14,.72));backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%)}.overlay.open{display:flex;animation:ovIn .16s ease}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+/* Окно выбора сертификата открывается ПОВЕРХ других модалок (авто-обновление
+   токена), поэтому z-index выше — иначе оно оказалось бы под вызвавшим окном. */
+#certSelModal{z-index:1100}
+.modal{background:var(--bg2);border:1px solid var(--border2);padding:22px;max-width:460px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;box-shadow:0 16px 52px rgba(0,0,0,.42);animation:mIn .18s ease}
+.modal-h{display:flex;justify-content:space-between;margin-bottom:14px;align-items:center}
+.modal-t{font-family:var(--head);font-size:16px;margin-bottom:12px;font-weight:800}.modal-f{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:var(--bg2);padding-top:10px;border-top:1px solid var(--border)}
+.close{background:var(--surface2);border:1px solid var(--border2);color:var(--text-muted);width:30px;height:30px;border-radius:8px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}.close:hover{background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.05)}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+
+/* Progress & Log */
+.pw{background:var(--bg3);border-radius:20px;height:5px;overflow:hidden;margin:8px 0}.pb{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:20px;transition:width .4s ease;width:0%}
+.log{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-family:var(--mono);font-size:10px;line-height:1.6;color:var(--text-muted);overflow-y:auto;white-space:pre;flex:1;min-height:0}
+.l-ok{color:var(--green)}.l-err{color:var(--red)}.l-w{color:var(--yellow)}.l-i{color:var(--accent2)}
+
+/* Grid */
+.dg{display:grid;gap:clamp(10px,1vw,14px);grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.dc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:16px;cursor:pointer;transition:all .18s ease}.dc:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(var(--accent-rgb),.14);transform:translateY(-1px)}.dc.sel{border-color:var(--accent);background:var(--accent-bg)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse}
+thead th{padding:clamp(10px,1vw,14px) clamp(12px,1.3vw,20px);font-weight:800;text-transform:uppercase;color:var(--text);border-bottom:2px solid var(--border2);text-align:left;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none;position:sticky;top:0;z-index:2;backdrop-filter:blur(8px);background:var(--bg3);font-size:11px;letter-spacing:.07em}
+tbody tr{border-bottom:1px solid var(--border);will-change:auto;transition:background .15s ease}tbody tr:last-child{border-bottom:none}tbody tr:nth-child(even){background:var(--bg3)}tbody tr:hover{cursor:pointer}
+tbody td{padding:clamp(10px,1.05vw,16px) clamp(12px,1.3vw,20px);font-size:14px;vertical-align:middle;line-height:1.45;color:var(--text);border-bottom:1px solid var(--border)}
+.tm{font-family:var(--mono)}
+/* Запрет переноса — только для ячеек таблиц: .tm есть и в подписях карточек,
+   где строка должна переноситься. Боковые отступы меньше, чтобы GTIN
+   из 14 знаков помещался в колонку. */
+td.tm{
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+  padding-left:clamp(10px,.8vw,13px);padding-right:clamp(10px,.8vw,13px)
+}
+.tc{text-align:center}.tr{text-align:right}
+.tfix td:not(.trunc){white-space:nowrap}
+/* Размеры значков по месту. Сам класс .ic и рисунки — в css/icons.css. */
+.btn .ic{width:16px;height:16px;vertical-align:-.15em;transform-origin:50% 55%;opacity:1}
+.btn-sm .ic{width:14px;height:14px}
+.btn-lg .ic{width:18px;height:18px}
+/* Совсем мелкий значок — вровень с текстом в подписях и скобках. */
+.ic-xs{width:11px;height:11px;vertical-align:-.08em}
+/* Значок в заголовке карточки/окна и во вкладке — крупнее текста, цвет акцента. */
+.card-t .ic,.modal-t .ic{width:17px;height:17px;color:var(--accent);vertical-align:-.16em;margin-right:2px}
+.dev-tab .ic,.settings-tab .ic{width:15px;height:15px;vertical-align:-.14em}
+.db-stat-l .ic{width:13px;height:13px;vertical-align:-.12em}
+.empty-i{margin-bottom:12px;opacity:.45;line-height:0}.empty-t{font-size:15px;font-weight:600;color:var(--text)}
+
+/* Sections */
+.section{display:none;min-width:0;--sc:221,138,69}.section.active{display:block;animation:secIn .18s ease}
+/* dev-tab/dev-pane (подвкладки Весы/Принтеры в «Устройствах») выглядят как
+   settings-tab/settings-pane — общий селектор. */
+.settings-pane,.dev-pane{display:none}.settings-pane.active,.dev-pane.active{display:block}
+/* ── Настройки: плитка разделов ──
+   Минимальная ширина колонки: на узком экране плитки переносятся, а не сжимаются.  */
+.settings-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px;margin-bottom:8px;align-items:stretch}
+.settings-tile{height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+  padding:20px;border:1px solid var(--border);border-radius:var(--r2);background:var(--surface);
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.07);
+  cursor:pointer;transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.settings-tile:hover{border-color:var(--accent);transform:translateY(-2px);
+  box-shadow:0 2px 4px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.14)}
+/* Значок плитки — цвет акцента, задан для обеих тем. */
+.ic-tile{width:34px;height:34px;color:var(--accent);margin-bottom:10px}
+.settings-tile:hover .ic-tile{color:var(--accent2)}
+.settings-tile-name{font-size:16px;font-weight:700;color:var(--text)}
+/* Подпись всегда резервирует две строки, чтобы плитки в ряду были одной высоты. */
+.settings-tile-sub{font-size:12px;color:var(--text-muted);font-weight:400;
+  line-height:1.45;min-height:2.9em}
+
+.settings-tab,.dev-tab{padding:9px 16px;border:none;background:none;color:var(--text-muted);font-size:14px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.settings-tab:hover,.dev-tab:hover{color:var(--text)}
+.settings-tab.active,.dev-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ── Этикетки: вкладки/панели (тот же паттерн, что .settings-tab/.settings-pane) ── */
+.lbl-pane{display:none}.lbl-pane.active{display:block}
+.lbl-tab{padding:9px 16px;border:none;background:none;color:var(--text-muted);font-size:14px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.lbl-tab:hover{color:var(--text)}
+.lbl-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ── Визуальный редактор этикетки: холст с абсолютно позиционированными
+   полями. Масштаб — PX_PER_MM в labels.js. ── */
+.lbl-canvas{position:relative;background:#fff;border:1px solid var(--border2);box-shadow:0 2px 12px rgba(0,0,0,.15);flex-shrink:0}
+/* Линейки рабочей области (мм), см. _lblRenderRulers в labels.js. Шаг
+   делений зависит от масштаба, чтобы насечки не сливались. */
+.lbl-ruler-corner{width:22px;height:16px;flex-shrink:0}
+.lbl-ruler-h{position:relative;height:16px;flex-shrink:0}
+.lbl-ruler-v{position:relative;width:22px;flex-shrink:0}
+.lbl-tick{position:absolute;bottom:0;width:1px;height:4px;background:var(--text-dim)}
+.lbl-tick.major{height:8px;background:var(--text-muted)}
+.lbl-tick span{position:absolute;bottom:8px;left:2px;font-size:8px;color:var(--text-dim);font-family:var(--mono);line-height:1}
+.lbl-tick-v{position:absolute;right:0;height:1px;width:4px;background:var(--text-dim)}
+.lbl-tick-v.major{width:8px;background:var(--text-muted)}
+.lbl-tick-v span{position:absolute;right:9px;top:-4px;font-size:8px;color:var(--text-dim);font-family:var(--mono);line-height:1}
+.lbl-field{position:absolute;border:1px dashed rgba(0,0,0,.35);background:rgba(var(--accent-rgb),.10);cursor:move;overflow:hidden;user-select:none}
+.lbl-field span{font-size:9px;color:#333;white-space:nowrap;padding:1px 2px}
+.lbl-field.sel{border:1.5px solid var(--accent);background:rgba(var(--accent-rgb),.22);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.18)}
+/* Внутренняя обёртка — неповёрнутый размер поля, поворачивается через
+   transform:rotate (lblRenderCanvas). Внешняя коробка занимает габарит
+   после поворота — как на реальной печати. */
+.lbl-field-inner{position:absolute;top:50%;left:50%;display:flex;align-items:flex-start;overflow:hidden}
+.lbl-rotate-badge{position:absolute;top:-2px;left:-2px;background:var(--accent);color:#fff;font-size:8px;font-weight:700;padding:1px 3px;border-radius:2px;line-height:1.3;pointer-events:none;z-index:3}
+/* Ручка пропорционального изменения размера DataMatrix-поля (правый нижний угол). */
+.lbl-resize-handle{position:absolute;right:-4px;bottom:-4px;width:10px;height:10px;background:var(--accent);border:1.5px solid #fff;border-radius:2px;cursor:nwse-resize;z-index:2}
+.dz{border:2px dashed var(--border2);border-radius:var(--r2);padding:20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}.dz:hover,.dz.dv{border-color:var(--accent);background:var(--accent-bg)}
+
+/* Login */
+#loginScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 20%,rgba(var(--accent-rgb),.07),var(--bg));overflow:hidden}
+.lb{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:40px 40px;width:360px;box-shadow:0 16px 56px rgba(0,0,0,.4)}
+.ll{display:flex;align-items:center;gap:10px;justify-content:center;font-family:var(--head);font-size:15px;font-weight:700;margin-bottom:28px}
+.lli{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(var(--accent-rgb),.32)}
+.lf{margin-bottom:14px}.lf label{display:block;font-size:9px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.li{width:100%;padding:12px 14px;border-radius:var(--r);background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:15px;transition:all .15s}.li:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.14)}
+.le{color:var(--red);font-size:13px;margin-top:8px;min-height:16px;text-align:center}
+.lbtn{width:100%;margin-top:20px;padding:13px;border-radius:var(--r);border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;box-shadow:0 4px 16px rgba(var(--accent-rgb),.28)}.lbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}.lbtn:active{transform:translateY(0)}
+.trunc{width:100%;max-width:1px;overflow-wrap:break-word;word-break:normal;hyphens:auto;white-space:normal;min-width:0}
+/* Колонка без явной ширины в table-layout:fixed получает остаток сама;
+   трюк max-width:1px из .trunc здесь может схлопнуть её — только перенос слов. */
+tbody td:last-child,thead th:last-child{width:1%;white-space:nowrap}
+/* Колонка "Детали" в журнале операций — текст переменной длины, не сжимать
+   и не запрещать перенос. */
+#logTB td:last-child,#s-log thead th:last-child{width:auto;white-space:normal}
+
+/* Validation report card */
+.val-stat{text-align:center;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:14px;background:var(--bg2);border:1px solid var(--border);min-width:130px}
+
+/* Ролевая видимость по data-role на <html>: его ставит инлайн-скрипт из
+   localStorage ДО отрисовки, поэтому меню не мигает. _applyRole() после
+   загрузки всё равно уточняет роль. */
+html:not([data-role="admin"]) .admin-only{display:none}
+html:not([data-role="admin"]) .op-hidden{display:none}
+html:not([data-role="operator"]) .op-only{display:none}
+/* ── Адаптивность ──
+   1100 — гриды в одну колонку; 860 — сайдбар сжимается в рельсу иконок;
+   600 — модалки становятся нижними шторками, тач-цели до 44px. */
+@media(max-width:860px){
+  /* Свёрнутая рельса: карточки групп остаются, сжатые до ширины иконки,
+     подписи прячутся. */
+  .sidebar{width:64px}
+  .sidebar .nav-group{margin-bottom:8px;background:none;border:none;box-shadow:none;padding:0;margin:0 0 6px;border-radius:0;position:relative;padding-top:0}
+  /* Подпись группы схлопнута полностью — группу обозначает карточка. */
+  .sidebar .nav-section{padding:0;height:0;font-size:0;border:none;overflow:hidden;background:none;opacity:0;margin:0;width:auto}
+  /* font-size:0 на .logo: "МАССА-К" — голый текстовый узел, селектором его
+     не спрятать. Кегль иконки возвращаем явно. */
+  .sidebar .logo{font-size:0;border-radius:14px;gap:0;background:none;border:none;box-shadow:none;margin:8px 0 10px;padding:0;justify-content:center}
+  .sidebar .logo span:not(.logo-icon){display:none}
+  .sidebar .logo-icon{font-size:14px}
+  .sidebar .nav-item{padding:8px 0;justify-content:center;width:100%;font-size:0;gap:0;border-radius:11px;margin:4px 0}
+  .sidebar .nav-item .ni{font-size:19px;width:34px;height:34px;border-radius:10px;opacity:1}
+  .sidebar .nav-item::before{display:none}
+  /* В рельсе подсвечиваем сам значок, а не весь пункт. */
+  .sidebar .nav-item.active{background:none;box-shadow:none}
+  .sidebar .nav-item.active .ni{background:var(--accent-bg);
+    box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.35);color:var(--accent2)}
+  .sidebar .nav-item:hover{background:none}
+  .sidebar .nav-item:hover .ni{background:var(--surface2)}
+  /* В рельсе сдвигать пункт некуда — отклик берёт значок (.nav-item:hover .ni). */
+  .sidebar .nav-item:hover{transform:none}
+  .content{padding:12px}
+  .topbar{padding:10px 12px}
+  .topbar p{display:none}
+}
+@media(max-width:600px){
+  /* 64px — как у рельсы на 860px, чтобы сайдбар не прыгал на границе 600px. */
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:100;width:64px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .main{margin-left:64px}
+  .content{padding:10px 8px calc(10px + env(safe-area-inset-bottom))}
+  .card-b{padding:12px 10px}
+  /* Модалки — нижние шторки на всю ширину, скруглены сверху. */
+  .overlay{padding:0;align-items:flex-end}
+  .modal{max-width:100%;width:100%;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;animation:mUp .22s cubic-bezier(.32,.72,.35,1)}
+  .modal-f .btn{flex:1;justify-content:center;padding:12px}
+  /* Тач-цели */
+  .btn-sm{min-height:34px}
+  .nav-item{min-height:44px}
+  .inp{min-height:var(--ctl-m)}
+  thead th,tbody td{padding:10px 8px}
+  #toastArea{left:8px;right:8px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom))}
+  .toast{max-width:none;min-width:0}
+}
+@keyframes mUp{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+
+/* Анимации не глушатся по prefers-reduced-motion: Windows часто передаёт
+   reduce из-за отключённой анимации окон, а движение здесь короткое и служебное. */
+
+/* DB stats cards (Настройки → Статистика и диагностика): три карточки одного
+   размера — minmax(0,1fr) и фиксированная высота, а не min-height. */
+.db-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:clamp(10px,1vw,14px);margin-bottom:14px}
+.db-stat-card{padding:0 16px;box-shadow:none;display:flex;flex-direction:column;justify-content:center;height:84px;min-height:84px;max-height:84px;box-sizing:border-box}
+.db-stat-l{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-stat-v{font-size:18px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+@media(max-width:720px){
+  /* На узких экранах — в столбик, но габариты карточек те же */
+  .db-stat-card{height:72px;min-height:72px;max-height:72px}
+}
+
+/* "Остаток КМ" на узком экране оператора: второстепенные колонки (GTIN,
+   товарная группа) скрыты вместо горизонтального скролла. */
+@media(max-width:700px){
+  html:not([data-role="admin"]) #s-stock table th:nth-child(1),
+  html:not([data-role="admin"]) #s-stock table td:nth-child(1){max-width:none;white-space:normal}
+}
+
+/* ── Модерн-слой: финальные штрихи поверх дизайн-системы (графит+медь) ── */
+
+/* Табличные цифры везде, где числа — колонки не "пляшут" при обновлении */
+.tm,.tr,tbody td{font-variant-numeric:tabular-nums}
+
+/* Плавный скролл-переход между секциями */
+
+@keyframes secIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Поля ввода: заметнее фокус, мягче hover */
+.inp:hover:not(:focus){border-color:var(--border2)}
+
+/* Таблицы: строка-hover с внутренним акцентом слева вместо простой заливки */
+tbody tr:hover{box-shadow:inset 3px 0 0 var(--accent)}
+
+/* Чекбоксы и радио — акцентный цвет вместо системного синего */
+input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+
+/* Тонкая подсветка сверху карточек — эффект стеклянной грани */
+.card{position:relative}
+.card::after{content:'';position:absolute;top:0;left:12px;right:12px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);pointer-events:none}
+[data-theme="light"] .card::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent)}
+
+/* Выпадающие списки и дата-поля — единый вид с остальными полями */
+select.inp:hover{border-color:var(--border2)}
+
+/* ── Сенсорный экран: клавиатура количества ──
+   На тач-устройстве :hover и :focus-visible «залипают» на нажатой клавише —
+   отключаем наведение без указателя и подсветку касания. */
+@media (hover: none){
+  .btn:hover{filter:none;transform:none}
+  tbody tr:hover{box-shadow:none}
+}
+
+/* Кольца фокуса на клавишах нет: ввод обрабатывает глобальный слушатель,
+   а mousedown на клавише отменяется в JS (orders.js). */
+.sq-key:focus,.sq-key:focus-visible,.sq-key:active{outline:none!important;box-shadow:none!important}
+
+/* ── Отделка: детали, которые дочищают ощущение «тесноты» ── */
+
+/* Липкая шапка таблицы непрозрачна, иначе сквозь неё просвечивают строки. */
+thead th,.card-b thead th{background:var(--surface2)}
+
+/* Числовые колонки — убираем «дрожание» ширины при обновлении. */
+.tr,.tc{font-variant-numeric:tabular-nums}
+
+/* Поля ввода чуть выше — вровень с плотностью таблиц. */
+.inp{padding:11px 13px}
+
+/* Фильтры и кнопки в шапке карточки не липнут друг к другу. */
+.card-h>div{gap:10px}
+
+/* Пустое состояние таблицы — не жмётся к краям. */
+tbody td[colspan]{padding:34px 20px!important;color:var(--text-dim)}
+
+/* Низкие экраны (ноутбуки 13-14"): плотнее по вертикали; ширину задаёт clamp() выше. */
+@media(max-height:820px){
+  tbody td{padding-top:11px;padding-bottom:11px}
+}
+
+/* ── Ещё немного проработки ── */
+
+/* Подсветка наведения и выделения строки сильнее полосы зебры. */
+tbody tr:nth-child(even):hover{background:var(--accent-bg)}
+
+/* Первая колонка (обычно наименование) — с весом. */
+tbody td:first-child{color:var(--text)}
+
+tbody td b,tbody td strong{color:var(--text)}
+
+/* Скругление углов таблицы внутри карточки. */
+.card>div[style*="overflow"]>table thead th:first-child{border-top-left-radius:0}
+.card table{border-radius:0}
+
+/* Горизонтальная прокрутка таблиц — только когда колонкам не хватает места. */
+.card-b>table,.card>div[style*="overflow"]>table{min-width:0}

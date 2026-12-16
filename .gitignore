@@ -1,0 +1,25 @@
+# Рабочие данные и локальные настройки
+data/
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Архивы сборок и логи
+*.tar.gz
+*.zip
+*.log
+
+# Ключи подписи Android APK и собираемый APK (пересобирается в Docker)
+tsd-android/signing/*.pem
+static/tsd/sglmark-tsd.apk
+
+# IDE / ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

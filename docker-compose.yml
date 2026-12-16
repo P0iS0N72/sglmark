@@ -1,0 +1,87 @@
+services:
+  db:
+    # База данных PostgreSQL. Данные — в томе sglmark-pg.
+    # Сортировка строк — побайтовая, буквы — UTF-8.
+    image: postgres:16
+    container_name: sglmark-db
+    restart: unless-stopped
+    # Настройки под приложение: кэш в памяти, быстрые фиксации, свежая статистика.
+    # synchronous_commit=off — запись не ждёт сброса на диск (в разы быстрее
+    # при многих пользователях); при внезапном отключении питания могут
+    # пропасть последние доли секунды, сама база не портится.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - synchronous_commit=off
+      - -c
+      - wal_compression=on
+      - -c
+      - max_wal_size=1GB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+      - -c
+      - autovacuum_vacuum_scale_factor=0.05
+      - -c
+      - autovacuum_analyze_scale_factor=0.02
+      - -c
+      - idle_in_transaction_session_timeout=120s
+      - -c
+      - max_connections=200
+    shm_size: 256mb
+    environment:
+      - POSTGRES_DB=sglmark
+      - POSTGRES_USER=sglmark
+      - POSTGRES_PASSWORD=${PG_PASSWORD:-sglmark}
+      - POSTGRES_INITDB_ARGS=--encoding=UTF8 --lc-collate=C --lc-ctype=C.UTF-8
+      - TZ=Asia/Yekaterinburg
+    # Порт открыт только на этом компьютере (127.0.0.1): приложение работает
+    # в сети хоста и подключается к базе по нему.
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - sglmark-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sglmark -d sglmark"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  sglmark:
+    # build — образ собирается из файлов этой папки. Без него compose брал
+    # уже существующий образ sglmark:latest, и после распаковки нового архива
+    # запускалась старая версия. Обновление: docker compose up -d --build
+    build: .
+    image: sglmark:latest
+    container_name: sglmark
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - sglmark-data:/app/data
+    environment:
+      - TZ=Asia/Yekaterinburg
+      # Рабочих процессов: по умолчанию 2 — сервер использует два ядра
+      # процессора; 3–4 — на сервере с 4+ ядрами. Задаётся здесь или
+      # строкой WORKERS=… в файле .env.
+      - WORKERS=${WORKERS:-2}
+      - DATABASE_URL=postgresql://sglmark:${PG_PASSWORD:-sglmark}@127.0.0.1:5440/sglmark
+
+volumes:
+  sglmark-data:
+    driver: local
+  sglmark-pg:
+    driver: local

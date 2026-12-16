@@ -1,0 +1,42 @@
+<div class="section" id="s-upload"><div class="sc-wrap">
+<div class="card sc-card" id="uParamsCard">
+  <div class="sc-head"><span class="sc-ic sc-ic-up"><i class="ic ic-upload"></i></span><div><div class="sc-t">Загрузка КМ в весы</div><div class="sc-s">Коды маркировки передаются на выбранные весы</div></div></div>
+  <div class="sc-body">
+    <div class="sc-step"><span class="sc-n">1</span>Весы</div>
+    <select class="inp sc-hidden" id="uDev" aria-label="Весы"></select>
+    <div class="sc-devs" id="uDevTiles"></div>
+    <div class="sc-step"><span class="sc-n">2</span>Что загружаем</div>
+    <select class="inp sc-hidden" id="uSrc" onchange="uToggle()" aria-label="Источник"><option value="pool">Из остатка</option><option value="file">Из Excel (.xlsx)</option></select>
+    <div class="sc-seg" id="uSrcSeg"></div>
+    <div class="field"><label for="uFT">Тип файла КМ</label><select class="inp" id="uFT"></select></div>
+    <div id="uPoolC" style="display:none">
+      <div id="uPickBox"></div>
+      <!-- Скрытые поля — источник значений для JS и сводки справа -->
+      <div style="display:none">
+        <select class="inp" id="uPoolGtin" onchange="uPoolGtinChanged()" aria-label="Товар"><option value="">—</option></select>
+        <input class="inp" id="uPoolQty" type="number" min="1" aria-label="Количество">
+        <div id="uPoolAvail"></div>
+      </div>
+    </div>
+    <div id="uFileC" style="display:none">
+      <div class="dz sc-dz" id="dZone" onclick="$('fInp').click()" ondragover="event.preventDefault();this.classList.add('dv')" ondragleave="this.classList.remove('dv')" ondrop="event.preventDefault();this.classList.remove('dv');uSetFile(event.dataTransfer.files[0])"><span class="sc-dz-ic"><i class="ic ic-file"></i></span><div id="dTxt">Перетащите файл .xlsx или нажмите, чтобы выбрать</div></div>
+      <input type="file" id="fInp" aria-label="Файл Excel с кодами маркировки" accept=".xlsx,.xls" style="display:none" onchange="uSetFile(this.files[0])">
+    </div>
+  </div>
+  <div class="sc-foot"><button type="button" class="btn btn-s sc-go" id="uBtn" onclick="uStart()"><i class="ic ic-upload"></i> Загрузить КМ в весы</button></div>
+</div>
+<div class="card sc-log" id="uLogCard"><div class="sc-log-in">
+  <div class="sc-log-h"><div class="sc-log-t"><i class="ic ic-clipboard"></i> Ход загрузки</div><button type="button" class="btn btn-g btn-sm" onclick="clr('uLog')">Очистить</button></div>
+  <div class="sc-stats">
+    <div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-scale"></i> Весы</span><span class="sc-stat-v" id="uStDev">не выбраны</span><span class="sc-stat-s" id="uStDevS"></span></div>
+    <div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-box"></i> К загрузке</span><span class="sc-stat-v" id="uStQty">—</span><span class="sc-stat-s" id="uStQtyS"></span></div>
+    <div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-bolt"></i> Статус</span><span class="sc-stat-v" id="uStSt">Ожидание</span><span class="sc-stat-s" id="uStStS">готово к запуску</span></div>
+  </div>
+  <div class="sc-prog">
+    <div class="sc-prog-top"><span class="sc-prog-s" id="uPT">Ожидание...</span><span class="sc-prog-p" id="uPP">0%</span></div>
+    <div class="pw sc-pw"><div class="pb" id="uBar"></div></div>
+  </div>
+  <div class="log sc-logbox" id="uLog"><span class="l-i">— Ожидание —</span></div>
+</div>
+</div>
+</div></div>

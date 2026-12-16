@@ -1,0 +1,44 @@
+<!-- ВВОД В ОБОРОТ — в стиле «Вывода из оборота»: шапка раздела и шаги -->
+<div class="section" id="s-circ"><div class="cw">
+<div class="card cw-card">
+  <div class="cw-hero">
+    <span class="cw-hero-ic"><i class="ic ic-circ-in"></i></span>
+    <div class="cw-hero-t"><b>Ввод в оборот</b><span>Документ ГИС МТ «Ввод в оборот» — товары, произведённые в РФ</span></div>
+  </div>
+  <div class="cw-body">
+  <div class="cw-step"><b>1</b>Откуда коды</div>
+  <div class="cw-stack">
+  <div class="field"><label for="ccSrc">Источник КМ</label><select class="inp" id="ccSrc" onchange="ccToggle()"><option value="">— не выбрано —</option><option value="download">Из истории выгрузок</option><option value="validation">Результат валидации</option><option value="file">Загрузить из CSV файла</option></select></div>
+  <div id="ccDlDiv"><div class="field"><label for="ccDl">Выгрузка</label><select class="inp" id="ccDl" onchange="ccDlChanged()"></select></div></div>
+  <div id="ccFileDiv" style="display:none"><div class="field"><label for="ccFile">CSV файл</label><input type="file" accept=".csv,.txt" class="inp" id="ccFile" onchange="ccFileLoad(this)"></div><div id="ccFileInfo" style="font-size:11.5px;margin-bottom:6px"></div></div>
+  <div id="ccValDiv" style="display:none">
+    <div class="field"><label for="ccValSel">Отчёт валидации</label><select class="inp" id="ccValSel" onchange="ccValSelChanged()"><option value="">— выберите отчёт —</option></select></div>
+    <div id="ccValInfo" style="display:none;padding:10px 12px;border-radius:var(--r);background:var(--green-bg);border:1px solid rgba(32,212,146,.15);font-size:12px;margin-bottom:8px"><div id="ccValName" style="font-weight:600;margin-bottom:4px"></div><i class="ic ic-check" style="color:var(--green);vertical-align:-3px;margin-right:4px"></i><span id="ccValCount" style="font-weight:700">0</span> шт<span id="ccValWgtWrap" style="display:none"> · <span id="ccValWgt" style="font-weight:700">0</span> кг</span></div>
+  </div>
+  </div>
+  <div class="cw-step"><b>2</b>Производство</div>
+  <div class="cw-fg">
+  <div class="field"><label for="ccProdInn">ИНН производителя</label><input class="inp" id="ccProdInn" maxlength="12"></div>
+  <div class="field"><label for="ccProdDate">Дата производства</label><input class="inp" id="ccProdDate" onchange="ccVsdAuto()" type="date"></div>
+  <div class="field"><label for="ccPG">Товарная группа</label><select class="inp" id="ccPG"></select></div>
+  <div class="field"><label for="ccTnved">Код ТНВЭД</label><input class="inp" id="ccTnved"></div>
+  </div>
+  <div class="cw-step"><b>3</b>Разрешительные документы</div>
+  <div class="cw-fg">
+  <div class="field"><label for="ccDecl">Номер декларации</label><input class="inp" id="ccDecl"></div>
+  <div class="field"><label for="ccDeclDate">Дата декларации</label><input class="inp" id="ccDeclDate" type="date"></div>
+  <div class="field cw-f-vsd"><label for="ccVsd">Номер ВСД</label>
+    <div class="cb-wrap">
+      <input class="inp" id="ccVsd" autocomplete="off" onfocus="ccVsdOpen()">
+      <button type="button" class="cb-caret" id="ccVsdCaret" onclick="ccVsdToggle()" title="Выбрать из найденных" style="display:none"><i class="ic ic-down"></i></button>
+      <div class="cb-menu" id="ccVsdList"></div>
+    </div>
+    <div class="pn-pg" id="ccVsdHint"></div></div>
+  </div>
+  </div>
+  <div class="cw-foot">
+    <button type="button" class="btn cw-go" onclick="ccSend()"><span class="cw-go-t">Ввести в оборот</span></button>
+    <div id="ccRes" class="cw-res"></div>
+  </div>
+</div>
+</div></div>

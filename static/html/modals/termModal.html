@@ -1,0 +1,61 @@
+<div class="overlay" id="termModal"><div class="modal pm-modal tm-modal">
+  <div class="pm-head">
+    <span class="pm-head-ic"><i class="ic ic-term"></i></span>
+    <div class="pm-head-t"><div class="modal-t" id="tmT">Добавить терминал</div><div class="pm-head-s">Весовой терминал «Тензо-М» серии ТВ</div></div>
+    <button type="button" class="close" onclick="termModal(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="pm-body">
+    <div class="field"><label for="tmN">Название</label><input class="inp" id="tmN" placeholder="Например: Весы участок фасовки"></div>
+
+    <div class="tm-sec">
+      <div class="tm-sec-t"><i class="ic ic-link"></i> Подключение</div>
+      <div class="pm-row">
+        <div class="field" style="flex:1"><label for="tmI">IP-адрес</label><input class="inp pm-mono" id="tmI" placeholder="192.168.1.50"></div>
+        <div class="field" style="width:110px"><label for="tmP">Порт</label><input class="inp pm-mono" id="tmP" type="number" value="4001" oninput="termBaudVis()"></div>
+        <div class="field" style="width:110px"><label for="tmA">Адрес</label><input class="inp pm-mono" id="tmA" type="number" min="1" max="159" value="1"></div>
+      </div>
+      <div class="field" id="tmBaudW" style="display:none"><label for="tmB">Скорость порта (Real COM)</label>
+        <div class="tm-baud-row"><select class="inp" id="tmB"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select>
+          <button type="button" class="btn btn-g" id="tmDetect" onclick="termDetect()"><i class="ic ic-search"></i> Подобрать</button></div>
+        <div class="tm-hint">«Подобрать» перебирает скорости и находит ту, на которой отвечает терминал. На время подбора закройте программу на ПК, работающую с этими весами (в MOXA — Max connection = 1).</div></div>
+      <div class="tm-test" id="tmTest"></div>
+    </div>
+
+    <div class="tm-sec">
+      <div class="tm-sec-t"><i class="ic ic-scale"></i> Вес</div>
+      <div class="field"><label for="tmMin">Минимальный вес для печати, кг</label>
+        <div class="tm-tare-w tm-min"><input class="inp pm-mono" id="tmMin" type="number" min="0.001" step="0.001" value="0.050"><span>кг</span></div>
+        <div class="tm-hint">Легче — считается, что на весах пусто: печать недоступна, а автопечать ждёт следующий товар.</div></div>
+    </div>
+
+    <div class="tm-sec">
+      <div class="tm-sec-t"><i class="ic ic-box"></i> Тара <span class="tm-sec-s">вычитается из веса на экране взвешивания</span></div>
+      <div class="tm-tares" id="tmTares"></div>
+      <button type="button" class="tm-add" onclick="termTareAdd()"><i class="ic ic-plus"></i> Добавить тару</button>
+    </div>
+
+    <div class="tm-sec">
+      <div class="tm-sec-t"><i class="ic ic-tag"></i> Печать <span class="tm-sec-s">по умолчанию для этих весов</span></div>
+      <div class="pm-row">
+        <div class="field" style="flex:1"><label for="tmTpl">Шаблон этикетки</label><select class="inp" id="tmTpl"></select></div>
+        <div class="field" style="flex:1"><label for="tmPrn">Принтер</label><select class="inp" id="tmPrn"></select></div>
+      </div>
+    </div>
+
+    <details class="tm-how">
+      <summary><i class="ic ic-link"></i> Как подключить: MOXA NPort, ТВ-019, ТВ-020</summary>
+      <ol>
+        <li><b>Real COM Mode</b> (на ПК работает программа через COM-порт MOXA): порт <b>950</b>, скорость — как у терминала. SglMark сам опрашивает терминал рядом с той программой. В MOXA нужно Max connection — <b>2</b>; тогда MOXA берёт скорость и формат порта из своих <b>Serial Settings</b> — там должны стоять те же, что у терминала.</li>
+        <li><b>TCP Server Mode</b>: порт <b>4001</b>, Max connection — 2–4, Ignore jammed IP — Yes.</li>
+        <li><b>ТВ-019</b> — сетевой модуль MOXA встроен в терминал; скорость и адрес — в меню терминала «Настройка → Связь с ПК», протокол — «Тензо-М».</li>
+        <li><b>ТВ-020 с Ethernet</b>: службы «Ethernet» и «Tenso», порт — «Прот.Tenso»; по сети только одно подключение.</li>
+      </ol>
+    </details>
+  </div>
+  <div class="modal-f pm-foot">
+    <button type="button" class="btn btn-g" onclick="termTest()"><i class="ic ic-link"></i> Проверить связь</button>
+    <span style="flex:1"></span>
+    <button type="button" class="btn btn-g" onclick="termModal(0)">Отмена</button>
+    <button type="button" class="btn btn-p" onclick="termSave()"><i class="ic ic-save"></i> Сохранить</button>
+  </div>
+</div></div>

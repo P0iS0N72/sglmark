@@ -1,0 +1,34 @@
+<div class="overlay" id="stockCfgModal"><div class="modal sc2-modal">
+  <div class="sc2-head">
+    <span class="sc2-head-ic"><i class="ic ic-gear"></i></span>
+    <div class="sc2-head-t">
+      <div class="sc2-head-k">Настройка номенклатуры</div>
+      <div class="sc2-head-n" id="scName"></div>
+      <div class="sc2-tags"><span class="sc2-tag sc2-mono" id="scGtin"></span><span class="sc2-tag" id="scPg"></span></div>
+    </div>
+    <button type="button" class="close" onclick="scClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="sc2-body">
+    <div class="sc2-kpis">
+      <div class="sc2-k c-green" id="scKCount"><b>0</b><span>шт в остатке</span></div>
+      <div class="sc2-k c-blue" id="scKBatch"><b>0</b><span>партий</span></div>
+      <div class="sc2-k c-rose" id="scKNext"><b>—</b><span></span></div>
+    </div>
+    <div class="sc2-sec">
+      <div class="sc2-sec-h"><span class="sc2-sec-ic"><i class="ic ic-users"></i></span><b>Доступ операторам</b><span class="sc2-cnt" id="scOpsCnt"></span>
+        <span class="sc2-sec-a"><button type="button" onclick="scOpsAll(true)">Все</button><button type="button" onclick="scOpsAll(false)">Снять</button></span></div>
+      <div id="scOps" class="sc2-ops"></div>
+      <div class="sc2-note" id="scOpsNote"></div>
+    </div>
+    <div class="sc2-sec">
+      <div class="sc2-sec-h"><span class="sc2-sec-ic"><i class="ic ic-stack"></i></span><b>Партии кодов</b></div>
+      <div id="scBatches" class="sc2-batches"></div>
+      <div class="sc2-note">Партия, заказанная раньше, сгорит раньше. Её можно удалить целиком, не трогая остальной остаток.</div>
+    </div>
+    <div class="sc2-danger">
+      <div><b>Очистить остаток по товару</b><span>Все коды этого товара, все партии сразу — безвозвратно.</span></div>
+      <button type="button" class="btn btn-d" onclick="scClearPool()"><i class="ic ic-trash"></i> Очистить</button>
+    </div>
+  </div>
+  <div class="modal-f sc2-foot"><button type="button" class="btn btn-g" onclick="scClose()">Отмена</button><button type="button" class="btn btn-p" onclick="scSave()"><i class="ic ic-save"></i> Сохранить</button></div>
+</div></div>

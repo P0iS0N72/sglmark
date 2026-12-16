@@ -1,0 +1,54 @@
+<div class="section" id="s-home">
+  <div class="oph-hero">
+    <div class="oph-when"><div class="oph-date" id="ophDate"></div><div class="oph-wd" id="ophWeekday"></div></div>
+    <div class="oph-clock" id="ophClock">--:--</div>
+  </div>
+
+  <!-- Главное: две большие плитки -->
+  <div class="oph-main">
+    <button type="button" class="oph-hero-tile oph-c-green" onclick="opGo('validation')">
+      <span class="oph-wm"><i class="ic ic-km-check"></i></span>
+      <span class="oph-ic"><i class="ic ic-km-check"></i></span>
+      <span class="oph-t">Валидация</span>
+      <span class="oph-s">Проверка кодов маркировки сканером</span>
+      <span class="oph-stat" id="ophStatVal"></span>
+    </button>
+    <button type="button" class="oph-hero-tile oph-c-amber" onclick="opGo('stock')">
+      <span class="oph-wm"><i class="ic ic-stack"></i></span>
+      <span class="oph-ic"><i class="ic ic-stack"></i></span>
+      <span class="oph-t">Остаток КМ</span>
+      <span class="oph-s" id="ophStockSub">Печать этикеток и выдача кодов</span>
+      <span class="oph-stat" id="ophStatStock"></span>
+    </button>
+  </div>
+
+  <!-- Остальное — по смыслу: весы и история -->
+  <div class="oph-groups">
+    <div class="oph-group" id="ophGroupScales">
+      <div class="oph-gt"><i class="ic ic-scale"></i> Весы</div>
+      <button type="button" class="oph-row oph-c-blue" id="ophRowUp" onclick="opGo('upload')">
+        <span class="oph-ic"><i class="ic ic-upload"></i></span>
+        <span class="oph-rt"><span class="oph-t">Загрузка в весы <em class="oph-src">МАССА-К</em></span><span class="oph-s">Передать коды маркировки на весы</span></span>
+      </button>
+      <button type="button" class="oph-row oph-c-violet" id="ophRowDown" onclick="opGo('download')">
+        <span class="oph-ic"><i class="ic ic-download"></i></span>
+        <span class="oph-rt"><span class="oph-t">Выгрузка с весов <em class="oph-src">МАССА-К</em></span><span class="oph-s">Забрать результаты взвешивания</span></span>
+      </button>
+      <button type="button" class="oph-row oph-c-amber" id="ophRowWeigh" onclick="opGo('weigh')">
+        <span class="oph-ic"><i class="ic ic-term"></i></span>
+        <span class="oph-rt"><span class="oph-t">Взвешивание и печать <em class="oph-src oph-src-tm">Тензо-М</em></span><span class="oph-s">Вес с терминала — этикетка с кодом на принтер</span></span>
+      </button>
+    </div>
+    <div class="oph-group">
+      <div class="oph-gt"><i class="ic ic-clock"></i> История</div>
+      <button type="button" class="oph-row oph-c-teal" id="ophRowHistDl" onclick="opGo('hist-dl')">
+        <span class="oph-ic"><i class="ic ic-hist-dl"></i></span>
+        <span class="oph-rt"><span class="oph-t">Мои выгрузки</span><span class="oph-s" id="ophStatDl">Выгрузки с весов за сегодня</span></span>
+      </button>
+      <button type="button" class="oph-row oph-c-rose" onclick="opGo('hist-valrep')">
+        <span class="oph-ic"><i class="ic ic-clipboard-check"></i></span>
+        <span class="oph-rt"><span class="oph-t">Отчёты валидации</span><span class="oph-s" id="ophStatRep">Сохранённые результаты проверки</span></span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="section" id="s-upd">
+  <div class="card sh-card lf-stick">
+    <div class="card-h">
+      <div class="card-t"><i class="ic ic-clipboard"></i> Сборка для УПД</div>
+      <div class="sh-tools">
+        <span class="sr-cnt" id="updCount"></span>
+        <div class="sh-search"><i class="ic ic-search"></i><input class="inp" type="search" id="updSearch" placeholder="Товар, GTIN, сотрудник…" aria-label="Поиск сборок" oninput="updPage(1)"></div>
+        <button type="button" class="btn btn-g btn-sm" onclick="updLoad()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+        <button type="button" class="btn btn-d btn-sm" id="updDeleteSelected" style="display:none"><i class="ic ic-trash"></i> <span id="updSelectedLabel">Удалить</span></button>
+      </div>
+    </div>
+    <div class="ct-bar lf-bar" id="updSelectionBar" style="display:none">
+      <label class="ct-all ct-all-ic" title="Выбрать все на странице"><input type="checkbox" id="updSelectAll" aria-label="Выбрать все на странице"></label>
+    </div>
+    <div class="sr-list" id="updList" aria-live="polite"></div>
+    <div id="updPagination"></div>
+  </div>
+</div>

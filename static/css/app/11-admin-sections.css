@@ -1,0 +1,1063 @@
+/* Разделы администратора в стиле «Вывода из оборота», формы и кнопки. Порядок файлов важен — см. BUNDLES в tools/build_static.py */
+/* РАЗДЕЛЫ АДМИНИСТРАТОРА — в стиле «Вывода из оборота».
+   Цвет раздела (--sc) — как значок в меню; им подкрашены шапки карточек,
+   значки-плитки, номера шагов. Крупная шапка (.ch-hero / .cw-hero) —
+   значок 48px, заголовок и подзаголовок. Оператор и магазин не затронуты. */
+
+#s-catalog{--sc:59,130,246}#s-orders{--sc:124,58,237}#s-stock{--sc:217,119,6}#s-party{--sc:13,148,136}
+#s-report{--sc:22,163,74}#s-vsd{--sc:225,29,72}#s-circ{--sc:2,132,199}#s-circ-out{--sc:100,116,139}
+#s-upload{--sc:37,99,235}#s-download{--sc:139,92,246}#s-labels{--sc:234,88,12}#s-validation{--sc:16,185,129}
+#s-hist-dl{--sc:20,184,166}#s-hist-valrep{--sc:236,72,153}#s-hist-util{--sc:101,163,13}#s-hist-circ{--sc:14,165,233}
+#s-hist-withdraw{--sc:71,85,105}#s-settings{--sc:100,116,139}#s-shop-admin{--sc:118,86,216}
+
+/* Шапки карточек — подкрашены цветом раздела */
+html:not(.op-kiosk) .content .section .card>.card-h:not(.ch-sticky){
+  background:radial-gradient(560px 150px at 0 0,rgba(var(--sc),.16),transparent 70%),linear-gradient(180deg,var(--bg3),transparent)}
+
+html:not(.op-kiosk) .content .section .card-t .pn-count{background:rgba(var(--sc),.14);color:rgb(var(--sc))}
+
+/* Крупная шапка первой карточки раздела */
+.ct-tx{display:flex;flex-direction:column;min-width:0;gap:2px}
+
+.ct-sub{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--text-muted);letter-spacing:0;line-height:1.35}
+html.op-kiosk .ct-sub{display:none}
+html:not(.op-kiosk) .content .card-h.ch-hero{padding:16px 20px;min-height:80px;
+  background:radial-gradient(600px 160px at 0 0,rgba(var(--sc),.24),transparent 70%),linear-gradient(180deg,var(--bg3),transparent)}
+html:not(.op-kiosk) .content .card-h.ch-hero .card-t{gap:14px;font-size:18px;letter-spacing:-.01em}
+
+@media (max-width:760px){
+  html:not(.op-kiosk) .content .card-h.ch-hero{padding:12px 14px;min-height:0}
+  html:not(.op-kiosk) .content .card-h.ch-hero .card-t{font-size:16px;gap:11px}
+  .ct-sub{display:none}
+}
+
+/* «Вывод из оборота»-стиль для любых разделов: шапка, шаги, низ формы */
+
+.cw-pill.on{background:linear-gradient(150deg,rgba(var(--sc,100,116,139),.62),rgb(var(--sc,100,116,139)))}
+#s-circ-out .cw-hero-ic,#s-circ-out .cw-step b,#s-circ-out .cw-pill.on{background:linear-gradient(150deg,#94a3b8,#475569)}
+#s-report .cw,#s-circ .cw{max-width:1100px;margin:0 auto}
+.cw-card{padding:0}
+.cw-card .cw-body{padding:18px 22px 4px}
+.cw-card .cw-step{margin-bottom:12px}
+.cw-card .cw-step:not(:first-child){margin-top:22px;padding-top:18px;border-top:1px dashed var(--border)}
+.cw-foot{padding:16px 22px 18px;border-top:1px solid var(--border);background:linear-gradient(0deg,var(--bg3),transparent);border-radius:0 0 var(--u-rad,18px) var(--u-rad,18px)}
+.cw-go{width:100%;height:52px;font-size:15px;border-radius:14px}
+
+.cw-res:empty{display:none}
+@media (max-width:760px){.cw-card .cw-body{padding:14px 14px 2px}.cw-foot{padding:12px 14px 14px}}
+
+/* «Загрузка в весы» и «Выгрузка с весов» — та же шапка в цвете раздела,
+   одинаково у администратора и оператора */
+:is(#s-upload,#s-download) .sc-head{padding:16px 20px;background:radial-gradient(600px 160px at 0 0,rgba(var(--sc),.24),transparent 70%),linear-gradient(180deg,var(--bg3),transparent)}
+:is(#s-upload,#s-download) .sc-ic{width:48px;height:48px;border-radius:15px;background:linear-gradient(150deg,rgba(var(--sc),.62),rgb(var(--sc)));
+  box-shadow:0 10px 24px -10px rgba(var(--sc),.9),inset 0 0 0 1px rgba(255,255,255,.18)}
+:is(#s-upload,#s-download) .sc-ic .ic{width:24px;height:24px}
+:is(#s-upload,#s-download) .sc-t{font-size:18px;font-weight:800;letter-spacing:-.01em}
+:is(#s-upload,#s-download) .sc-n{width:24px;height:24px;font-size:12px;color:#fff;background:linear-gradient(150deg,rgba(var(--sc),.62),rgb(var(--sc)))}
+
+/* Таблицы разделов: шапка таблицы в оттенке раздела */
+html:not(.op-kiosk) .content .section .card thead th{background:linear-gradient(180deg,rgba(var(--sc),.07),rgba(var(--sc),.03)),var(--bg3)}
+/* Узкий экран: «Вывести из оборота» — отдельной строкой во всю ширину */
+@media (max-width:560px){
+  .sr-card .vr-acts.sr-acts:not(.is-shop){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sr-card .vr-acts.sr-acts:not(.is-shop)>.vr-btn{grid-column:1/-1}
+  .sr-card .vr-acts.sr-acts:not(.is-shop) .vr-ib{width:auto}
+}
+
+/* Плашки КМ / кг / ₽ в отчётах магазинов: сумма всегда помещается */
+.vr2.sr-card{grid-template-columns:minmax(0,1fr) 272px 384px}
+@media (max-width:1500px){.vr2.sr-card{grid-template-columns:minmax(0,1fr) 256px 360px}}
+@media (max-width:1300px){.vr2.sr-card{grid-template-columns:minmax(0,1fr) 272px}}
+@media (max-width:900px){.vr2.sr-card{grid-template-columns:minmax(0,1fr)}}
+/* С галочкой (у администратора) — первая колонка под неё */
+.vr2.sr-card.has-chk{grid-template-columns:auto minmax(0,1fr) 272px 384px}
+@media (max-width:1500px){.vr2.sr-card.has-chk{grid-template-columns:auto minmax(0,1fr) 256px 360px}}
+@media (max-width:1300px){.vr2.sr-card.has-chk{grid-template-columns:auto minmax(0,1fr) 272px}}
+@media (max-width:900px){.vr2.sr-card.has-chk{grid-template-columns:auto minmax(0,1fr)}}
+.sr-card .vr-mets.sr-mets{grid-template-columns:minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.45fr)}
+.sr-card .vr-mets.sr-mets .vr-m{padding:6px 5px;overflow:hidden}
+.sr-card .vr-mets.sr-mets .vr-m b{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sr-card .vr-mets.sr-mets .vr-m.is-l b{font-size:15px}
+.sr-card .vr-mets.sr-mets .vr-m.is-xl b{font-size:12.5px}
+/* Состав отчёта магазина: выбывшие коды — зелёным, отказ ГИС МТ — красным */
+.sh-rc.is-out{color:#13a067}
+.sh-rc.is-out .sh-rc-n,.sh-rc.is-out .sh-rc-c{color:#13a067}
+.sh-rc.is-out .tm .ic{width:14px;height:14px;color:#13a067}
+.sh-rc.is-err .sh-rc-n{color:#e11d48}
+.sr-card .vr-step.wait .vr-step-v{color:#d97706}
+
+/* ══ Формы «Отчёт о нанесении» и «Ввод в оборот» — на всю ширину экрана ══
+   Поля шага — сеткой: на широком экране в ряд (3–4 колонки), уже — по 2,
+   на телефоне — одной колонкой. Окна разделов не ограничены по ширине. */
+#s-report .cw,#s-circ .cw,#s-circ-out .cw,#s-shop-admin,#s-shop-reps,#s-shop,#s-shop .sw{max-width:none}
+.cw-fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 16px;align-items:start}
+.cw-fg>.field,.cw-fg>div>.field{min-width:0}
+.cw-fg>div{min-width:0}
+#s-circ .cw-fg .cw-f-vsd{grid-column:span 2}
+@media (max-width:900px){#s-circ .cw-fg .cw-f-vsd{grid-column:auto}}
+@media (max-width:600px){.cw-fg{grid-template-columns:minmax(0,1fr)}}
+.cw-card .cw-foot{flex-direction:column;align-items:stretch;display:block}
+
+/* Шаг «Откуда коды» — каждое поле своей строкой во всю ширину */
+.cw-stack{display:flex;flex-direction:column}
+.cw-stack>div{min-width:0}
+.cw-stack [id$="ValInfo"]{width:100%;box-sizing:border-box}
+/* Кнопка отправки формы — во всю ширину, в цвете раздела */
+
+.cw-card .cw-go{position:relative;display:flex;align-items:center;width:100%;min-width:0;margin:0;order:0;border:0;color:#fff;cursor:pointer;transition:transform .15s ease,filter .15s ease,box-shadow .2s ease}
+html body .cw-card .cw-go:hover{color:#fff}
+html body .cw-card .cw-go:active{transform:translateY(1px) scale(.995)}
+html body .cw-card .cw-go:disabled{opacity:.6;cursor:default;transform:none}
+
+.cw-go-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.cw-card .cw-res{margin-top:10px}
+@media (max-width:600px){.cw-card .cw-go{height:52px;font-size:15px}.cw-go-t{padding:0 30px}}
+
+/* ══ Кнопки действий без значков: спокойный градиент, блик при наведении ══ */
+.cw-card .cw-go{height:54px;padding:0 24px;gap:0;justify-content:center;overflow:hidden;font-size:15.5px;font-weight:700;letter-spacing:.02em;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 55%),linear-gradient(135deg,rgba(var(--sc),.82),rgb(var(--sc)));box-shadow:0 10px 22px -12px rgba(var(--sc),.9),0 1px 0 rgba(255,255,255,.25) inset,0 0 0 1px rgba(0,0,0,.04) inset}
+.cw-card .cw-go::after,.sr-card .sr-go::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);opacity:0;transition:left .55s ease,opacity .2s}
+html body .cw-card .cw-go:hover::after,html body .sr-card .sr-go:hover::after{left:115%;opacity:1}
+html body .cw-card .cw-go:hover{transform:translateY(-1px);filter:none;box-shadow:0 14px 26px -12px rgba(var(--sc),1),0 1px 0 rgba(255,255,255,.3) inset}
+.cw-go-t{padding:0}
+/* «Вывести из оборота» в отчётах магазинов — тоже без значков, текст по центру */
+
+html body .sr-card .sr-go:hover{transform:translateY(-1px);filter:none;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),linear-gradient(135deg,#f0506e,#e11d48)}
+
+/* Списки истории (выгрузки с весов, нанесение, оборот, вывод — карточки .hc)
+   — те же отступы и размеры, что у «Отчётов валидации» (.vr2): поля списка
+   10×12, промежуток 8, «Выбрать все на странице» строкой без подложки,
+   плашки КМ/кг 168px, колонка статуса 340px. */
+.card-b.hc-body:not(.hc-wrap){padding:0}
+.hc-wrap{padding:2px 12px}
+table.hc-table{border-spacing:0 8px}
+table.hc-table thead th:first-child{padding:0 4px!important;background:none!important;border:none!important;box-shadow:none!important;height:auto}
+table.hc-table thead th:first-child::after{content:"Выбрать все на странице"}
+table.hc-table thead tr{background:none!important}
+.hc{grid-template-columns:auto minmax(0,1fr) 168px 340px}
+.hc.hc-noside{grid-template-columns:auto minmax(0,1fr) 168px!important}
+.hc.hc-noside.hc-nochk{grid-template-columns:minmax(0,1fr) 168px!important}
+.hc-mets{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.hc.hc-noside .hc-mets{justify-self:stretch}
+.hc-m{min-width:0;padding:5px 4px}
+@media (max-width:1500px){.hc{grid-template-columns:auto minmax(0,1fr) 150px 300px}}
+@media (max-width:1150px){.hc{grid-template-columns:auto minmax(0,1fr) 150px}.hc-side{grid-column:2/-1;flex-direction:row;align-items:center}}
+@media (max-width:900px){.hc,.hc.hc-noside{grid-template-columns:auto minmax(0,1fr)!important}.hc.hc-noside.hc-nochk{grid-template-columns:minmax(0,1fr)!important}
+  .hc-mets,.hc-side{grid-column:1/-1}.hc-side{flex-direction:column;align-items:stretch}}
+
+/* Строки с заливкой (зелёная / красная / жёлтая) — без «зебры»: серая
+   подложка чётных строк просвечивала сквозь цвет или перекрывала его, и
+   одинаковые по смыслу строки шли «в шахматку». Обычные строки — как были. */
+table.hc-table tbody tr,table.hc-table tbody tr:nth-child(even){background:none!important}
+tbody tr:is(.vtr.is-ok,.vtr.is-bad,.sh-dup,.sh-noprice,.cw-miss),
+tbody tr:is(.vtr.is-ok,.vtr.is-bad,.sh-dup,.sh-noprice,.cw-miss):nth-child(even){background:none}
+.ui-tbl tbody tr:is(.vtr.is-ok,.vtr.is-bad,.sh-dup,.sh-noprice,.cw-miss)>td{background-image:none}
+#s-shop .sh-tbl tbody tr.sh-dup td{background:var(--red-bg)}
+#s-shop .sh-tbl tbody tr.sh-noprice td{background:rgba(240,168,26,.06)}
+.cw-tbl tbody tr.cw-miss td{background:rgba(240,168,26,.07)}
+
+/* ══ Проверка кода маркировки (главная) — данные ГИС МТ ══ */
+.ck-panel{--tc:var(--accent-rgb);position:relative;padding:22px 24px;border-radius:24px;background:var(--bg2);border:1px solid var(--border);
+  box-shadow:0 14px 34px -26px rgba(0,0,0,.5);overflow:hidden}
+.ck-panel::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:rgb(var(--tc))}
+.ck-panel.tone-ok{--tc:19,160,103}.ck-panel.tone-out{--tc:148,163,184}[data-theme="light"] .ck-panel.tone-out{--tc:100,116,139}.ck-panel.tone-bad,.ck-panel.is-err{--tc:225,29,72}.ck-panel.tone-wait{--tc:217,119,6}
+.ck-close{position:absolute;top:14px;right:14px;z-index:2}
+.ck-kicker{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)}
+.ck-kicker .ic{width:14px;height:14px;color:rgb(var(--tc))}
+.ck-code{margin-top:8px;font-family:var(--mono);font-size:12.5px;color:var(--text-muted);overflow-wrap:anywhere}
+.ck-panel.is-load .ck-code{margin-bottom:12px}
+.ck-top{display:flex;align-items:center;gap:18px;padding:16px 18px;margin-right:44px;border-radius:20px;border:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(var(--tc),.12),rgba(var(--tc),.02) 60%),var(--bg3)}
+[data-theme="light"] .ck-top{background-color:#fff}
+.ck-ic{flex:none}.ck-ic .pg-ic{width:56px!important;height:56px!important;border-radius:17px!important}
+.ck-hl{flex:1;min-width:0}
+.ck-name{margin-top:4px;font-size:18px;font-weight:800;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+.ck-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.ck-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;color:var(--text-muted);background:var(--bg2);border:1px solid var(--border)}
+.ck-chip b{color:var(--text);font-family:var(--mono)}
+.ck-status{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:170px;padding:14px 18px;border-radius:18px;text-align:center;
+  background:rgba(var(--tc),.12);border:1px solid rgba(var(--tc),.35)}
+.ck-status-ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(150deg,rgba(var(--tc),.7),rgb(var(--tc)));box-shadow:0 10px 22px -10px rgba(var(--tc),.9)}
+.ck-status-ic .ic{width:22px;height:22px}
+.ck-status b{font-size:19px;font-weight:800;color:rgb(var(--tc))}
+.ck-status span{font-size:12px;font-weight:700;color:var(--text-muted)}
+.ck-status span.is-bad{color:#e11d48}
+/* путь кода: эмитирован → нанесён → в обороте → выбыл */
+/* карточки: производитель, владелец, срок годности, причина выбытия */
+.ck-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-top:18px}
+.ck-card{min-width:0;padding:12px 14px;border-radius:15px;background:var(--bg3);border:1px solid var(--border)}
+[data-theme="light"] .ck-card{background:#fff}
+.ck-card.is-out{border-color:rgba(100,116,139,.4)}
+.ck-card-k{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-dim)}
+.ck-card-k .ic{width:14px;height:14px;color:var(--accent)}
+.ck-card-v{margin-top:6px;font-size:14.5px;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.ck-card-s{margin-top:2px;font-size:12px;color:var(--text-muted);font-family:var(--mono)}
+.ck-dim{color:var(--text-dim);font-weight:600}
+.ck-badge{display:inline-flex;margin-top:8px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:800}
+.ck-badge.is-ok{color:#13a067;background:rgba(19,160,103,.12)}
+.ck-badge.is-wait{color:#d97706;background:rgba(217,119,6,.12)}
+.ck-badge.is-bad{color:#e11d48;background:rgba(225,29,72,.12)}
+/* ошибки: не найден, нет токена, нет связи */
+.ck-err{display:flex;align-items:flex-start;gap:16px;margin-right:44px}
+.ck-err-ic{flex:none;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#e11d48;background:rgba(225,29,72,.1)}
+.ck-err-ic .ic{width:24px;height:24px}
+.ck-err-t{font-size:17px;font-weight:800;color:var(--text)}
+.ck-err-s{margin-top:4px;font-size:13px;color:var(--text-muted);line-height:1.5}
+.ck-act{margin-top:12px}
+@media (max-width:900px){
+  .ck-top{flex-wrap:wrap;margin-right:40px}
+}
+@media (max-width:560px){.ck-panel{padding:16px}.ck-top{margin-right:0;margin-top:30px}.ck-err{margin-right:30px}}
+
+/* Проверка кода: фото товара, сведения из карточки «Честного ЗНАКа» */
+.ck-photo{position:relative;display:block;width:76px;height:76px;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--border)}
+.ck-photo img{width:100%;height:100%;object-fit:contain;display:block}
+.ck-photo .pg-ic{display:none}
+.ck-photo.is-none{width:auto;height:auto;border:0;background:none}.ck-photo.is-none img{display:none}.ck-photo.is-none .pg-ic{display:flex}
+.ck-status{max-width:260px}.ck-status b{font-size:16.5px;line-height:1.25}
+.ck-attrs{margin-top:12px;padding:12px 14px 6px;border-radius:15px;background:var(--bg3);border:1px solid var(--border)}
+[data-theme="light"] .ck-attrs{background:#fff}
+.ck-attr b{font-weight:600;color:var(--text);overflow-wrap:anywhere}
+@media (max-width:560px){.ck-status{max-width:none}}
+
+/* ── Проверка кода: оформление ── */
+/* Форма на главной у админа */
+.db-hero .db-trace.ck-form{gap:12px;padding:16px 16px 14px;border-radius:20px;
+  background:linear-gradient(140deg,rgba(19,151,154,.13),rgba(19,151,154,0) 55%),var(--bg2);border-color:rgba(19,151,154,.28)}
+[data-theme="light"] .db-hero .db-trace.ck-form{background:linear-gradient(140deg,rgba(19,151,154,.10),rgba(19,151,154,0) 55%),#fff}
+.ck-form-h{display:flex;align-items:center;gap:12px}
+.ck-form-ic{flex:none;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(150deg,#3dbabd,#0b7174);box-shadow:0 8px 18px -8px rgba(19,151,154,.7)}
+.ck-form-ic .ic{width:20px;height:20px}
+.ck-form-tt{display:flex;flex-direction:column;min-width:0}
+.ck-form-tt b{font-size:15px;font-weight:800;color:var(--text)}
+.ck-form-tt span{font-size:12px;color:var(--text-muted)}
+.ck-form-field{position:relative;flex:1;min-width:0;display:flex}
+.ck-form-field>.ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#13979a;pointer-events:none}
+.db-trace-row.ck-form-row input.inp{flex:1;height:44px;padding-left:40px;border-radius:13px}
+
+/* Карточка результата */
+.ck-panel{padding:20px 22px 22px;box-shadow:0 18px 40px -30px rgba(0,0,0,.6)}
+.ck-top{gap:20px;padding:18px 20px;background:linear-gradient(120deg,rgba(var(--tc),.16),rgba(var(--tc),.03) 55%,transparent),var(--bg3);border-color:rgba(var(--tc),.28)}
+[data-theme="light"] .ck-top{background:linear-gradient(120deg,rgba(var(--tc),.12),rgba(var(--tc),.02) 55%,transparent),#fff}
+.ck-name{font-size:21px;letter-spacing:-.01em}
+.ck-photo{width:92px;height:92px;border-radius:20px;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.ck-ic .pg-ic{width:64px!important;height:64px!important;border-radius:19px!important}
+.ck-code{display:flex;align-items:center;gap:6px}
+.ck-code>span{overflow-wrap:anywhere}
+.ck-copy{flex:none;width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--bg2);color:var(--text-dim);cursor:pointer;transition:color .15s,border-color .15s}
+.ck-copy:hover{color:var(--accent);border-color:var(--accent)}
+.ck-copy.is-ok{color:#13a067;border-color:#13a067}
+.ck-copy .ic{width:13px;height:13px}
+.ck-status{min-width:190px;padding:16px 18px;border-radius:18px;box-shadow:0 12px 26px -18px rgba(var(--tc),.9)}
+.ck-status-ic{width:48px;height:48px;border-radius:15px}
+.ck-cards{gap:12px}
+.ck-card{padding:14px 16px;border-radius:16px;transition:transform .15s ease,box-shadow .15s ease}
+.ck-card:hover{transform:translateY(-1px);box-shadow:0 10px 22px -16px rgba(0,0,0,.6)}
+.ck-card-k{gap:8px}
+.ck-card-i{flex:none;width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:rgba(var(--accent-rgb),.12)}
+.ck-card-i .ic{width:13px!important;height:13px!important;color:var(--accent)}
+.ck-card-v{margin-top:9px;font-size:15px}
+.ck-card-s{font-family:inherit}
+.ck-attrs{padding:14px 16px;border-radius:16px}
+.ck-attrs .ck-card-k{margin-bottom:10px}
+.ck-attrs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
+.ck-attrs-g .ck-attr{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg2)}
+[data-theme="light"] .ck-attrs-g .ck-attr{background:#f8fafc}
+.ck-attrs-g .ck-attr span{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-dim)}
+.ck-attrs-g .ck-attr b{font-size:13.5px}
+@media (max-width:560px){.ck-photo{width:72px;height:72px}.ck-name{font-size:18px}.ck-attrs-g{grid-template-columns:1fr}}
+/* Путь кода в ГИС МТ: эмитирован → нанесён → в обороте → выбыл */
+.ck-steps{position:relative;display:flex;align-items:flex-start;margin:22px 6px 4px}
+.ck-track{position:absolute;top:19px;left:12.5%;right:12.5%;height:4px;border-radius:4px;background:var(--border2)}
+.ck-track i{display:block;height:100%;width:var(--p);border-radius:inherit;background:linear-gradient(90deg,#10b981,#34d399);transition:width .4s ease}
+.ck-step{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.ck-step-ic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1.5px solid var(--border2);color:var(--text-dim)}
+[data-theme="light"] .ck-step-ic{background:#fff}
+.ck-step-ic .ic{width:18px;height:18px}
+.ck-step.done .ck-step-ic{border-color:transparent;color:#fff;background:linear-gradient(150deg,#34d399,#0f9f6e)}
+.ck-step.done.is-out .ck-step-ic{background:linear-gradient(150deg,#94a3b8,#64748b)}
+.ck-step.done.is-bad .ck-step-ic{background:linear-gradient(150deg,#fb7185,#e11d48)}
+.ck-step.cur .ck-step-ic{box-shadow:0 0 0 5px rgba(var(--tc),.18)}
+.ck-step-t{font-size:12.5px;font-weight:800;color:var(--text-dim)}
+.ck-step.done .ck-step-t{color:var(--text)}
+.ck-step-d{font-size:11.5px;color:var(--text-muted);font-variant-numeric:tabular-nums;min-height:15px}
+@media (max-width:900px){.ck-steps{overflow-x:auto}.ck-step{min-width:84px}}
+@media (max-width:560px){.ck-step-t{font-size:11.5px}.ck-step-d{font-size:11px}}
+.ck-status-k{font-size:10.5px!important;font-weight:800!important;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)!important}
+.ck-note{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 12px;border-radius:12px;font-size:12.5px;color:var(--text-muted);background:var(--bg3);border:1px dashed var(--border2)}
+.ck-note .ic{width:14px;height:14px;color:#d97706}
+.ck-chip.ck-lbl{color:#13a067;border-color:rgba(19,160,103,.35);background:rgba(19,160,103,.08);font-weight:700}
+
+/* ── Проверка кода: контраст ──
+   Серый текст на цветной подложке читался плохо: шапка теперь на нейтральном
+   фоне с цветной полосой слева, статус — сплошная заливка с белым текстом,
+   подписи темнее. */
+.ck-panel{--ts1:#3b82f6;--ts2:#1d4ed8}
+.ck-panel.tone-ok{--ts1:#16b47a;--ts2:#0b8457}
+.ck-panel.tone-wait{--ts1:#f59e0b;--ts2:#c2410c}
+.ck-panel.tone-out{--ts1:#7b8aa0;--ts2:#475569}
+.ck-panel.tone-bad,.ck-panel.is-err{--ts1:#f43f5e;--ts2:#be123c}
+.ck-top,[data-theme="light"] .ck-top{position:relative;overflow:hidden;background:var(--bg3);border-color:var(--border2);padding-left:26px}
+[data-theme="light"] .ck-top{background:#fff}
+.ck-top::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--ts1),var(--ts2))}
+.ck-kicker{color:var(--text-muted);font-size:11.5px}
+.ck-kicker .ic{color:var(--ts2)}
+.ck-name{color:var(--text)}
+.ck-code{color:var(--text);opacity:.85;font-size:13px}
+.ck-chip{color:var(--text);background:var(--bg2);border-color:var(--border2);font-weight:600}
+[data-theme="light"] .ck-chip{background:#f1f5f9}
+.ck-chip.ck-lbl{color:#fff;background:#0f9f6e;border-color:#0f9f6e}
+.ck-status{background:linear-gradient(155deg,var(--ts1),var(--ts2));border:0;box-shadow:0 14px 30px -16px var(--ts2);color:#fff}
+.ck-status-ic{background:rgba(255,255,255,.2);box-shadow:none;border:1.5px solid rgba(255,255,255,.35)}
+.ck-status b{color:#fff;font-size:19px;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.ck-status span{color:rgba(255,255,255,.95);font-size:12.5px}
+.ck-status .ck-status-k{color:rgba(255,255,255,.85)!important}
+.ck-status span.is-bad{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:99px;background:#fff;color:#be123c}
+.ck-card-k{color:var(--text-muted);font-size:11.5px}
+.ck-card-v{color:var(--text)}
+.ck-card-s{color:var(--text-muted);font-size:12.5px}
+.ck-step-t{color:var(--text-muted)}
+.ck-step-d{color:var(--text-muted);font-size:12px}
+.ck-step.done .ck-step-d{color:var(--text)}
+.ck-attrs-g .ck-attr span{color:var(--text-muted)}
+.ck-attrs-g .ck-attr b{color:var(--text)}
+.ck-note{color:var(--text)}
+.ck-badge.is-ok{color:#fff;background:#0f9f6e}
+.ck-badge.is-wait{color:#fff;background:#d97706}
+.ck-badge.is-bad{color:#fff;background:#e11d48}
+.ck-err-s{color:var(--text-muted)}
+.ck-ic{align-self:flex-start}
+@media (max-width:560px){
+  .ck-panel{padding:14px}
+  .ck-top{gap:12px;padding:14px 14px 14px 20px}
+  .ck-ic .pg-ic{width:44px!important;height:44px!important;border-radius:13px!important}.ck-photo{width:56px;height:56px;border-radius:14px}
+  .ck-hl{flex:1 1 0}
+  .ck-name{font-size:17px}.ck-kicker{font-size:10.5px;letter-spacing:.03em}
+  .ck-status{padding:12px 14px}
+}
+.ck-chip.ck-lbl{height:auto;min-height:26px;padding:3px 10px;white-space:normal;line-height:1.3}
+/* Телефон: блок статуса — на всю ширину, иконка слева, текст столбиком */
+@media (max-width:900px){
+  .ck-status{flex:1 1 100%;display:grid;grid-template-columns:44px minmax(0,1fr);grid-auto-flow:row;column-gap:12px;row-gap:1px;align-items:center;justify-items:start;text-align:left;width:100%;min-width:0;max-width:none}
+  .ck-status-ic{grid-row:1/span 4;width:44px;height:44px}
+  .ck-status b{font-size:18px}
+}
+.sh-ck-det .ck-panel{padding:16px}
+@media (max-width:560px){.sh-ck-det .ck-panel{padding:10px;border-radius:18px}.sh-ck-det .ck-top{border-radius:14px}}
+.sh-ck-det .ck-top{margin-right:0}
+.ck-card-v{font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+/* Метки под названием — одной высоты: товарная группа, GTIN, страна, метки карточки */
+.ck-meta{align-items:center}
+.ck-meta>.ck-chip,.ck-meta>.st-pg.pg-b{box-sizing:border-box;height:30px;min-height:30px;margin:0;line-height:1.2;font-size:12.5px!important}
+.ck-meta>.st-pg.pg-b{padding:4px 12px 4px 4px!important;gap:7px!important;white-space:normal;height:auto!important;max-width:100%;text-align:left;border-radius:15px}
+.ck-meta>.st-pg.pg-b .pg-t{min-width:0;overflow-wrap:break-word;hyphens:manual}
+.ck-meta>.st-pg.pg-b .pg-ic{flex:none}
+.ck-meta>.st-pg.pg-b .pg-ic{--pgs:22px;width:22px!important;height:22px!important}
+.ck-meta>.ck-chip{padding:0 11px}
+.ck-meta>.ck-chip.ck-lbl{height:auto;padding:5px 11px}
+/* Все метки под названием — одной высоты (30 px); длинная группа переносится, растя вниз */
+.ck-meta>.ck-chip,.ck-meta>.ck-chip.ck-lbl,.ck-meta>.st-pg.pg-b{box-sizing:border-box;min-height:30px;height:auto!important;display:inline-flex;align-items:center;line-height:1.2;padding-top:0!important;padding-bottom:0!important}
+.ck-meta>.st-pg.pg-b{padding-top:3px!important;padding-bottom:3px!important;min-height:30px}
+.ck-meta>.st-pg.pg-b .pg-ic{--pgs:20px;width:20px!important;height:20px!important}
+
+/* ══ Адаптивность текста: длинные подписи переносятся, а не обрезаются ══ */
+/* Подписи и значения плашек — до двух-трёх строк вместо многоточия */
+.st-kpi-k,.st-kpi-s,.sc-stat-v,.sc-stat-s,.db-stat-l,.db-ts{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.st-kpi-k,.db-stat-l{line-height:1.25}
+.db-tile .db-tt{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:480px){
+  .db-tile .db-tt{font-size:10px;letter-spacing:.02em}
+  .db-tile .db-ti{width:30px;height:30px}
+  .db-tile-top{gap:8px}
+}
+/* Период на главной: на узком экране даты и «Показать» встают в строку по ширине */
+@media (max-width:640px){
+  .db-period{overflow-x:visible!important;flex-wrap:wrap}
+  .db-range{flex-wrap:wrap;width:100%;height:auto;padding:4px 0}
+  .db-range .dp-inp,.db-range input{flex:1 1 0;min-width:0;width:auto}
+  .db-range-go{flex:none}
+}
+/* Кнопка «Отправить отчёт о нанесении» и подобные — текст в две строки */
+.cw-go-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;text-align:center}
+/* Метки пользователя («Вывод из оборота · проверка КМ») */
+.usr-card[class*="role-"] .usr-acc{height:auto;min-height:26px;white-space:normal;max-width:100%;padding-top:3px;padding-bottom:3px;line-height:1.25}
+.usr-acc b{overflow-wrap:break-word;min-width:0}
+/* Длинные адреса, ИД и ФИАС — переносятся по символам */
+.pn-pg,.co-hint,.um-hint{overflow-wrap:anywhere}
+.sw-mod b,.sw-place .sw-mod b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;max-width:100%}
+.field>label{overflow-wrap:break-word}
+/* Переключатели «Все / Ожидают / Отправлены / Выбыли» — на узком экране мельче, без обрезки */
+@media (max-width:480px){
+  .sh-seg{height:auto;min-height:34px;flex-wrap:wrap}
+  .sh-seg button{padding:4px 5px;font-size:12px;letter-spacing:-.01em;white-space:nowrap;flex:1 1 auto}
+}
+/* Плитки устройств: адрес и имя весов переносятся */
+.sc-dev-t span,.sc-dev-t b{overflow-wrap:anywhere}
+.sc-dev-t b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+/* Подписи плашек «Весы / К загрузке / Статус / Последняя…» */
+.sc-stat-k{overflow-wrap:anywhere;letter-spacing:.04em;line-height:1.2}
+/* Шаги «Статус — Ожидает отправки» в узкой карточке переходят на две строки */
+.vr-step{flex-wrap:wrap;row-gap:3px;min-width:0}
+.vr-step>span:first-child{min-width:0;overflow-wrap:break-word}
+/* Узкий экран: карточка проверки КМ — картинка над текстом, текст на всю ширину;
+   переносы только между словами (длинное слово — по слогам, lang="ru") */
+@media (max-width:480px){
+  .ck-top{flex-direction:column;align-items:stretch}
+  .ck-ic{align-self:flex-start}
+  .ck-ic .pg-ic,.ck-ic .ck-photo{width:48px!important;height:48px!important}
+  .ck-hl{flex:none;width:100%}
+  .ck-meta>.st-pg.pg-b .pg-t{overflow-wrap:normal;hyphens:auto}
+}
+/* Плитки главной на телефоне: значок над подписью — подпись во всю ширину плитки */
+@media (max-width:480px){
+  .db-tile-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .db-tile .db-tt{font-size:10.5px;letter-spacing:.03em;overflow-wrap:normal;hyphens:auto;flex:none;width:100%}
+}
+/* Период: даты в одну строку, «Показать» — отдельной строкой во всю ширину */
+@media (max-width:640px){
+  .db-range .db-range-go{flex:1 1 100%;height:30px}
+}
+
+/* ══ Каталог товаров — список карточек (catalog.html, rCat в catalog.js) ══ */
+.ct-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.ct-search{position:relative;display:block;flex:0 1 250px;min-width:0}
+.ct-search .ic{position:absolute;left:12px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--text-dim);pointer-events:none}
+.ct-search .inp{width:100%;height:38px;padding-left:36px;box-sizing:border-box}
+#s-catalog .ct-grp{width:200px;height:38px;box-sizing:border-box}
+.ct-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;border-radius:11px;font-size:13px;font-weight:700;white-space:nowrap;box-sizing:border-box}
+.ct-btn .ic{width:15px;height:15px;flex:none}
+.ct-btn-nk{background:rgba(124,58,237,.1);color:#7c3aed;border:1px solid rgba(124,58,237,.32);box-shadow:none}
+[data-theme="dark"] .ct-btn-nk,:root:not([data-theme="light"]) .ct-btn-nk{color:#b49cfb}
+.ct-btn-nk:hover{background:rgba(124,58,237,.18);border-color:rgba(124,58,237,.5);color:#7c3aed}
+[data-theme="dark"] .ct-btn-nk:hover{color:#c4b2ff}
+/* Полоса над списком: «выбрать все», фильтр по виду, удаление выбранных */
+.ct-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.ct-all{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);font-size:12.5px;font-weight:600;color:var(--text-muted);cursor:pointer;user-select:none}
+.ct-all input{margin:0}
+.ct-seg{height:34px;box-sizing:border-box;padding:2px;align-items:stretch;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.ct-seg::-webkit-scrollbar{display:none}
+.ct-seg button{display:inline-flex;align-items:center;gap:6px;padding:0 11px;font-size:12.5px}
+.ct-seg button b{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;background:var(--bg3);color:var(--text-dim);font-family:var(--mono)}
+.ct-seg button.on b{background:rgba(var(--accent-rgb),.16);color:var(--accent)}
+.ct-seg button[data-v="noprice"] b{background:rgba(217,119,6,.14);color:#d97706}
+.ct-del-sel{margin-left:auto;height:34px}
+/* Карточка товара в списке: значок группы | GTIN, группа, вид → название →
+   категория → бренд/ТН ВЭД/декларация | блок «масса / цена» и кнопки */
+
+/* Блок «масса / цена» + кнопки */
+
+/* Пустой список */
+.ct-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px 16px;text-align:center;color:var(--text-dim);font-size:13px}
+.ct-empty b{color:var(--text);font-size:15px}
+.ct-empty-ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(var(--sc,59,130,246),.12);color:rgb(var(--sc,59,130,246));margin-bottom:4px}
+.ct-empty-ic .ic{width:24px;height:24px}
+
+/* Телефон: панель инструментов сеткой, карточка компактнее */
+@media (max-width:640px){
+  .ct-tools{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .ct-search,#s-catalog .ct-grp{grid-column:1/-1;width:100%;flex:none}
+  .ct-btn{padding:0 10px;font-size:12.5px}
+  .ct-bar{padding:10px 12px;gap:8px}
+  .ct-seg{order:3;flex:1 1 100%}
+  .ct-seg button{flex:1 0 auto;padding:0 8px}
+  
+}
+/* Шапка каталога: на широком экране — в одну строку, поиск сжимается первым */
+@media (min-width:1101px){
+  #s-catalog .card-h .ct-tools{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+  #s-catalog .ct-search{flex:1 1 240px;max-width:300px;min-width:150px}
+  #s-catalog .ct-grp{flex:0 1 190px;min-width:140px}
+}
+@media (max-width:640px){
+  .ct-seg{display:grid;grid-template-columns:1fr 1fr;height:auto;overflow:visible;gap:2px}
+  .ct-seg button{justify-content:space-between;height:30px;padding:0 10px}
+}
+/* Фильтр каталога: высота задаётся здесь (общее правило фиксирует .um-seg по высоте) */
+/* Средний экран: инструменты шапки — отдельной строкой во всю ширину */
+@media (max-width:1100px) and (min-width:641px){
+  #s-catalog .card-h{flex-wrap:wrap}
+  #s-catalog .card-h .ct-tools{flex:1 1 100%;flex-wrap:nowrap;margin-left:0}
+  #s-catalog .ct-search{flex:1 1 200px;min-width:120px}
+  #s-catalog .ct-grp{flex:0 1 180px;min-width:120px}
+}
+/* Окно карточки товара: значок шапки — товарной группы */
+.cm-head-ic.is-pg{background:none;box-shadow:none}
+.cm-head-ic.is-pg .pg-ic{--pgs:52px;width:52px;height:52px;border-radius:16px}
+
+/* ══ Полоса фильтров над списками (lfBar в app-layout.js) — как в каталоге ══ */
+html body .ct-seg{height:34px}
+.lf-bar{background:transparent}
+.has-lfb table.hc-table thead{display:none}
+.ct-seg button[data-tone="ok"] b{background:rgba(19,160,103,.14);color:#0f9a63}
+.ct-seg button[data-tone="wait"] b{background:rgba(217,119,6,.14);color:#d97706}
+.ct-seg button[data-tone="bad"] b{background:rgba(225,29,72,.12);color:#e11d48}
+.ct-seg button[data-tone="vsd"] b{background:rgba(37,99,235,.13);color:#2563eb}
+[data-theme="dark"] .ct-seg button[data-tone="vsd"] b{color:#7fb0ff}
+[data-theme="dark"] .ct-seg button[data-tone="ok"] b{color:#34d399}
+[data-theme="dark"] .ct-seg button[data-tone="bad"] b{color:#fb7185}
+.ct-seg button b:empty{display:none}
+@media (max-width:640px){
+  html body .ct-seg{height:auto}
+  .lf-bar .ct-seg{order:3;flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:2px;overflow:visible}
+  .lf-bar .ct-seg button{justify-content:space-between;height:30px;padding:0 10px;white-space:normal;text-align:left;line-height:1.15}
+}
+
+/* ══ Каталог: карточка товара — одна строка ══
+   значок группы (по центру) | GTIN, группа, вид товара → название → категория →
+   бренд/ТН ВЭД/декларация | блок «масса / цена» и «удалить». Клик по карточке — изменить. */
+.ct-list{display:grid;gap:10px;padding:12px 14px}
+.ct-item{--pgc:100,116,139;position:relative;display:grid;align-items:center;column-gap:16px;row-gap:12px;
+  grid-template-columns:20px 48px minmax(0,1fr) auto;grid-template-areas:"chk ic main side";
+  padding:14px 16px 14px 20px;border:1px solid var(--border);border-radius:16px;cursor:pointer;overflow:hidden;
+  background:linear-gradient(100deg,rgba(var(--pgc),.07),transparent 38%),var(--bg2);
+  transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease,background .15s ease}
+.ct-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:rgb(var(--pgc))}
+.ct-item:hover{border-color:rgba(var(--pgc),.55);box-shadow:0 12px 28px -18px rgba(var(--pgc),.95);transform:translateY(-1px)}
+.ct-item.is-sel{background:linear-gradient(100deg,rgba(var(--accent-rgb),.12),rgba(var(--accent-rgb),.04)),var(--bg2);border-color:rgba(var(--accent-rgb),.6)}
+.ct-chk{grid-area:chk;display:flex;align-items:center;justify-content:center;cursor:pointer;align-self:stretch}
+.ct-chk input{margin:0}
+.cp-ic{grid-area:ic;display:flex;align-self:center}
+.cp-ic .pg-ic{--pgs:48px;width:48px;height:48px;border-radius:14px}
+.ct-main{grid-area:main;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ct-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:2px}
+.ct-gtin{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;box-sizing:border-box;border-radius:7px;font-size:11.5px;font-weight:700;white-space:nowrap;font-family:var(--mono);color:var(--text);background:var(--bg3);border:1px solid var(--border);letter-spacing:.02em}
+.ct-gtin .ic{width:12px;height:12px;flex:none;opacity:.7}
+.ct-top>.st-pg.pg-b,.ct-top>.gt-tag{box-sizing:border-box;min-height:22px;height:auto!important;font-size:11.5px!important;line-height:1.25;max-width:100%;border-radius:999px}
+.ct-top>.st-pg.pg-b{padding:1px 9px 1px 2px!important;gap:5px!important}
+.ct-top>.st-pg.pg-b .pg-ic{--pgs:18px;width:18px!important;height:18px!important;border-radius:50%}
+.ct-top>.gt-tag{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;font-weight:700;border:1px solid transparent}
+.ct-top>.gt-tag .ic{width:12px;height:12px;flex:none}
+.ct-name{font-size:15.5px;font-weight:700;line-height:1.3;color:var(--text);overflow-wrap:break-word;letter-spacing:-.005em}
+.ct-cat{font-size:12.5px;color:var(--text-dim);line-height:1.35;overflow-wrap:break-word}
+.ct-info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:2px;font-size:12px;color:var(--text-muted)}
+.ct-info>span{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.ct-info .ic{width:12px;height:12px;flex:none;color:var(--text-dim)}
+.ct-info em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--text-dim)}
+.ct-info .ct-decl{font-family:var(--mono);font-size:11.5px;overflow-wrap:anywhere}
+/* Блок «масса / цена» + «удалить» */
+.ct-side{grid-area:side;display:flex;align-items:center;gap:10px}
+.ct-spec{display:grid;grid-template-columns:110px 128px;border:1px solid var(--border);border-radius:12px;background:var(--bg3);overflow:hidden}
+.ct-sp{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 12px;min-width:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.ct-sp+.ct-sp{border-left:1px solid var(--border)}
+.ct-sp-k{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-dim)}
+.ct-sp b{display:flex;align-items:baseline;gap:4px;font-family:var(--mono);font-size:15px;font-weight:800;line-height:1.1;color:var(--text);white-space:nowrap;min-width:0}
+.ct-sp b small{font-family:var(--font,inherit);font-size:11px;font-weight:700;color:var(--text-dim)}
+.ct-item.is-var .ct-sp:first-child b{color:#d97706}
+.ct-sp.is-price b{color:#0f9a63}
+[data-theme="dark"] .ct-sp.is-price b{color:#34d399}
+.ct-sp.is-noprice{cursor:pointer;background:repeating-linear-gradient(135deg,rgba(217,119,6,.07) 0 6px,transparent 6px 12px);transition:background-color .15s ease}
+.ct-sp.is-noprice b{font-family:inherit;font-size:13px;color:#d97706;align-items:center}
+.ct-sp.is-noprice b .ic{width:13px;height:13px}
+.ct-sp.is-noprice:hover{background-color:rgba(217,119,6,.14)}
+.ct-acts{display:flex;gap:6px}
+.ct-acts .vr-ib{width:34px;height:34px;border-radius:10px}
+.ct-acts .vr-ib .ic{width:14px;height:14px}
+/* Средний экран: плашки и «удалить» — второй строкой под названием */
+@media (max-width:1100px){
+  .ct-item{grid-template-columns:20px 48px minmax(0,1fr);grid-template-areas:"chk ic main" ". . side"}
+  .ct-side{justify-content:space-between}
+}
+/* Телефон: галочка — в правом верхнем углу, текст на всю ширину */
+@media (max-width:640px){
+  .ct-list{padding:10px}
+  .ct-item{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"ic main" "side side";column-gap:10px;padding:12px 12px 12px 16px}
+  .cp-ic .pg-ic{--pgs:40px;width:40px;height:40px;border-radius:12px}
+  .ct-chk{position:absolute;top:12px;right:12px;padding:0;z-index:1;align-self:auto}
+  .ct-chk input{width:18px;height:18px}
+  .ct-top{padding-right:26px}
+  .ct-info{gap:4px 10px}
+  .ct-name{font-size:14.5px}
+  .ct-side{gap:8px}
+  .ct-spec{flex:1;grid-template-columns:1fr 1fr}
+  .ct-sp{padding:7px 10px}
+  .ct-sp b{flex-wrap:wrap;row-gap:1px;white-space:normal}
+  .ct-sp b small{white-space:nowrap}
+  .ct-bar .ct-seg button{white-space:normal;text-align:left;line-height:1.15;height:auto;min-height:30px;padding:4px 10px}
+}
+/* Каталог: название — первой строкой, крупно; ниже категория, метки, сведения */
+.ct-main{gap:0}
+.ct-name{font-size:17.5px;font-weight:750;line-height:1.28;letter-spacing:-.012em}
+.ct-cat{margin-top:3px;font-size:13px}
+.ct-top{margin:10px 0 0}
+.ct-info{margin-top:8px}
+.ct-item{padding-top:16px;padding-bottom:16px}
+@media (max-width:640px){
+  .ct-name{font-size:16px;padding-right:28px}
+  .ct-top{padding-right:0;margin-top:8px}
+  .cp-ic{align-self:start}
+}
+
+/* ══ Карточка товара (окно редактирования, catModal.html) ══ */
+#catModal .cm-body{background:var(--bg);padding:18px 20px}
+#catModal .cm-sec{padding:16px 18px 4px;margin-bottom:14px;border:1px solid var(--border);border-radius:16px;background:var(--bg2)}
+#catModal .cm-sec:last-child{margin-bottom:0}
+.cm-sec-t{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;font-size:13.5px;font-weight:800;color:var(--text);letter-spacing:-.005em}
+.cm-sec-i{flex:none;width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--accent-bg);color:var(--accent)}
+.cm-sec-i .ic{width:15px;height:15px}
+#catModal .cm-nav{width:216px}
+#catModal .cm-nav button span{white-space:nowrap}
+.cm-sec-h{font-size:12px;font-weight:500;color:var(--text-dim)}
+/* Точки у вкладок: красная — обязательное не заполнено, жёлтая — желательно, серая — пусто */
+.cm-nav button{position:relative}
+.cm-nav button span{flex:1}
+.cm-dot{flex:none;width:8px;height:8px;border-radius:50%;background:transparent}
+.cm-dot.is-bad{background:#e11d48;box-shadow:0 0 0 3px rgba(225,29,72,.18)}
+.cm-dot.is-warn{background:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.18)}
+.cm-dot.is-dim{background:var(--border2,var(--border))}
+/* Проверка поля под ним */
+.cm-chk{font-size:11.5px;font-weight:600;margin-top:5px;min-height:0;display:flex;align-items:center;gap:5px}
+.cm-chk:empty{display:none}
+.cm-chk.is-ok{color:#0f9a63}.cm-chk.is-ok::before{content:"✓"}
+.cm-chk.is-bad{color:#e11d48}.cm-chk.is-bad::before{content:"!"}
+[data-theme="dark"] .cm-chk.is-ok{color:#34d399}
+/* Шапка: метки вида товара и цены */
+.cm-head-tags .cm-tag{display:inline-flex;align-items:center;gap:6px}
+.cm-head-tags .cm-tag .ic{width:13px;height:13px;flex:none}
+.cm-tag.cm-tag-kind{border:1px solid transparent}
+.cm-tag-p{color:#0f9a63;border-color:rgba(19,160,103,.3);background:rgba(19,160,103,.08)}
+.cm-tag-p.is-none{color:#d97706;border-color:rgba(217,119,6,.4);background:rgba(217,119,6,.08);border-style:dashed}
+/* Вес: варианты со значком */
+.cm-opts button{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px}
+.cm-opts button .cm-opt-ic{grid-row:1/3;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff}
+.cm-opts button .cm-opt-ic .ic{width:17px;height:17px}
+.cm-opt-ic.gt-unit{background:#2f6fe4}.cm-opt-ic.gt-weight{background:#e8890b}
+.cm-opts button:not(.on) .cm-opt-ic{opacity:.55}
+.cm-opts button b{font-size:14px}
+/* Цена: крупное поле и пример расчёта */
+.cm-suf-l .inp{height:46px;font-size:18px;font-weight:700;font-family:var(--mono)}
+.cm-suf-l em{font-size:13.5px}
+/* Низ окна: подсказка клавиш слева */
+#catModal .cm-foot{display:flex;align-items:center;gap:8px}
+.cm-keys{margin-right:auto;font-size:12px;color:var(--text-dim)}
+.cm-keys kbd{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid var(--border);background:var(--bg3);color:var(--text-muted)}
+@media (max-width:760px){
+  #catModal .cm-body{padding:12px}
+  #catModal .cm-sec{padding:14px 14px 2px;border-radius:14px}
+  .cm-keys{display:none}
+  .cm-nav button span{flex:none}
+  .cm-nav button .cm-dot{margin-left:2px}
+  #catModal .cm-foot .btn{flex:1}
+}
+
+/* ══ Закреплённая шапка списков (_stickInit в app-layout.js) ══
+   Шапка карточки (поиск, кнопки) и полоса фильтров с «Все» прилипают под
+   верхней панелью; overflow:clip вместо hidden — иначе sticky не работает. */
+.card.lf-stick{overflow:clip!important;overflow-clip-margin:0}
+.lf-stick>.card-h{position:sticky;top:var(--tb-h,0px);z-index:8;background-color:var(--bg2)!important}
+.lf-stick>.lf-bar,.lf-stick>.ct-bar{position:sticky;top:calc(var(--tb-h,0px) + var(--ch-h,0px) - 1px);z-index:7;background:var(--bg2)!important;box-shadow:0 10px 14px -14px rgba(0,0,0,.45)}
+/* На телефоне шапка высокая — прилипает только полоса фильтров */
+@media (max-width:640px){
+  .lf-stick>.card-h{position:static}
+  .lf-stick>.lf-bar,.lf-stick>.ct-bar{top:var(--tb-h,0px)}
+}
+
+/* ══ Калькулятор «Отправка кодов» (stockQtyModal) ══
+   Широкий экран: слева товар, табло, быстрые кнопки и отправка; справа клавиатура.
+   Узкий экран (телефон): одной колонкой, клавиатура между табло и отправкой. */
+#stockQtyModal .sq-modal{width:min(760px,100%);max-width:760px;max-height:calc(100dvh - 24px);padding:0;overflow:auto;border-radius:28px;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  background:var(--bg2);border:1px solid var(--border);box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+#stockQtyModal .sq-side{display:flex;flex-direction:column;gap:14px;padding:22px;min-width:0}
+#stockQtyModal .sq-pad{display:flex;align-items:stretch;padding:22px;background:var(--bg3);border-left:1px solid var(--border)}
+/* Шапка */
+#stockQtyModal .sq-head{display:flex;align-items:flex-start;gap:12px}
+#stockQtyModal .sq-hic{flex:none;width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(150deg,var(--accent-hi,var(--accent2)),var(--accent));box-shadow:0 10px 20px -10px rgba(var(--accent-rgb),.8)}
+#stockQtyModal .sq-hic.is-pg{background:none;box-shadow:none}
+#stockQtyModal .sq-hic .ic{width:22px;height:22px}
+#stockQtyModal .sq-hic .pg-ic{--pgs:48px;width:48px;height:48px;border-radius:15px}
+#stockQtyModal .sq-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#stockQtyModal .sq-k{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+#sqName{font-size:16.5px;font-weight:800;line-height:1.3;color:var(--text);overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#stockQtyModal .sq-g{font-family:var(--mono);font-size:12px;color:var(--text-dim)}
+#stockQtyModal .sq-x{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);color:var(--text-muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#stockQtyModal .sq-x:hover{color:var(--text);border-color:var(--border2,var(--border))}
+#stockQtyModal .sq-x .ic{width:17px;height:17px}
+/* Табло */
+#stockQtyModal .sq-disp{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px 18px 14px;border-radius:20px;
+  background:radial-gradient(120% 120% at 100% 0%,rgba(var(--accent-rgb),.16),transparent 60%),var(--bg);border:1px solid var(--border);transition:border-color .15s ease,box-shadow .15s ease}
+#stockQtyModal .sq-disp.has{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.12)}
+#stockQtyModal .sq-disp.over{border-color:rgba(225,29,72,.6);box-shadow:0 0 0 4px rgba(225,29,72,.14);background:radial-gradient(120% 120% at 100% 0%,rgba(225,29,72,.14),transparent 60%),var(--bg)}
+#stockQtyModal .sq-dv{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;min-width:0}
+#sqDisplay{font-family:var(--mono);font-size:54px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+#stockQtyModal .sq-disp:not(.has) #sqDisplay{color:var(--text-dim)}
+#stockQtyModal .sq-disp.over #sqDisplay{color:#e11d48}
+#stockQtyModal .sq-unit{font-size:16px;font-weight:700;color:var(--text-dim)}
+#stockQtyModal .sq-meter{height:6px;border-radius:99px;background:rgba(128,128,128,.2);overflow:hidden}
+#sqBar{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent-hi,var(--accent2)));transition:width .2s ease}
+#sqBar.over{background:#e11d48}
+#sqAvail{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--text-dim)}
+#sqAvail b{color:var(--text);font-weight:800;font-family:var(--mono)}
+#sqAvail .sq-warn{color:#e11d48;font-family:inherit}
+/* Кнопки */
+#stockQtyModal .sq-key{min-width:0;margin:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;border:1px solid var(--border);
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .08s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease}
+#stockQtyModal .sq-key:active{transform:scale(.95)}
+#stockQtyModal .sq-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#stockQtyModal .sq-chip{height:44px;border-radius:13px;font-size:15px;font-weight:800;color:var(--accent);background:rgba(var(--accent-rgb),.09);border-color:rgba(var(--accent-rgb),.26)}
+#stockQtyModal .sq-chip:hover{background:rgba(var(--accent-rgb),.16)}
+#stockQtyModal .sq-chip.sq-all{color:#fff;background:linear-gradient(150deg,var(--accent-hi,var(--accent2)),var(--accent));border-color:transparent}
+#stockQtyModal .sq-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+#stockQtyModal .sq-act{height:58px;border-radius:17px;font-size:15px;font-weight:800;padding:0 10px;white-space:nowrap}
+#stockQtyModal .sq-act .ic{width:19px;height:19px;flex:none}
+#stockQtyModal .sq-act span{overflow:hidden;text-overflow:ellipsis}
+#stockQtyModal .sq-prn{background:var(--bg3);color:var(--text)}
+#stockQtyModal .sq-prn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+#stockQtyModal .sq-send{color:#fff;border-color:transparent;background:linear-gradient(150deg,var(--accent-hi,var(--accent2)),var(--accent));box-shadow:0 14px 26px -14px rgba(var(--accent-rgb),.95)}
+#stockQtyModal .sq-act:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
+/* Клавиатура */
+#stockQtyModal .sq-grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(56px,1fr);gap:10px;touch-action:pan-y}
+#stockQtyModal .sq-num,#stockQtyModal .sq-fn{border-radius:18px;font-size:28px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;
+  background:var(--bg2);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+#stockQtyModal .sq-num:hover,#stockQtyModal .sq-fn:hover{border-color:var(--border2,var(--accent))}
+#stockQtyModal .sq-fn{font-size:20px;font-weight:800;color:var(--text-muted);background:transparent;box-shadow:none}
+#stockQtyModal .sq-fn.sq-clr{color:#e11d48}
+[data-theme="light"] #stockQtyModal .sq-modal{background:#fff;box-shadow:0 40px 90px -30px rgba(40,30,20,.4)}
+[data-theme="light"] #stockQtyModal .sq-pad{background:#f6f3ee}
+[data-theme="light"] #stockQtyModal .sq-num{background:#fff;box-shadow:0 2px 0 rgba(40,30,20,.08)}
+[data-theme="light"] #stockQtyModal .sq-disp{background:radial-gradient(120% 120% at 100% 0%,rgba(var(--accent-rgb),.12),transparent 60%),#faf8f5}
+/* Узкий экран — одной колонкой: шапка, табло, клавиатура, быстрые кнопки, отправка */
+@media (max-width:700px){
+  #stockQtyModal .sq-modal{grid-template-columns:1fr;width:100%;border-radius:24px}
+  #stockQtyModal .sq-side{display:contents}
+  #stockQtyModal .sq-head{order:1;padding:16px 16px 0}
+  #stockQtyModal .sq-disp{order:2;margin:12px 16px 0}
+  #stockQtyModal .sq-pad{order:3;padding:12px 16px 0;background:none;border:0}
+  #stockQtyModal .sq-quick{order:4;margin:10px 16px 0}
+  #stockQtyModal .sq-actions{order:5;margin:12px 16px 16px}
+  #stockQtyModal .sq-grid{grid-auto-rows:56px;gap:8px}
+  #sqDisplay{font-size:46px}
+}
+/* Невысокий экран (сенсорный моноблок, ноутбук) — всё компактнее */
+@media (max-height:700px){
+  #stockQtyModal .sq-side,#stockQtyModal .sq-pad{padding:16px}
+  #stockQtyModal .sq-side{gap:10px}
+  #sqDisplay{font-size:42px}
+  #stockQtyModal .sq-disp{padding:12px 14px 10px;gap:8px}
+  #stockQtyModal .sq-grid{grid-auto-rows:minmax(48px,1fr);gap:8px}
+  #stockQtyModal .sq-num{font-size:24px}
+  #stockQtyModal .sq-chip{height:40px}
+  #stockQtyModal .sq-act{height:50px}
+}
+@media (max-width:700px) and (max-height:760px){
+  #stockQtyModal .sq-grid{grid-auto-rows:46px}
+  #stockQtyModal .sq-head{padding:12px 12px 0}#stockQtyModal .sq-disp{margin:10px 12px 0}#stockQtyModal .sq-pad{padding:10px 12px 0}
+  #stockQtyModal .sq-quick{margin:8px 12px 0}#stockQtyModal .sq-actions{margin:10px 12px 12px}
+}
+@media (max-width:700px){[data-theme="light"] #stockQtyModal .sq-pad{background:none}}
+
+/* ══ «Отправка кодов» — шаги, подсказки, кнопки с подписью ══ */
+#stockQtyModal .sq-step{display:flex;align-items:center;gap:8px;margin-bottom:-4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+#stockQtyModal .sq-step b{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;background:var(--accent)}
+#stockQtyModal .sq-hint{font-size:12.5px;font-weight:600;color:var(--text-dim)}
+#stockQtyModal .sq-hint.is-ok{color:var(--accent)}
+#stockQtyModal .sq-hint.is-bad{color:#e11d48}
+#stockQtyModal .sq-dv{flex-wrap:wrap;row-gap:0}
+#stockQtyModal .sq-of{flex-basis:100%;text-align:right;font-size:13px;font-weight:700;color:var(--text-dim);font-family:var(--mono)}
+#stockQtyModal .sq-chip.sq-all{flex-direction:column;gap:0;line-height:1.05}
+#stockQtyModal .sq-chip.sq-all small{font-size:10.5px;font-weight:700;opacity:.85;font-family:var(--mono)}
+/* Кнопки отправки: значок + название + подпись с количеством */
+#stockQtyModal .sq-act{height:auto;min-height:64px;justify-content:flex-start;gap:10px;padding:10px 12px;text-align:left;white-space:normal}
+#stockQtyModal .sq-ai{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--accent)}
+#stockQtyModal .sq-send .sq-ai{background:rgba(255,255,255,.22);color:#fff}
+#stockQtyModal .sq-ai .ic{width:19px;height:19px}
+#stockQtyModal .sq-at{display:flex;flex-direction:column;gap:2px;min-width:0}
+#stockQtyModal .sq-at b{font-size:15px;font-weight:800;line-height:1.15}
+#stockQtyModal .sq-at small{font-size:11.5px;font-weight:600;opacity:.75;line-height:1.2}
+#stockQtyModal .sq-fn.sq-clr{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:700px){
+  #stockQtyModal .sq-step{margin:12px 16px -4px}
+  #stockQtyModal .sq-s1{order:2}
+  #stockQtyModal .sq-s2{order:4}
+  #stockQtyModal .sq-actions{order:5}
+}
+@media (max-height:700px){
+  #stockQtyModal .sq-act{min-height:54px;padding:8px 10px}
+  #stockQtyModal .sq-ai{width:32px;height:32px}
+  #stockQtyModal .sq-step{display:none}
+}
+
+#stockQtyModal .sq-disp{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:10px}
+#stockQtyModal .sq-hint{align-self:start;padding-top:4px}
+#stockQtyModal .sq-dv{grid-column:2;grid-row:1;flex-wrap:nowrap}
+#stockQtyModal .sq-meter,#sqAvail{grid-column:1/-1}
+#stockQtyModal .sq-at small{white-space:nowrap}
+#stockQtyModal .sq-act{min-height:60px}
+@media (max-width:700px) and (max-height:760px){
+  #stockQtyModal .sq-step{display:none}
+  #stockQtyModal .sq-act{min-height:54px}
+}
+@media (min-width:701px){#stockQtyModal .sq-modal{width:min(820px,100%);max-width:820px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+#stockQtyModal .sq-at{overflow:hidden}
+@media (max-width:400px){#stockQtyModal .sq-at small{display:none}#stockQtyModal .sq-ai{width:30px;height:30px}#stockQtyModal .sq-act{gap:8px;padding:8px 10px}}
+
+/* ══ «Отправка кодов»: шапка во всю ширину окна, окно крупнее ══ */
+@media (min-width:701px){
+  #stockQtyModal .sq-modal{width:min(940px,100%);max-width:940px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+  #stockQtyModal .sq-modal>.sq-head{grid-column:1/-1}
+  #stockQtyModal .sq-side,#stockQtyModal .sq-pad{padding:22px 26px 26px}
+  #stockQtyModal .sq-pad{border-top:0}
+}
+#stockQtyModal .sq-modal>.sq-head{display:flex;align-items:center;gap:16px;padding:22px 22px 20px 26px;border-bottom:1px solid var(--border);
+  background:radial-gradient(90% 160% at 0% 0%,rgba(var(--accent-rgb),.14),transparent 60%),var(--bg2)}
+#stockQtyModal .sq-hic,#stockQtyModal .sq-hic .pg-ic{width:56px;height:56px;--pgs:56px;border-radius:17px}
+#stockQtyModal .sq-ht{gap:4px}
+#sqName{font-size:20px;line-height:1.25;letter-spacing:-.01em;-webkit-line-clamp:2}
+#stockQtyModal .sq-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#stockQtyModal .sq-g{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--text-muted)}
+#stockQtyModal .sq-kind:empty{display:none}
+#stockQtyModal .sq-kt{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff}
+#stockQtyModal .sq-kt .ic{width:12px;height:12px;background:#fff}
+#stockQtyModal .sq-x{align-self:flex-start;margin-left:auto;width:42px;height:42px;border-radius:13px}
+#stockQtyModal .sq-x:hover{background:rgba(225,29,72,.1);border-color:rgba(225,29,72,.4);color:#e11d48}
+#stockQtyModal .sq-pad{background:var(--bg3)}
+#sqDisplay{font-size:60px}
+#stockQtyModal .sq-grid{grid-auto-rows:minmax(62px,1fr)}
+#stockQtyModal .sq-num{font-size:30px}
+[data-theme="light"] #stockQtyModal .sq-modal>.sq-head{background:radial-gradient(90% 160% at 0% 0%,rgba(var(--accent-rgb),.12),transparent 60%),#fff}
+@media (max-width:700px){
+  #stockQtyModal .sq-modal>.sq-head{order:0;padding:16px 14px 14px 16px;gap:12px}
+  #stockQtyModal .sq-hic,#stockQtyModal .sq-hic .pg-ic{width:44px;height:44px;--pgs:44px;border-radius:13px}
+  #sqName{font-size:17px}
+  #stockQtyModal .sq-x{width:38px;height:38px}
+  #sqDisplay{font-size:46px}
+  #stockQtyModal .sq-grid{grid-auto-rows:56px}
+  #stockQtyModal .sq-num{font-size:26px}
+}
+@media (max-height:700px){
+  #stockQtyModal .sq-modal>.sq-head{padding:14px 16px 12px 20px}
+  #stockQtyModal .sq-hic,#stockQtyModal .sq-hic .pg-ic{width:44px;height:44px;--pgs:44px}
+  #sqName{font-size:17px}
+  #sqDisplay{font-size:42px}
+  #stockQtyModal .sq-grid{grid-auto-rows:minmax(46px,1fr)}
+  #stockQtyModal .sq-num{font-size:24px}
+  #stockQtyModal .sq-side,#stockQtyModal .sq-pad{padding:14px 18px 18px}
+}
+@media (max-width:700px) and (max-height:760px){
+  #stockQtyModal .sq-modal>.sq-head{padding:12px 12px 10px 14px}
+  #stockQtyModal .sq-grid{grid-auto-rows:46px}
+  #stockQtyModal .sq-meta .sq-kind{display:none}
+}
+@media (max-width:700px){#stockQtyModal .sq-pad,[data-theme="light"] #stockQtyModal .sq-pad{background:none}}
+
+/* ══ «Отправка кодов»: подсказка над числом (не наезжает), ровные кнопки ══ */
+#stockQtyModal .sq-modal{user-select:none;-webkit-user-select:none}
+#stockQtyModal .sq-disp{display:flex!important;flex-direction:column;gap:8px}
+#stockQtyModal .sq-hint{padding:0;line-height:1.3}
+#stockQtyModal .sq-dv{justify-content:flex-end;min-width:0;overflow:hidden}
+#sqDisplay{max-width:100%;overflow:hidden;text-overflow:clip}
+#sqDisplay.is-long{font-size:46px}
+#sqAvail .sq-warn{font-weight:700}
+/* Клавиши: без рамки — мягкая тень, ровный контур */
+#stockQtyModal .sq-num{border:0;box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05)}
+[data-theme="dark"] #stockQtyModal .sq-num{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 0 0 1px rgba(255,255,255,.06)}
+#stockQtyModal .sq-fn{border:0;background:rgba(127,127,127,.08);box-shadow:none}
+#stockQtyModal .sq-num:hover{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.45)}
+#stockQtyModal .sq-chip{border:0;box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.22)}
+#stockQtyModal .sq-chip.sq-all{box-shadow:0 8px 16px -10px rgba(var(--accent-rgb),.9)}
+#stockQtyModal .sq-act{border:0}
+#stockQtyModal .sq-prn{box-shadow:inset 0 0 0 1px var(--border)}
+/* Недоступные кнопки отправки — плоские серые, без внутренних контуров */
+#stockQtyModal .sq-act:disabled{opacity:1;background:rgba(127,127,127,.1)!important;color:var(--text-dim)!important;box-shadow:none!important}
+#stockQtyModal .sq-act:disabled .sq-ai{background:transparent!important;color:var(--text-dim)!important}
+#stockQtyModal .sq-act:disabled small{opacity:.8}
+@media (max-width:700px){#sqDisplay.is-long{font-size:38px}}
+@media (max-height:700px){#sqDisplay.is-long{font-size:36px}}
+#stockQtyModal .sq-disp>.sq-meter,#stockQtyModal .sq-disp>#sqAvail,#stockQtyModal .sq-disp>.sq-hint,#stockQtyModal .sq-disp>.sq-dv{align-self:stretch;width:100%}
+
+/* ══ Остаток КМ и Заказы КМ — карточки в стиле каталога ══ */
+
+/* ── Остаток ── */
+
+/* Оператор: крупные цифры и кнопка — сенсорный экран */
+
+/* ── Заказы ── */
+
+.ct-empty.is-bad b{color:#e11d48}
+/* Средний экран: цифры и статус — второй строкой */
+
+/* Телефон */
+
+/* ══ Остаток КМ: вся карточка — кнопка «отправить» (стрелка справа) ══ */
+
+/* ══ Заказы: «В остаток» и галочка при создании ══ */
+.oc-tostock{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border:0;border-radius:11px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:800;color:#fff;
+  background:linear-gradient(150deg,var(--accent-hi,var(--accent2)),var(--accent));box-shadow:0 8px 16px -10px rgba(var(--accent-rgb),.9);white-space:nowrap}
+.oc-tostock .ic{width:14px;height:14px}
+.oc-tostock:hover{filter:brightness(1.06)}
+
+.om-stock{display:flex;align-items:flex-start;gap:10px;margin:4px 0 2px;padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.07);cursor:pointer}
+.om-stock input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent)}
+.om-stock-t{display:flex;flex-direction:column;gap:3px}
+.om-stock-t b{font-size:13.5px;color:var(--text)}
+.om-stock-t span{font-size:12px;line-height:1.4;color:var(--text-muted)}
+.om-stock:has(input:not(:checked)){border-color:var(--border);background:var(--bg3)}
+
+/* Очень узкая карточка (телефон с боковой полосой меню): значок прячем,
+   текст на всю ширину, стрелка — рядом с количеством */
+
+/* ══ Остаток КМ — плитки (сетка, вся плитка нажимается) ══ */
+
+.ord-meta>.st-pg.pg-b,.ord-meta>.gt-tag{box-sizing:border-box;min-height:22px;height:auto!important;font-size:11.5px!important;line-height:1.25;max-width:100%;border-radius:999px;white-space:normal!important}
+.ord-meta>.st-pg.pg-b{padding:1px 9px 1px 2px!important;gap:5px!important}
+.ord-meta>.st-pg.pg-b .pg-ic{--pgs:18px;width:18px!important;height:18px!important;border-radius:50%}
+.ord-meta>.gt-tag{display:inline-flex;align-items:center;gap:5px;padding:1px 9px;font-weight:700;border:1px solid transparent}
+.ord-meta>.gt-tag .ic{width:12px;height:12px;flex:none}
+
+/* Оператор — крупнее, под палец */
+
+/* Шапка остатка на телефоне: поиск во всю ширину, фильтры в строку */
+
+/* ══ Заказы КМ — карточки по дням ══ */
+.ord-list{display:flex;flex-direction:column;gap:10px;padding:6px 16px 14px}
+.ord-day{position:relative;display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)}
+.ord-day::after{content:"";flex:1;height:1px;background:var(--border)}
+.ord{--pgc:100,116,139;--stc:19,160,103;position:relative;display:flex;flex-direction:column;gap:12px;padding:14px 16px 14px 20px;border-radius:18px;cursor:pointer;overflow:hidden;
+  border:1px solid var(--border);background:linear-gradient(100deg,rgba(var(--pgc),.08),transparent 40%),var(--bg2);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.ord::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:rgb(var(--stc))}
+.ord:hover{transform:translateY(-1px);border-color:rgba(var(--pgc),.5);box-shadow:0 14px 30px -22px rgba(var(--pgc),.95)}
+.ord.is-wait{--stc:217,119,6}.ord.is-bad{--stc:225,29,72}.ord.is-ok.is-in{--stc:47,111,228}
+.ord.is-sel{border-color:rgba(var(--accent-rgb),.65);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.2)}
+.ord-top{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.ord-chk{flex:none;display:flex;align-items:center;height:42px;cursor:pointer}
+.ord-chk input{margin:0;width:17px;height:17px}
+.ord-ic{flex:none;display:flex}
+.ord-ic .pg-ic{--pgs:42px;width:42px;height:42px;border-radius:13px}
+.ord-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ord-name{font-size:16px;font-weight:800;line-height:1.28;color:var(--text);overflow-wrap:break-word;letter-spacing:-.01em}
+.ord-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ord-st{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 12px;box-sizing:border-box;border-radius:999px;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap}
+.ord-st .ic{width:14px;height:14px;flex:none}
+.ord-st.is-ok{color:#0f9a63;background:rgba(19,160,103,.12)}
+.ord.is-in .ord-st{color:#2f6fe4;background:rgba(47,111,228,.12)}
+.ord-st.is-wait{color:#b45309;background:rgba(217,119,6,.13)}
+.ord-st.is-bad{color:#e11d48;background:rgba(225,29,72,.1);cursor:help}
+[data-theme="dark"] .ord-st.is-ok{color:#34d399}[data-theme="dark"] .ord.is-in .ord-st{color:#7aa7ff}[data-theme="dark"] .ord-st.is-wait{color:#fbbf24}
+.ord-bot{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding-left:29px}
+.ord-prog{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ord-pl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-muted)}
+.ord-pl b{font-family:var(--mono);color:var(--text)}
+.ord-pl em{font-style:normal;font-family:var(--mono);font-weight:800;color:rgb(var(--stc))}
+.ord-bar{height:7px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden}
+.ord-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgba(var(--stc),.65),rgb(var(--stc)))}
+.ord-info{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;color:var(--text-dim);text-align:right}
+.ord-info span{display:inline-flex;align-items:center;gap:5px}
+.ord-info .ic{width:12px;height:12px}
+.ord-id{font-family:var(--mono);font-size:11px;max-width:220px;overflow-wrap:anywhere}
+.ord-acts{display:flex;align-items:center;gap:6px}
+.ord-acts .vr-ib{width:38px;height:38px;border-radius:11px}
+
+@media (max-width:760px){
+  .ord-list{padding:4px 10px 12px}
+  .ord{padding:12px 12px 12px 16px}
+  .ord-top{flex-wrap:wrap}
+  .ord-ic{display:none}
+  .ord-chk{height:auto;padding-top:2px}
+  .ord-tt{flex:1 1 calc(100% - 30px)}
+  .ord-st{margin-left:29px}
+  .ord-bot{grid-template-columns:minmax(0,1fr) auto;padding-left:29px;gap:10px}
+  .ord-prog{grid-column:1/-1}
+  .ord-info{align-items:flex-start;text-align:left}
+}
+
+
+/* ══ Остаток КМ — строки (вид как раньше, аккуратнее) ══ */
+#stockTB .st-row{--pgc:100,116,139}
+.st-pic{flex:none;display:flex}
+.st-pic .pg-ic{--pgs:44px;width:44px;height:44px;border-radius:13px;box-shadow:0 8px 18px -12px rgba(var(--pgc),.95)}
+#stockTB .st-row td:first-child{background-image:linear-gradient(100deg,rgba(var(--pgc),.08),transparent 45%)}
+#stockTB .st-row .st-name{font-size:16px;font-weight:750;letter-spacing:-.01em}
+#stockTB .st-row .st-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+#stockTB .st-row .st-chips{margin-top:6px}
+#stockTB .st-row:hover td{background-color:rgba(var(--pgc),.07)}
+#stockTB .st-row td:first-child{position:relative}
+#stockTB .st-row.is-zero{cursor:default}
+.st-num span{margin-left:2px}
+.st-cfg{width:36px;height:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:11px}
+html:not([data-role="admin"]) .st-pic .pg-ic{--pgs:52px;width:52px;height:52px;border-radius:15px}
+@media (max-width:640px){
+  .st-pic .pg-ic{--pgs:36px;width:36px;height:36px;border-radius:11px}
+  html:not([data-role="admin"]) .st-pic .pg-ic{--pgs:40px;width:40px;height:40px}
+}
+html:not([data-role="admin"]) #stockTB .st-row .st-name{font-size:22px}
+@media (max-width:640px){html:not([data-role="admin"]) #stockTB .st-row .st-name{font-size:18px}}
+
+/* ══ Остаток: количество — ровным столбцом справа ══ */
+#s-stock thead th:nth-child(2){width:340px!important}
+html:not([data-role="admin"]) #s-stock thead th:nth-child(2){width:260px!important}
+#stockTB .st-row{--stc:19,160,103}
+#stockTB .st-row.is-low{--stc:217,119,6}
+#stockTB .st-row.is-zero{--stc:148,163,184}
+#stockTB .st-qty{flex-direction:row;align-items:center;justify-content:flex-end;gap:16px}
+.st-box{flex:none;width:168px;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px 11px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(var(--stc),.10),rgba(var(--stc),.04));border:1px solid rgba(var(--stc),.25)}
+.st-box .st-num{justify-content:flex-end;gap:6px}
+.st-box .st-num b{font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:right;color:rgb(var(--stc))!important;font-size:28px}
+.st-box .st-num span{font-size:12px;font-weight:700;color:var(--text-dim);width:18px;text-align:left}
+.st-bar{height:5px;border-radius:99px;background:rgba(127,127,127,.18);overflow:hidden}
+.st-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,rgba(var(--stc),.6),rgb(var(--stc)))}
+#stockTB .st-row.is-zero .st-box{background:rgba(127,127,127,.06);border-color:var(--border)}
+#stockTB .st-spk{flex:none;width:118px;min-width:0;align-items:flex-end;gap:2px;text-align:right}
+#stockTB .st-spk svg{margin-bottom:3px}
+#stockTB .st-spk .spk-t{font-size:11px;line-height:1.25}
+#stockTB .st-spk .spk-t b{font-size:13px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+#stockTB .st-spk .spk-t2{font-size:11px;line-height:1.25;color:var(--text-dim);white-space:nowrap}
+#stockTB .st-spk.spk-warn .spk-t b,#stockTB .st-spk.spk-warn .spk-t2{color:#d97706;font-weight:750}
+#stockTB .st-spk .spk-none{white-space:nowrap}
+html:not([data-role="admin"]) .st-box{width:220px;padding:12px 16px 13px}
+html:not([data-role="admin"]) .st-box .st-num b{font-size:40px}
+@media (max-width:640px){
+  #stockTB tr.st-row td:nth-child(2){justify-self:stretch!important}
+  #stockTB .st-qty{justify-content:flex-start}
+  .st-box{width:auto;min-width:150px}
+  .st-box .st-num{justify-content:flex-start}
+  .st-box .st-num b{font-size:26px}
+  html:not([data-role="admin"]) .st-box{width:100%}
+  html:not([data-role="admin"]) .st-box .st-num b{font-size:34px}
+}
+/* Пустой список заказов — по центру (на широком экране список в две колонки) */
+.ord-list>.ct-empty{grid-column:1/-1;justify-self:stretch}
+
+/* Заказы: одна колонка на любом экране; метка GTIN */
+.ord-gtin{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;box-sizing:border-box;border-radius:7px;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--text);background:var(--bg3);border:1px solid var(--border);white-space:nowrap;letter-spacing:.02em}
+.ord-gtin .ic{width:12px;height:12px;opacity:.65}
+.ord-bot{grid-template-columns:minmax(0,520px) 1fr auto}
+.ord-info{justify-self:end}
+@media (max-width:760px){.ord-bot{grid-template-columns:minmax(0,1fr) auto}.ord-info{justify-self:start}}
+@media (min-width:761px){.ord-id{max-width:none;white-space:nowrap}}
+.ord-pl{justify-content:flex-start;font-size:13px}
+/* Окно заказа: список кодов, GS — значком */
+.od-codes{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-family:var(--mono);font-size:12px}
+.od-c{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px;padding:5px 12px;border-top:1px solid var(--border)}
+.od-c:first-child{border-top:0}
+.od-c:nth-child(even){background:rgba(127,127,127,.04)}
+.od-n{color:var(--text-dim);text-align:right;font-size:11px}
+.od-v{color:var(--text);overflow-wrap:anywhere;user-select:all}
+.od-load{padding:14px;color:var(--text-dim);text-align:center;font-family:var(--sans,inherit)}
+
+/* ══ Настройки → БД: резервные копии ══ */
+.bk-acts{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bk-note{font-size:12.5px;color:var(--text-muted);line-height:1.55;margin:0 0 12px}
+.bk-note code{font-size:11.5px;padding:1px 6px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);overflow-wrap:anywhere}
+.bk-note b{color:var(--text)}
+.bk-list{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto}
+.bk-empty{font-size:12.5px;color:var(--text-dim);padding:14px;text-align:center;background:var(--bg3);border-radius:12px}
+.bk-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg3);border:1px solid var(--border)}
+.bk-ic{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--bg2);color:var(--accent)}
+.bk-ic .ic{width:16px;height:16px}
+.bk-b{flex:1;min-width:0}
+.bk-t{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13.5px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.bk-s{font-size:12px;color:var(--text-muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.bk-btns{flex:none;display:flex;gap:6px}
+.bk-btns .btn{white-space:nowrap}
+.mt-badge.is-ok{color:var(--green);border-color:rgba(19,160,103,.35);background:var(--green-bg)}
+.mt-badge.is-warn{color:#d97706;border-color:rgba(217,119,6,.35);background:rgba(217,119,6,.1)}
+.bk-sql{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border2);font-size:12.5px;color:var(--text-muted)}
+@media (max-width:640px){
+  .bk-row{flex-wrap:wrap}
+  .bk-btns{width:100%;justify-content:flex-end}
+  .bk-acts{margin-left:0;width:100%;justify-content:space-between}
+}
+@media (max-width:420px){.bk-btns .btn span{display:none}}

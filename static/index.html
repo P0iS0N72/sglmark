@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<!--suppress HtmlUnknownTarget -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>SglMark</title>
+<link rel="icon" href="favicon.svg?v=897a4c7f95" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=897a4c7f95" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="favicon.ico?v=897a4c7f95" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=897a4c7f95">
+<meta name="theme-color" content="#0f172a">
+<link rel="stylesheet" href="css/icons.min.css?v=765748008a">
+<link rel="stylesheet" href="css/app.min.css?v=3374f25c80">
+</head>
+<body>
+<div id="toastArea"></div>
+<script>var _usr=null;try{_usr=JSON.parse(localStorage.getItem('sglmark_user')||sessionStorage.getItem('sglmark_user')||localStorage.getItem('massak_user')||'null')}catch{}try{var _th=(_usr&&_usr.uiTheme)||localStorage.getItem('ui.theme')||'light';if(_th!=='dark')document.documentElement.setAttribute('data-theme','light');var _st=(_usr&&_usr.role!=='admin')?'strict':((_usr&&_usr.uiStyle)||localStorage.getItem('ui.style')||'strict');if(['light-blue','emerald','ocean','warm','indigo'].indexOf(_st)>=0)document.documentElement.setAttribute('data-style',_st)}catch{}if(_usr&&_usr.role){document.documentElement.setAttribute('data-role',_usr.role);if(_usr.role==='operator'||_usr.role==='shop'){document.documentElement.className+=' op-kiosk op-on-home op-boot'}document.write('<style>#loginScreen{display:none!important}#mainApp{display:flex!important}</style>')}</script>
+<div class="overlay" id="stockCfgModal"><div class="modal sc2-modal">
+<div class="sc2-head">
+<span class="sc2-head-ic"><i class="ic ic-gear"></i></span>
+<div class="sc2-head-t">
+<div class="sc2-head-k">Настройка номенклатуры</div>
+<div class="sc2-head-n" id="scName"></div>
+<div class="sc2-tags"><span class="sc2-tag sc2-mono" id="scGtin"></span><span class="sc2-tag" id="scPg"></span></div>
+</div>
+<button type="button" class="close" onclick="scClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="sc2-body">
+<div class="sc2-kpis">
+<div class="sc2-k c-green" id="scKCount"><b>0</b><span>шт в остатке</span></div>
+<div class="sc2-k c-blue" id="scKBatch"><b>0</b><span>партий</span></div>
+<div class="sc2-k c-rose" id="scKNext"><b>—</b><span></span></div>
+</div>
+<div class="sc2-sec">
+<div class="sc2-sec-h"><span class="sc2-sec-ic"><i class="ic ic-users"></i></span><b>Доступ операторам</b><span class="sc2-cnt" id="scOpsCnt"></span>
+<span class="sc2-sec-a"><button type="button" onclick="scOpsAll(true)">Все</button><button type="button" onclick="scOpsAll(false)">Снять</button></span></div>
+<div id="scOps" class="sc2-ops"></div>
+<div class="sc2-note" id="scOpsNote"></div>
+</div>
+<div class="sc2-sec">
+<div class="sc2-sec-h"><span class="sc2-sec-ic"><i class="ic ic-stack"></i></span><b>Партии кодов</b></div>
+<div id="scBatches" class="sc2-batches"></div>
+<div class="sc2-note">Партия, заказанная раньше, сгорит раньше. Её можно удалить целиком, не трогая остальной остаток.</div>
+</div>
+<div class="sc2-danger">
+<div><b>Очистить остаток по товару</b><span>Все коды этого товара, все партии сразу — безвозвратно.</span></div>
+<button type="button" class="btn btn-d" onclick="scClearPool()"><i class="ic ic-trash"></i> Очистить</button>
+</div>
+</div>
+<div class="modal-f sc2-foot"><button type="button" class="btn btn-g" onclick="scClose()">Отмена</button><button type="button" class="btn btn-p" onclick="scSave()"><i class="ic ic-save"></i> Сохранить</button></div>
+</div></div>
+<div class="overlay" id="stockQtyModal"><div class="modal sq-modal">
+<div class="sq-head">
+<span class="sq-hic" id="sqIc"><i class="ic ic-box"></i></span>
+<div class="sq-ht"><span class="sq-k">Отправка кодов</span><b id="sqName"></b><span class="sq-meta"><span class="sq-g" id="sqGtin"></span><span class="sq-kind" id="sqKind"></span></span></div>
+<button type="button" class="sq-x" onclick="sqClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="sq-side">
+<div class="sq-step sq-s1"><b>1</b>Сколько кодов отправить</div>
+<div class="sq-disp" id="sqDispBox">
+<div class="sq-hint" id="sqHint">Наберите количество</div>
+<div class="sq-dv"><span id="sqDisplay">0</span><span class="sq-unit">шт</span></div>
+<div class="sq-meter"><i id="sqBar"></i></div>
+<div id="sqAvail"></div>
+</div>
+<div class="sq-quick">
+<button type="button" class="sq-key sq-chip" onclick="sqAdd(10)">+10</button>
+<button type="button" class="sq-key sq-chip" onclick="sqAdd(50)">+50</button>
+<button type="button" class="sq-key sq-chip" onclick="sqAdd(100)">+100</button>
+<button type="button" class="sq-key sq-chip sq-all" onclick="sqAll()">Все</button>
+</div>
+<div class="sq-step sq-s2"><b>2</b>Куда отправить</div>
+<div class="sq-actions">
+<button type="button" class="sq-key sq-act sq-prn" id="sqPrintBtn" onclick="sqSendToPrinter()"><span class="sq-ai"><i class="ic ic-printer"></i></span><span class="sq-at"><b>На принтер</b><small>печать этикеток</small></span></button>
+<button type="button" class="sq-key sq-act sq-send" id="sqSendBtn" onclick="sqSend()"><span class="sq-ai"><i class="ic ic-scale"></i></span><span class="sq-at"><b>На весы</b><small>загрузить коды</small></span></button>
+</div>
+</div>
+<div class="sq-pad">
+<div class="sq-grid">
+<button type="button" class="sq-key sq-num" onclick="sqKey('1')">1</button><button type="button" class="sq-key sq-num" onclick="sqKey('2')">2</button><button type="button" class="sq-key sq-num" onclick="sqKey('3')">3</button><button type="button" class="sq-key sq-num" onclick="sqKey('4')">4</button><button type="button" class="sq-key sq-num" onclick="sqKey('5')">5</button><button type="button" class="sq-key sq-num" onclick="sqKey('6')">6</button><button type="button" class="sq-key sq-num" onclick="sqKey('7')">7</button><button type="button" class="sq-key sq-num" onclick="sqKey('8')">8</button><button type="button" class="sq-key sq-num" onclick="sqKey('9')">9</button>
+<button type="button" class="sq-key sq-fn sq-clr" onclick="sqClear()" aria-label="Сбросить">Сброс</button>
+<button type="button" class="sq-key sq-num" onclick="sqKey('0')">0</button>
+<button type="button" class="sq-key sq-fn" onclick="sqBack()" aria-label="Стереть цифру"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button>
+</div>
+</div>
+</div></div>
+<div class="overlay" id="devModal"><div class="modal">
+<div class="modal-t"><i class="ic ic-gear"></i> <span id="dmT">Добавить устройство</span></div>
+<div class="field"><label for="dN">Название</label><input class="inp" id="dN"></div>
+<div class="row"><div class="col field"><label for="dI">IP-адрес</label><input class="inp" id="dI"></div><div class="col field" style="max-width:100px"><label for="dP">Порт</label><input class="inp" id="dP" type="number" value="5001"></div></div>
+<div class="modal-f"><button type="button" class="btn btn-g" onclick="dm(0)">Отмена</button><button type="button" class="btn btn-p" onclick="dSave()">Сохранить</button></div>
+</div></div>
+<div class="overlay" id="tsdNameModal"><div class="modal">
+<div class="modal-t"><i class="ic ic-pencil"></i> Имя устройства</div>
+<div class="field"><label for="tsdNameInp">Название</label><input class="inp" id="tsdNameInp" maxlength="60" placeholder="например, Склад-1, приёмка" autocomplete="off"></div>
+<div class="tsd-name-hint" id="tsdNameHint"></div>
+<div class="modal-f"><button type="button" class="btn btn-g" onclick="tsdName(0)">Отмена</button><button type="button" class="btn btn-p" onclick="tsdNameSave()">Сохранить</button></div>
+</div></div>
+<div class="overlay" id="lblPrinterModal"><div class="modal pm-modal">
+<div class="pm-head">
+<span class="pm-head-ic"><i class="ic ic-printer"></i></span>
+<div class="pm-head-t"><div class="modal-t" id="lpmT">Добавить принтер</div><div class="pm-head-s" id="lpmS">Принтер этикеток</div></div>
+<button type="button" class="close" onclick="lblPrinterModal(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="pm-tabs" role="tablist">
+<button type="button" class="on" data-t="conn" onclick="lpTab('conn')"><i class="ic ic-link"></i> Подключение</button>
+<button type="button" data-t="media" onclick="lpTab('media')"><i class="ic ic-tag"></i> Размеры этикеток <span class="pm-cnt" id="lpMediaCnt">0</span></button>
+<button type="button" data-t="cal" onclick="lpTab('cal')"><i class="ic ic-fit"></i> Калибровка <span class="pm-dot" id="lpCalDot" style="display:none"></span></button>
+</div>
+<div class="pm-body">
+<div class="pm-pane" id="lpPaneConn">
+<div class="field"><label for="lpN">Название</label><input class="inp" id="lpN" oninput="lpHeadUpd()"></div>
+<div class="pm-row">
+<div class="field" style="flex:1"><label for="lpI">IP-адрес</label><input class="inp pm-mono" id="lpI" oninput="lpHeadUpd()"></div>
+<div class="field" style="width:120px"><label for="lpP">Порт</label><input class="inp pm-mono" id="lpP" type="number" value="9100"></div>
+</div>
+<div class="field"><label>Язык принтера</label>
+<select class="inp" id="lpLang" style="display:none" aria-label="Язык принтера"><option value="tspl">TSPL (TSC и совместимые)</option><option value="zpl">ZPL (Zebra и совместимые)</option></select>
+<div class="pm-opts" id="lpLangOpts">
+<button type="button" data-v="tspl" onclick="lpPick('lpLang','tspl')"><b>TSPL</b><span>TSC, Xprinter, Gprinter и совместимые</span></button>
+<button type="button" data-v="zpl" onclick="lpPick('lpLang','zpl')"><b>ZPL</b><span>Zebra и совместимые</span></button>
+</div>
+<div class="pm-hint">Указан в паспорте принтера. Если выбрать неверно — этикетки выйдут пустыми или с текстом команд.</div>
+</div>
+<div class="field"><label>Разрешение печати</label>
+<select class="inp" id="lpDpi" style="display:none" aria-label="DPI"><option value="203">203</option><option value="300">300</option></select>
+<div class="pm-seg" id="lpDpiOpts">
+<button type="button" data-v="203" onclick="lpPick('lpDpi','203')">203 dpi <span>8 точек/мм</span></button>
+<button type="button" data-v="300" onclick="lpPick('lpDpi','300')">300 dpi <span>12 точек/мм</span></button>
+</div>
+</div>
+</div>
+<div class="pm-pane" id="lpPaneMedia" style="display:none">
+<div class="pm-info"><i class="ic ic-tag"></i><span>Рулоны, которые заправляют в этот принтер. При печати размер подставляется под шаблон, а если такого нет — берётся размер <b>по умолчанию</b> (кнопка со стрелкой вверх ставит размер первым).</span></div>
+<div id="lpMediaList" class="pm-media"></div>
+<div class="pm-add-row">
+<button type="button" class="pm-add" onclick="lblMediaAdd()"><i class="ic ic-plus"></i> Добавить размер</button>
+<button type="button" class="pm-add" onclick="lblMediaAddPresets()" title="58×74 (поля 1,3 мм) и 21×21 (поля 1 мм)"><i class="ic ic-tag"></i> Стандартные размеры</button>
+</div>
+</div>
+<div class="pm-pane" id="lpPaneCal" style="display:none">
+<div class="pm-info"><i class="ic ic-fit"></i><span>Скорость и плотность печати берутся из настроек самого принтера. Смещение — ручная поправка под конкретный аппарат, на макет этикетки не влияет.</span></div>
+<div class="pm-block">
+<div class="pm-block-t">Смещение отпечатка</div>
+<div class="pm-block-s">Если отпечаток стабильно уезжает — напечатайте пробную этикетку и подвиньте стрелками. Шаг 0,25 мм.</div>
+<div class="pm-off">
+<div class="pm-pad">
+<button type="button" class="pm-pad-u" onclick="lpOffStep('Y',-0.25)" title="Выше на 0,25 мм"><i class="ic ic-up"></i></button>
+<button type="button" class="pm-pad-l" onclick="lpOffStep('X',-0.25)" title="Левее на 0,25 мм"><i class="ic ic-left"></i></button>
+<div class="pm-pad-c"><div class="pm-lbl"><div class="pm-lbl-print" id="lpOffVis"></div></div></div>
+<button type="button" class="pm-pad-r" onclick="lpOffStep('X',0.25)" title="Правее на 0,25 мм"><i class="ic ic-right"></i></button>
+<button type="button" class="pm-pad-d" onclick="lpOffStep('Y',0.25)" title="Ниже на 0,25 мм"><i class="ic ic-down"></i></button>
+</div>
+<div class="pm-off-vals">
+<div class="pm-off-v"><span>По ширине</span><output id="lpOffXOut">0,00 мм</output></div>
+<div class="pm-off-v"><span>По высоте</span><output id="lpOffYOut">0,00 мм</output></div>
+<button type="button" class="btn btn-g btn-sm" onclick="lpOffReset()"><i class="ic ic-undo"></i> Сбросить</button>
+</div>
+</div>
+<input type="hidden" id="lpOffX" value="0"><input type="hidden" id="lpOffY" value="0">
+</div>
+<div class="pm-block">
+<label class="pm-switch">
+<input type="checkbox" id="lpAutoCal">
+<span class="pm-switch-ui"></span>
+<span><b>Автокалибровка датчика</b>
+<span class="pm-hint" style="display:block;margin-top:4px">Перед первой печатью после включения принтера (или простоя дольше 2 часов, или если принтер был недоступен) он прогонит 2–3 этикетки и сам найдёт начало этикетки.</span>
+</span>
+</label>
+</div>
+<div class="pm-block">
+<div class="pm-block-t">Печать начинается со сдвигом?</div>
+<div class="pm-hint" style="margin-bottom:8px">1) Нажмите «Калибровать датчик» — принтер прогонит 2–3 этикетки и заново найдёт их начало (после смены рулона). 2) Напечатайте пробную этикетку: рамка должна идти ровно по краю, риски — через 1 мм. Если рамка сдвинута — подвиньте отпечаток стрелками выше на столько же мм и напечатайте ещё раз.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" class="btn btn-g btn-sm" onclick="lblPrinterCalibrate(ePrinter)"><i class="ic ic-refresh"></i> Калибровать датчик</button>
+<button type="button" class="btn btn-g btn-sm" onclick="lblPrinterTestPrint(ePrinter)"><i class="ic ic-printer"></i> Пробная этикетка</button>
+</div>
+</div>
+<div class="pm-block" id="lpCacheBlock">
+<label class="pm-switch">
+<input type="checkbox" id="lpCacheGfx" onchange="_lpCalDot()">
+<span class="pm-switch-ui"></span>
+<span><b>Ускорение: держать неизменную графику в памяти принтера</b>
+<span class="pm-hint" style="display:block;margin-top:4px">Состав, реквизиты, картинки отправляются в принтер один раз, дальше — по имени: на большой этикетке данных в 10 раз меньше, принтер не «задумывается» между этикетками. Включайте, если печать большой партии идёт с паузами. Если на этикетках появились пустые места — выключите.</span>
+</span>
+</label>
+</div>
+</div>
+</div>
+<div class="modal-f pm-foot"><button type="button" class="btn btn-g" onclick="lblPrinterModal(0)">Отмена</button><button type="button" class="btn btn-p" onclick="lblPrinterSave()"><i class="ic ic-save"></i> Сохранить</button></div>
+</div></div>
+<div class="overlay" id="termModal"><div class="modal pm-modal tm-modal">
+<div class="pm-head">
+<span class="pm-head-ic"><i class="ic ic-term"></i></span>
+<div class="pm-head-t"><div class="modal-t" id="tmT">Добавить терминал</div><div class="pm-head-s">Весовой терминал «Тензо-М» серии ТВ</div></div>
+<button type="button" class="close" onclick="termModal(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="pm-body">
+<div class="field"><label for="tmN">Название</label><input class="inp" id="tmN" placeholder="Например: Весы участок фасовки"></div>
+<div class="tm-sec">
+<div class="tm-sec-t"><i class="ic ic-link"></i> Подключение</div>
+<div class="pm-row">
+<div class="field" style="flex:1"><label for="tmI">IP-адрес</label><input class="inp pm-mono" id="tmI" placeholder="192.168.1.50"></div>
+<div class="field" style="width:110px"><label for="tmP">Порт</label><input class="inp pm-mono" id="tmP" type="number" value="4001" oninput="termBaudVis()"></div>
+<div class="field" style="width:110px"><label for="tmA">Адрес</label><input class="inp pm-mono" id="tmA" type="number" min="1" max="159" value="1"></div>
+</div>
+<div class="field" id="tmBaudW" style="display:none"><label for="tmB">Скорость порта (Real COM)</label>
+<div class="tm-baud-row"><select class="inp" id="tmB"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select>
+<button type="button" class="btn btn-g" id="tmDetect" onclick="termDetect()"><i class="ic ic-search"></i> Подобрать</button></div>
+<div class="tm-hint">«Подобрать» перебирает скорости и находит ту, на которой отвечает терминал. На время подбора закройте программу на ПК, работающую с этими весами (в MOXA — Max connection = 1).</div></div>
+<div class="tm-test" id="tmTest"></div>
+</div>
+<div class="tm-sec">
+<div class="tm-sec-t"><i class="ic ic-scale"></i> Вес</div>
+<div class="field"><label for="tmMin">Минимальный вес для печати, кг</label>
+<div class="tm-tare-w tm-min"><input class="inp pm-mono" id="tmMin" type="number" min="0.001" step="0.001" value="0.050"><span>кг</span></div>
+<div class="tm-hint">Легче — считается, что на весах пусто: печать недоступна, а автопечать ждёт следующий товар.</div></div>
+</div>
+<div class="tm-sec">
+<div class="tm-sec-t"><i class="ic ic-box"></i> Тара <span class="tm-sec-s">вычитается из веса на экране взвешивания</span></div>
+<div class="tm-tares" id="tmTares"></div>
+<button type="button" class="tm-add" onclick="termTareAdd()"><i class="ic ic-plus"></i> Добавить тару</button>
+</div>
+<div class="tm-sec">
+<div class="tm-sec-t"><i class="ic ic-tag"></i> Печать <span class="tm-sec-s">по умолчанию для этих весов</span></div>
+<div class="pm-row">
+<div class="field" style="flex:1"><label for="tmTpl">Шаблон этикетки</label><select class="inp" id="tmTpl"></select></div>
+<div class="field" style="flex:1"><label for="tmPrn">Принтер</label><select class="inp" id="tmPrn"></select></div>
+</div>
+</div>
+<details class="tm-how">
+<summary><i class="ic ic-link"></i> Как подключить: MOXA NPort, ТВ-019, ТВ-020</summary>
+<ol>
+<li><b>Real COM Mode</b> (на ПК работает программа через COM-порт MOXA): порт <b>950</b>, скорость — как у терминала. SglMark сам опрашивает терминал рядом с той программой. В MOXA нужно Max connection — <b>2</b>; тогда MOXA берёт скорость и формат порта из своих <b>Serial Settings</b> — там должны стоять те же, что у терминала.</li>
+<li><b>TCP Server Mode</b>: порт <b>4001</b>, Max connection — 2–4, Ignore jammed IP — Yes.</li>
+<li><b>ТВ-019</b> — сетевой модуль MOXA встроен в терминал; скорость и адрес — в меню терминала «Настройка → Связь с ПК», протокол — «Тензо-М».</li>
+<li><b>ТВ-020 с Ethernet</b>: службы «Ethernet» и «Tenso», порт — «Прот.Tenso»; по сети только одно подключение.</li>
+</ol>
+</details>
+</div>
+<div class="modal-f pm-foot">
+<button type="button" class="btn btn-g" onclick="termTest()"><i class="ic ic-link"></i> Проверить связь</button>
+<span style="flex:1"></span>
+<button type="button" class="btn btn-g" onclick="termModal(0)">Отмена</button>
+<button type="button" class="btn btn-p" onclick="termSave()"><i class="ic ic-save"></i> Сохранить</button>
+</div>
+</div></div>
+<div class="overlay" id="aggBoxModal"><div class="modal pm-modal ag-modal">
+<div class="pm-head">
+<span class="pm-head-ic"><i class="ic ic-layers"></i></span>
+<div class="pm-head-t"><div class="modal-t">Коробка <span id="abSt"></span></div><div class="pm-head-s ag-kitu" id="abKitu"></div></div>
+<button type="button" class="close" onclick="agBoxClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="pm-body">
+<div class="ag-prog">
+<div class="ag-prog-n"><b id="abN">0</b><span id="abCap"></span></div>
+<div class="ag-prog-bar"><i id="abBar"></i></div>
+<div class="ag-prog-w" id="abW"></div>
+</div>
+<div class="ag-errs" id="abErrs" hidden></div>
+<div class="ag-edit-note" id="abEditNote" hidden>Коробка сформирована в ГИС МТ. Изменить состав: отсканируйте код — он добавится, нажмите «×» у кода — он будет изъят. Изменения уйдут документом «Трансформация упаковки».</div>
+<div class="field" id="abScanW"><label for="abScan" id="abScanL">Сканируйте коды пачек</label>
+<input class="inp pm-mono" id="abScan" placeholder="Отсканируйте код маркировки — он сразу ляжет в коробку" autocomplete="off"
+onkeydown="if(event.key==='Enter'){event.preventDefault();agScanAdd()}">
+<div class="ag-scan-msg" id="abMsg"></div></div>
+<div class="ag-codes" id="abCodes"></div>
+<div class="tm-sec ag-print">
+<div class="tm-sec-t"><i class="ic ic-printer"></i> Этикетка коробки</div>
+<div class="field"><label for="abPrn">Принтер этого рабочего места</label><select class="inp" id="abPrn" onchange="agPrintPrefs()"></select></div>
+<div class="tm-hint" id="abTplN"></div>
+</div>
+</div>
+<div class="modal-f pm-foot ag-foot">
+<button type="button" class="btn btn-g" id="abDel" onclick="agBoxDelete()"><i class="ic ic-trash"></i> Удалить</button>
+<button type="button" class="btn btn-g" id="abUnpack" onclick="agSend('unpack',[_ag.box.id])" title="Документ «Расформирование упаковки» в ГИС МТ"><i class="ic ic-undo"></i> Расформировать</button>
+<span class="ag-sp"></span>
+<button type="button" class="btn btn-g" id="abClone" onclick="agBoxClone()" title="Новая коробка с новым КИТУ и теми же кодами"><i class="ic ic-layers"></i> Пересобрать в новую коробку</button>
+<button type="button" class="btn btn-g" id="abEditCancel" onclick="agBoxEdit('cancel')"><i class="ic ic-close"></i> Сбросить изменения</button>
+<button type="button" class="btn btn-p" id="abEditSend" onclick="agSend('reagg',[_ag.box.id])"><i class="ic ic-send-off"></i> Отправить изменения</button>
+<button type="button" class="btn btn-g" onclick="agBoxPrint()"><i class="ic ic-printer"></i> Печать</button>
+<button type="button" class="btn btn-g" id="abReopen" onclick="agBoxStatus('open')"><i class="ic ic-redo"></i> Открыть снова</button>
+<button type="button" class="btn btn-p" id="abCloseBox" onclick="agBoxStatus('closed')"><i class="ic ic-check"></i> Коробка собрана</button>
+</div>
+</div></div>
+<div class="overlay" id="aggSetModal"><div class="modal pm-modal ag-set">
+<div class="pm-head">
+<span class="pm-head-ic"><i class="ic ic-gear"></i></span>
+<div class="pm-head-t"><div class="modal-t">Настройки агрегации</div><div class="pm-head-s">Код транспортной упаковки (КИТУ), ёмкость и этикетка коробки</div></div>
+<button type="button" class="close" onclick="agSettings(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="pm-body">
+<div class="tm-sec">
+<div class="tm-sec-t"><i class="ic ic-barcode"></i> Формат КИТУ</div>
+<label class="ag-opt"><input type="radio" name="agFmt" value="own" onchange="agSetVis()">
+<span><b>Свой формат</b><small>ИНН + дата + порядковый номер — 34 цифры. Префикс GS1 не нужен; уникальность — по ИНН.</small></span></label>
+<label class="ag-opt"><input type="radio" name="agFmt" value="sscc" onchange="agSetVis()">
+<span><b>SSCC (GS1)</b><small>00 + 18 цифр. Нужен префикс компании GS1 (членство в ГС1 РУС). Печатается штрихкодом EAN-128.</small></span></label>
+<div class="pm-row" id="agSsccW">
+<div class="field" style="flex:1"><label for="agPrefix">Префикс компании GS1</label><input class="inp pm-mono" id="agPrefix" maxlength="12" placeholder="4650000"></div>
+<div class="field" style="width:150px"><label for="agExt">Цифра расширения</label><input class="inp pm-mono" id="agExt" maxlength="1" value="1"></div>
+</div>
+<div class="tm-hint" id="agKituEx"></div>
+</div>
+<div class="tm-sec">
+<div class="tm-sec-t"><i class="ic ic-layers"></i> Коробка</div>
+<div class="field"><label for="agCap">Ёмкость по умолчанию, шт</label><input class="inp pm-mono" id="agCap" type="number" min="1" max="10000" value="10"></div>
+<div class="tm-hint">При сборке на экране «Взвешивание» коробка закрывается сама, когда в ней столько пачек.</div>
+<div class="field"><label for="agTplSel">Шаблон этикетки коробки</label><select class="inp" id="agTplSel"></select></div>
+<div class="tm-hint">Один шаблон для всех рабочих мест. Печатается на принтер того места, где собрана коробка: на взвешивании — на принтер взвешивания, в «Агрегации» — на принтер, выбранный в коробке.</div>
+</div>
+</div>
+<div class="modal-f pm-foot"><span class="ag-sp"></span>
+<button type="button" class="btn btn-g" onclick="agSettings(0)">Отмена</button>
+<button type="button" class="btn btn-p" onclick="agSettingsSave()"><i class="ic ic-save"></i> Сохранить</button>
+</div>
+</div></div>
+<div class="overlay" id="catModal"><div class="modal cm-modal">
+<div class="cm-head">
+<span class="cm-head-ic"><i class="ic ic-box"></i></span>
+<div class="cm-head-t">
+<div class="cm-head-k" id="cmT">Добавить товар</div>
+<div class="cm-head-n" id="cmHeadName">Новый товар</div>
+<div class="cm-head-tags">
+<span class="cm-tag cm-mono" id="cmHeadGtin">GTIN —</span>
+<span class="cm-tag" id="cmHeadPg" style="display:none"></span>
+<span class="cm-tag cm-tag-kind" id="cmHeadKind"></span>
+<span class="cm-tag cm-tag-w" id="cmHeadW" style="display:none"></span>
+<span class="cm-tag cm-tag-p" id="cmHeadPrice"></span>
+</div>
+</div>
+<button type="button" class="close" onclick="cm(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="cm-wrap">
+<nav class="cm-nav" role="tablist">
+<button type="button" class="on" data-t="main" onclick="cmTab('main')"><i class="ic ic-box"></i><span>Основное</span><em class="cm-dot" id="cmDotMain"></em></button>
+<button type="button" data-t="weight" onclick="cmTab('weight')"><i class="ic ic-scale"></i><span>Вес и цена</span><em class="cm-dot" id="cmDotWeight"></em></button>
+<button type="button" data-t="shelf" onclick="cmTab('shelf')"><i class="ic ic-clock"></i><span>Срок и хранение</span><em class="cm-dot" id="cmDotShelf"></em></button>
+<button type="button" data-t="comp" onclick="cmTab('comp')"><i class="ic ic-doc"></i><span>Состав</span><em class="cm-dot" id="cmDotComp"></em></button>
+<button type="button" data-t="docs" onclick="cmTab('docs')"><i class="ic ic-file"></i><span>Документы</span><em class="cm-dot" id="cmDotDocs"></em></button>
+</nav>
+<div class="cm-body">
+<div class="cm-pane" data-p="main">
+<section class="cm-sec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-tag"></i></span> Товар</div>
+<div class="field"><label for="cNm">Наименование товара <b class="um-req">*</b></label><textarea class="inp cm-name" id="cNm" rows="2" oninput="this.value=this.value.replace(/\n/g,' ');cmHeadUpd()" onkeydown="if(event.key==='Enter')event.preventDefault()"></textarea></div>
+<div class="cm-grid">
+<div class="field"><label for="cG">GTIN <b class="um-req">*</b> <span class="cm-hint-i">14 цифр</span></label><input class="inp cm-mono" id="cG" maxlength="14" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');cmHeadUpd()"><div class="cm-chk" id="cGChk"></div></div>
+<div class="field"><label for="cInternalEan13">Внутренний GTIN (EAN-13)</label><input class="inp cm-mono" id="cInternalEan13" inputmode="numeric" aria-describedby="cInternalEan13Chk" oninput="cmInternalEan13Error()"><div class="cm-chk" id="cInternalEan13Chk" aria-live="polite"></div></div>
+<div class="field"><label for="cPG">Товарная группа</label><select class="inp" id="cPG" onchange="cmHeadUpd()"></select></div>
+<div class="field"><label for="cCategory">Категория <span class="cm-hint-i">из Нац. каталога</span></label><input class="inp" id="cCategory"></div>
+</div>
+</section>
+<section class="cm-sec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-box"></i></span> Бренд и упаковка</div>
+<div class="cm-grid">
+<div class="field"><label for="cBr">Бренд</label><input class="inp" id="cBr"></div>
+<div class="field"><label for="cSubBr">Суббренд</label><input class="inp" id="cSubBr"></div>
+<div class="field"><label for="cArt">Артикул / модель</label><input class="inp" id="cArt"></div>
+<div class="field"><label for="cPkgType">Тип упаковки</label><select class="inp" id="cPkgType"><option value="">—</option><option value="BOTTLE">Бутылка</option><option value="BOX">Коробка</option><option value="PACK">Пачка</option><option value="BAG">Пакет</option><option value="CAN">Банка</option><option value="PIECE">Штучная</option><option value="BUNDLE">Набор</option><option value="OTHER">Другое</option></select></div>
+<div class="field"><label for="cInner">Кол-во в упаковке</label><input class="inp" id="cInner" type="number" value="1" min="1"></div>
+</div>
+</section>
+<section class="cm-sec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-stack"></i></span> Учёт</div>
+<div class="cm-grid">
+<div class="field"><label for="cTn">ТН ВЭД <span class="cm-hint-i">10 цифр</span></label><input class="inp cm-mono" id="cTn" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');cmHeadUpd()"><div class="cm-chk" id="cTnChk"></div></div>
+<div class="field"><label for="cInn">ИНН владельца</label><input class="inp cm-mono" id="cInn" maxlength="12" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+<div class="field cm-span2"><label for="cMinStock">Порог остатка КМ, шт</label><input class="inp" id="cMinStock" type="number" min="0" step="1">
+<div class="cm-note">Ниже порога позиция подсветится в «Остатке КМ» — пора заказывать коды. Пусто — 500 шт.</div></div>
+</div>
+</section>
+</div>
+<div class="cm-pane" data-p="weight" style="display:none">
+<section class="cm-sec cm-wsec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-scale"></i></span> Вес, объём или длина <span class="cm-sec-h">как в Честном знаке</span></div>
+<select class="inp" id="cVarWeight" onchange="cVarWeightChanged()" style="display:none" aria-label="Переменный вес"><option value="false">Нет</option><option value="true">Да</option></select>
+<select class="inp" id="cU" onchange="cmHeadUpd()" style="display:none" aria-label="Единица"><optgroup label="Вес"><option value="г">г</option><option value="кг">кг</option></optgroup><optgroup label="Объём"><option value="мл">мл</option><option value="л">л</option></optgroup><optgroup label="Длина"><option value="мм">мм</option><option value="м">м</option></optgroup><optgroup label="Количество"><option value="шт">шт</option></optgroup></select>
+<select class="inp" id="cWRU" onchange="cmRangeUnit()" style="display:none" aria-label="Единица диапазона"><optgroup label="Вес"><option value="г">г</option><option value="кг">кг</option></optgroup><optgroup label="Объём"><option value="мл">мл</option><option value="л">л</option></optgroup><optgroup label="Длина"><option value="мм">мм</option><option value="м">м</option></optgroup><optgroup label="Количество"><option value="шт">шт</option></optgroup></select>
+<div class="field" id="cVarWeightDiv" style="display:none"></div>
+<div class="cm-step"><span class="cm-step-n">1</span>Единица измерения</div>
+<div class="cm-kind" id="cmKind" role="radiogroup" aria-label="Характеристика товара">
+<button type="button" data-k="wt" onclick="cmSetKind('wt')"><span class="cm-kind-ic"><i class="ic ic-scale"></i></span><b>Вес</b><em>г · кг</em></button>
+<button type="button" data-k="vol" onclick="cmSetKind('vol')"><span class="cm-kind-ic"><i class="ic ic-drop"></i></span><b>Объём</b><em>мл · л</em></button>
+<button type="button" data-k="len" onclick="cmSetKind('len')"><span class="cm-kind-ic"><i class="ic ic-ruler"></i></span><b>Длина</b><em>мм · м</em></button>
+<button type="button" data-k="unit" onclick="cmSetKind('unit')"><span class="cm-kind-ic"><i class="ic ic-hash"></i></span><b>Количество</b><em>шт</em></button>
+</div>
+<div class="cm-step"><span class="cm-step-n">2</span><span id="cmStep2T">Тип товара</span></div>
+<div class="cm-opts" id="cVarWeightOpts">
+<button type="button" data-v="false" onclick="cmSetVar('false')"><span class="cm-opt-ic gt-unit"><i class="ic ic-box"></i></span><b id="cmOptFixT">Фиксированный вес</b><span id="cmOptFixS">У всех единиц одинаковый — указан на упаковке</span></button>
+<button type="button" data-v="true" onclick="cmSetVar('true')"><span class="cm-opt-ic gt-weight"><i class="ic ic-scale"></i></span><b id="cmOptVarT">Переменный вес</b><span id="cmOptVarS">У каждой единицы свой — берётся с весов</span></button>
+</div>
+<div class="cm-step"><span class="cm-step-n">3</span><span id="cmStep3T">Значение</span></div>
+<div class="cm-wrow" id="cmWGrid">
+<div class="field" id="cWDiv"><label for="cW" id="cWLbl">Вес нетто</label><div class="cm-suf cm-suf-l"><input class="inp" id="cW" inputmode="decimal" placeholder="0" oninput="cmHeadUpd()"><em id="cWSuf">г</em></div></div>
+<div class="field" id="cWeightMinDiv" style="display:none"><label for="cWeightMin">От</label><div class="cm-suf cm-suf-l"><input class="inp" id="cWeightMin" type="number" min="0" step="any" placeholder="0" oninput="cmHeadUpd()"><em class="cm-ru-suf">г</em></div></div>
+<div class="field" id="cWeightMaxDiv" style="display:none"><label for="cWeightMax">До</label><div class="cm-suf cm-suf-l"><input class="inp" id="cWeightMax" type="number" min="0" step="any" placeholder="0" oninput="cmHeadUpd()"><em class="cm-ru-suf">г</em></div></div>
+<div class="field cm-useg-f"><label>Единица</label><div class="cm-useg" id="cmUSeg"></div></div>
+</div>
+<div class="cm-wsum" id="cmWSum"></div>
+<div id="cUDiv" style="display:none"></div><div id="cWRUDiv" style="display:none"></div>
+</section>
+<section class="cm-sec cm-sec-price">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-coins"></i></span> Розничная цена <span class="cm-sec-h">нужна для продажи и фасовки при выводе из оборота</span></div>
+<div class="field" id="cPricePerKgDiv"><label for="cPricePerKg">Цена за кг</label><div class="cm-suf cm-suf-l"><input class="inp" id="cPricePerKg" type="number" step="0.01" min="0" oninput="cmHeadUpd()"><em>₽/кг</em></div></div>
+<div class="field" id="cPricePerUnitDiv" style="display:none"><label for="cPricePerUnit">Цена за штуку</label><div class="cm-suf cm-suf-l"><input class="inp" id="cPricePerUnit" type="number" step="0.01" min="0" oninput="cmHeadUpd()"><em>₽/шт</em></div></div>
+</section>
+</div>
+<div class="cm-pane" data-p="shelf" style="display:none">
+<section class="cm-sec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-clock"></i></span> Срок годности</div>
+<div class="cm-grid">
+<div class="field"><label for="cShelfLife">Срок годности</label><div class="cm-suf"><input class="inp" id="cShelfLife" type="number" min="0" step="1" oninput="cmShelfInput()"><em>суток</em></div></div>
+<div class="field"><label for="cShelfLifeLabel">Информация для этикетки</label><input class="inp" id="cShelfLifeLabel" oninput="this._user=true"></div>
+</div>
+<div class="cm-note">Число суток нужно для расчёта «Годен до» от даты производства. Текст справа печатается на этикетке как есть.</div>
+<div id="cShelfLifeExtra" class="cm-note cm-note-b"></div>
+</section>
+<section class="cm-sec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-layers"></i></span> Хранение</div>
+<div class="field"><label for="cStorageConditions">Условия хранения <span class="cm-hint-i">из Нац. каталога</span></label><textarea class="inp" id="cStorageConditions" rows="4"></textarea></div>
+</section>
+</div>
+<div class="cm-pane" data-p="comp" style="display:none">
+<section class="cm-sec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-doc"></i></span> Состав и пищевая ценность</div>
+<div class="field"><label for="cComposition">Состав <span class="cm-hint-i">из Нац. каталога</span></label><textarea class="inp" id="cComposition" rows="4" oninput="cmHeadUpd()"></textarea></div>
+<div class="cm-grid">
+<div class="field"><label for="cEnergyValue">Энергетическая ценность</label><input class="inp" id="cEnergyValue"></div>
+<div class="field"><label for="cCalories">Калорийность</label><input class="inp" id="cCalories"></div>
+<div class="field cm-span2"><label for="cGostTu">ГОСТ, ТУ</label><input class="inp" id="cGostTu"></div>
+</div>
+<div class="field"><label for="cAdditionalInfo">Дополнительная информация <span class="cm-hint-i">вручную</span></label><textarea class="inp" id="cAdditionalInfo" rows="3"></textarea></div>
+</section>
+</div>
+<div class="cm-pane" data-p="docs" style="display:none">
+<section class="cm-sec">
+<div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-file"></i></span> Декларация о соответствии</div>
+<div class="cm-grid cm-grid-doc">
+<div class="field"><label for="cDecl">Номер</label><input class="inp cm-mono" id="cDecl" oninput="cmHeadUpd()"></div>
+<div class="field"><label for="cDeclDate">Дата</label><input class="inp" id="cDeclDate" type="date"></div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<div class="modal-f cm-foot">
+<span class="cm-keys"><kbd>Ctrl</kbd>+<kbd>S</kbd> сохранить · <kbd>Esc</kbd> закрыть</span>
+<button type="button" class="btn btn-g" onclick="cm(0)">Отмена</button>
+<button type="button" class="btn btn-p" onclick="cSave()"><i class="ic ic-save"></i> Сохранить</button>
+</div>
+</div></div>
+<div class="overlay" id="nkModal"><div class="modal" style="max-width:500px">
+<div class="modal-t"><i class="ic ic-box"></i> Загрузить из национального каталога</div>
+<div id="nkGroupDiv"><div class="row"><div class="col field"><label for="nkPG">Товарная группа</label><select class="inp" id="nkPG"></select></div><div class="col field" style="max-width:110px"><label for="nkLim">Лимит</label><input class="inp" id="nkLim" type="number" value="100" min="1" max="1000"></div></div></div>
+<div id="nkStatus" style="font-size:11px;margin-top:8px;min-height:18px"></div>
+<div class="modal-f"><button type="button" class="btn btn-g" onclick="$('nkModal').classList.remove('open')">Отмена</button><button type="button" class="btn btn-v" id="nkBtn" onclick="nkExec()"><i class="ic ic-box"></i> Загрузить</button></div>
+</div></div>
+<div class="overlay" id="ordModal"><div class="modal" style="max-width:500px">
+<div class="modal-t"><i class="ic ic-clipboard"></i> Создать заказ КМ</div>
+<div class="field"><label for="oGrp">Товарная группа</label><select class="inp" id="oGrp"></select></div>
+<div class="row"><div class="col field"><label for="oGtin">GTIN</label><input class="inp" id="oGtin" placeholder="Введите или выберите GTIN" list="oGtinList"><datalist id="oGtinList"></datalist></div><div class="col field" style="max-width:110px"><label for="oQty">Количество</label><input class="inp" id="oQty" type="number" value="100" min="1"></div></div>
+<div class="row"><div class="col field"><label for="oCodeType">Тип кода маркировки</label><select class="inp" id="oCodeType"><option value="short">Укороченный (6 символов)</option><option value="standard">Стандартный (13 символов)</option></select></div><div class="col field"><label for="oCT">Тип КИ</label><select class="inp" id="oCT"><option value="UNIT">Потребительская (UNIT)</option><option value="BUNDLE">Комплект (BUNDLE)</option><option value="GROUP">Групповая (GROUP)</option></select></div></div>
+<div class="row"><div class="col field"><label for="oSN">Серийные номера</label><select class="inp" id="oSN"><option value="OPERATOR">Генерирует оператор</option><option value="SELF_MADE">Собственные</option></select></div><div class="col field"><label for="oRelease">Способ выпуска</label><select class="inp" id="oRelease"><option value="PRODUCTION">Производство РФ</option><option value="IMPORT">Импорт</option><option value="REMAINS">Маркировка остатков</option><option value="CROSSBORDER">Трансграничная</option><option value="REMARK">Перемаркировка</option><option value="COMMISSION">Принят на комиссию</option></select></div></div>
+<div class="field"><label for="oPayType">Тип оплаты кодов маркировки</label><select class="inp" id="oPayType"><option value="2">Оплата по нанесению (по умолчанию)</option><option value="1">Оплата по эмиссии</option></select></div>
+<label class="om-stock"><input type="checkbox" id="oToStock" checked><span class="om-stock-t"><b>Отправить КМ в остаток</b><span>Коды сразу уйдут в «Остаток КМ», заказ удалится — коды не задвоятся. Без галочки коды останутся в заказе, перенести их можно позже.</span></span></label>
+<div class="modal-f"><button type="button" class="btn btn-g" onclick="om(0)">Отмена</button><button type="button" class="btn btn-v" onclick="oCreate()">Создать заказ</button></div>
+</div></div>
+<div class="overlay" id="ordDetailModal"><div class="modal" style="max-width:700px">
+<div class="modal-t"><i class="ic ic-clipboard"></i> <span id="odTitle">Заказ КМ</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:12px">
+<div><b>GTIN:</b> <span id="odGtin"></span></div>
+<div><b>Количество:</b> <span id="odQty"></span></div>
+<div><b>Статус:</b> <span id="odStatus"></span></div>
+<div><b>Буфер:</b> <span id="odBuffer"></span></div>
+<div><b>Тип оплаты:</b> <span id="odPayType"></span></div>
+</div>
+<div id="odKmError" style="display:none;font-size:11px;color:var(--red);background:var(--red-bg);border:1px solid rgba(239,82,82,.15);border-radius:var(--r);padding:8px 12px;margin-bottom:12px"></div>
+<div style="font-size:11px;font-weight:600;margin-bottom:6px">Коды маркировки (<span id="odCount">0</span>)</div>
+<div class="od-codes" id="odCodes" role="list" aria-label="Список кодов маркировки заказа"></div>
+<div class="modal-f">
+<button type="button" class="btn btn-g" onclick="$('ordDetailModal').classList.remove('open')">Закрыть</button>
+<button type="button" class="btn btn-s op-hidden" id="odDownBtn" onclick="odDownload()"><i class="ic ic-download"></i> CSV</button>
+<button type="button" class="btn btn-p" id="odToStockBtn" style="display:none" onclick="oToStock(_odId)"><i class="ic ic-stack"></i> Отправить в остаток</button>
+</div>
+</div></div>
+<div class="overlay" id="certSelModal"><div class="modal" style="max-width:450px">
+<div class="modal-t"><i class="ic ic-key"></i> Выберите сертификат для подписи</div>
+<div class="field"><select class="inp" id="oCertSel" aria-label="Сертификат для подписи закрытия заказа"></select></div>
+<div class="modal-f"><button type="button" class="btn btn-g" onclick="$('certSelModal').classList.remove('open')">Отмена</button><button type="button" class="btn btn-v" id="oCertOkBtn">Подписать</button></div>
+</div></div>
+<div class="overlay" id="lblPrintConfirmModal"><div class="modal" style="max-width:520px">
+<div class="modal-t"><i class="ic ic-printer"></i> Проверьте этикетку перед печатью</div>
+<div id="lblPcImg" style="margin-bottom:10px"></div>
+<div style="font-size:12px;color:var(--text-dim)">К печати: <b id="lblPcSummary" style="color:var(--text)"></b></div>
+<div style="font-size:11px;color:var(--text-dim);margin-top:4px">Рулон и коды маркировки расходуются безвозвратно — отменить уже начатую печать можно только выключением принтера.</div>
+<div class="modal-f"><button type="button" class="btn btn-g" id="lblPcCancel">Отмена</button><button type="button" class="btn btn-p" id="lblPcOk"><i class="ic ic-printer"></i> Печатать</button></div>
+</div></div>
+<div id="loginScreen"><div class="lg-bg" id="lgBg" aria-hidden="true"></div><div class="lb">
+<div class="ll"><div class="lli"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#fff"><path d="M7.325 6.625h1.35a0.7 0.7 0 0 1 0.7 0.7V22.625000000000004H24.675000000000004a0.7 0.7 0 0 1 0.7 0.7v1.35a0.7 0.7 0 0 1 -0.7 0.7H7.325a0.7 0.7 0 0 1 -0.7 -0.7V7.325a0.7 0.7 0 0 1 0.7 -0.7z"/><rect x="13.03" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="19.43" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="19.43" width="2.75" height="2.75" rx="0.7"/></g><g fill="#fff" fill-opacity=".45"><rect x="19.43" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="19.43" width="2.75" height="2.75" rx="0.7"/></g></svg></div><span class="logo-w">Sgl<b>Mark</b></span></div>
+<div class="lg-hi"><b id="lgHi">Добрый день</b><span>Войдите, чтобы продолжить работу</span></div>
+<div class="lf"><label for="lU">Пользователь</label><input class="li" id="lU" onkeydown="if(event.key==='Enter')doLogin()"></div>
+<div class="lf"><label for="lP">Пароль</label><input class="li" id="lP" type="password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+<div class="le" id="lE"></div>
+<button type="button" class="lbtn" onclick="doLogin()">Войти</button>
+</div></div>
+<div class="overlay" id="confirmModal"><div class="modal cf-modal">
+<div class="cf-ic" id="confirmIc"><i class="ic ic-trash"></i></div>
+<div class="modal-t cf-t" id="confirmTitle">Подтверждение</div>
+<p id="confirmMsg" class="cf-msg"></p>
+<div class="cf-btns">
+<button class="btn btn-g" id="confirmCancelBtn">Отмена</button>
+<button class="btn btn-d" id="confirmOkBtn">Удалить</button>
+</div>
+</div></div>
+<div class="overlay" id="prodDateModal"><div class="modal" style="max-width:520px">
+<div class="modal-h"><div class="modal-t" style="font-size:20px"><i class="ic ic-calendar"></i> Дата производства партии</div></div>
+<div class="modal-b" style="padding:28px 32px 8px">
+<p id="prodDateModalText" style="font-size:14px;line-height:1.6;margin:0 0 12px;color:var(--text-dim)">Выгрузка с весов завершена. Укажите дату производства этой партии — она может отличаться от сегодняшней даты выгрузки.</p>
+<div id="prodDateModalInfo" class="pd-info" style="display:none"></div>
+<div class="field"><label for="prodDateModalInp" style="font-size:14px;font-weight:600">Дата производства</label><input class="inp" id="prodDateModalInp" type="date" style="font-size:28px;padding:20px;text-align:center;font-weight:700;height:auto"></div>
+</div>
+<div class="modal-f">
+<button class="btn btn-p" id="prodDateModalOkBtn" style="width:100%">Сохранить</button>
+</div>
+</div></div>
+<div class="overlay" id="userModal"><div class="modal um-modal">
+<div class="modal-h"><div class="modal-t"><span class="mh-ic"><i class="ic ic-users" id="umHeadIc"></i></span><span id="userModalT">Пользователь</span></div><button type="button" class="close" onclick="um(0)"><i class="ic ic-close"></i> </button></div>
+<div class="modal-b um-body">
+<div class="um-col um-acc">
+<div class="um-sec-t">Учётная запись</div>
+<div class="field"><label for="umLogin">Логин</label><input class="inp" id="umLogin" autocomplete="off"></div>
+<input type="hidden" id="umName" aria-label="Отображаемое имя пользователя">
+<div class="field"><label for="umPwd">Пароль <span id="umPwdHint" class="um-hint">— пусто, чтобы не менять</span></label><input class="inp" id="umPwd" type="password" autocomplete="new-password"></div>
+<div class="field"><label>Роль</label>
+<select class="inp" id="umRole" onchange="umRoleChange()" style="display:none" aria-label="Роль">
+<option value="admin">Администратор</option>
+<option value="operator">Оператор</option>
+<option value="shop">Магазин</option>
+</select>
+<div class="um-seg" id="umRoleSeg">
+<button type="button" class="um-role role-operator" data-v="operator" onclick="umSetRole('operator')"><span class="um-role-ic"><i class="ic ic-users"></i></span><span class="um-role-t"><b>Оператор</b><span>весы, валидация, печать</span></span><span class="um-role-ck"><i class="ic ic-check"></i></span></button>
+<button type="button" class="um-role role-shop" data-v="shop" onclick="umSetRole('shop')"><span class="um-role-ic"><i class="ic ic-box"></i></span><span class="um-role-t"><b>Магазин</b><span>отчёты о выводе из оборота</span></span><span class="um-role-ck"><i class="ic ic-check"></i></span></button>
+<button type="button" class="um-role role-admin" data-v="admin" onclick="umSetRole('admin')"><span class="um-role-ic"><i class="ic ic-user-shield"></i></span><span class="um-role-t"><b>Администратор</b><span>все разделы и настройки</span></span><span class="um-role-ck"><i class="ic ic-check"></i></span></button>
+</div>
+</div>
+</div>
+<div class="um-col um-access" id="umAccessCol">
+<div class="um-sec-t">Доступ оператора</div>
+<div class="um-tabs">
+<button type="button" class="on" data-t="devs" onclick="umTab('devs')"><i class="ic ic-scale"></i> Весы <span class="um-cnt" id="umDevsCnt">0</span></button>
+<button type="button" data-t="prn" onclick="umTab('prn')"><i class="ic ic-printer"></i> Принтеры <span class="um-cnt" id="umPrintersCnt">0</span></button>
+<button type="button" data-t="terms" onclick="umTab('terms')"><i class="ic ic-term"></i> Тензо-М <span class="um-cnt" id="umTermsCnt">0</span></button>
+</div>
+<div id="umDevsBlock" class="um-pane">
+<div class="um-tools flt-bar">
+<input class="inp" oninput="umFilter('umDevsList',this.value)" placeholder="Поиск весов…" aria-label="Поиск весов">
+<button type="button" class="btn btn-g btn-sm" onclick="umDevsAll(true)">Все</button>
+<button type="button" class="btn btn-g btn-sm" onclick="umDevsAll(false)">Снять</button>
+</div>
+<div id="umDevsList" class="um-list"><span class="um-empty">Нет весов</span></div>
+</div>
+<div id="umPrintersBlock" class="um-pane" style="display:none">
+<div class="um-tools flt-bar">
+<input class="inp" oninput="umFilter('umPrintersList',this.value)" placeholder="Поиск принтеров…" aria-label="Поиск принтеров">
+<button type="button" class="btn btn-g btn-sm" onclick="umPrintersAll(true)">Все</button>
+<button type="button" class="btn btn-g btn-sm" onclick="umPrintersAll(false)">Снять</button>
+</div>
+<div id="umPrintersList" class="um-list"><span class="um-empty">Нет принтеров</span></div>
+</div>
+<div id="umTermsBlock" class="um-pane" style="display:none">
+<div class="um-tools flt-bar">
+<input class="inp" oninput="umFilter('umTermsList',this.value)" placeholder="Поиск терминалов…" aria-label="Поиск терминалов">
+<button type="button" class="btn btn-g btn-sm" onclick="umTermsAll(true)">Все</button>
+<button type="button" class="btn btn-g btn-sm" onclick="umTermsAll(false)">Снять</button>
+</div>
+<div id="umTermsList" class="um-list"><span class="um-empty">Нет терминалов</span></div>
+<div class="um-hint-row">Без терминала у оператора нет экрана «Взвешивание и печать».</div>
+</div>
+</div>
+<div class="um-col um-shop" id="umShopCol" style="display:none">
+<div class="um-sec-t">Место деятельности магазина</div>
+<div class="field"><label for="umShopName">Название торговой точки <span class="um-hint">— по желанию</span></label><input class="inp" id="umShopName" maxlength="200"></div>
+<div class="field"><label for="umKpp">КПП места деятельности <b class="um-req">*</b></label><input class="inp tm" id="umKpp" maxlength="9" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"></div>
+<div class="field"><label for="umFias">ФИАС ID места деятельности <b class="um-req">*</b></label><input class="inp tm" id="umFias" maxlength="36"></div>
+<div class="um-admin-box um-shop-box"><i class="ic ic-undo"></i> Магазину доступны только отчёты о выводе из оборота: сканирование кодов и сохранение отчёта. Отправляет отчёт в ГИС МТ администратор — КПП и ФИАС ID подставятся автоматически.</div>
+</div>
+<div class="um-col um-admin-note" id="umAdminNote" style="display:none">
+<div class="um-sec-t">Доступ</div>
+<div class="um-admin-box"><i class="ic ic-check"></i> Администратору доступны все весы, принтеры и разделы — настраивать ничего не нужно.</div>
+</div>
+<div id="umKeyBlock" class="um-key" style="display:none">
+<div class="um-key-h"><i class="ic ic-key"></i> Ярлык с автовходом
+<span class="um-q" title="Вход без пароля. Держите ссылку только на рабочем месте; при утечке выдайте новую — старая перестанет работать.&#10;&#10;Оператору ярлык Яндекс Браузера открывает программу сразу на весь экран, отдельным окном со своим профилем — срабатывает, даже если браузер уже открыт. Выйти из полного экрана — F11, закрыть — Alt+F4.&#10;&#10;Магазину — не на весь экран: отдельное окно-приложение в своём новом профиле, без адресной строки и меню браузера, инструменты разработчика (F12, Ctrl+Shift+I, «Просмотреть код») отключены.&#10;&#10;Строку вставьте в поле «Объект» ярлыка.">?</span>
+<span id="umKeySt" class="um-key-st">не выдан</span></div>
+<div class="um-key-btns">
+<button type="button" class="btn btn-g btn-sm" id="umKeyGenBtn" onclick="umKeyGen()"><i class="ic ic-key"></i> Выдать ссылку</button>
+<button type="button" class="btn btn-d btn-sm" id="umKeyDelBtn" onclick="umKeyDel()" style="display:none"><i class="ic ic-close"></i> Отозвать</button>
+<button type="button" class="btn btn-g btn-sm" id="umKeyQrBtn" onclick="umKeyQr()" style="display:none" title="QR-коды для устройства (ТСД или телефон): установка приложения и подключение"><i class="ic ic-qr"></i> QR для устройства</button>
+</div>
+<input class="inp inp-sm um-copy" id="umKeyUrl" readonly onclick="umKeyCopy(this)" title="Ссылка автовхода — нажмите, чтобы скопировать" style="display:none" aria-label="Ссылка автовхода">
+<div class="um-hint um-key-sub" id="umKeyCmdHint" style="display:none">Объект ярлыка (полный экран) — нажмите, чтобы скопировать</div>
+<div class="um-br-row" id="umBrWhereRow" style="display:none">
+<select class="inp inp-sm" id="umBrWhere" onchange="umBrWhere(this.value)" aria-label="Где установлен браузер" title="Где установлен Яндекс Браузер">
+<option value="user">Браузер в AppData (обычно)</option>
+<option value="all">C:\Program Files</option>
+<option value="all86">C:\Program Files (x86)</option>
+</select></div>
+<input class="inp inp-sm um-copy" id="umKeyCmd" readonly onclick="umKeyCopy(this)" title="Нажмите, чтобы скопировать" style="display:none" aria-label="Команда ярлыка">
+</div>
+</div>
+<div class="modal-f"><button class="btn btn-g" onclick="um(0)">Отмена</button><button class="btn btn-p" onclick="umSave()">Сохранить</button></div>
+</div></div>
+<div class="overlay" id="tsdQrModal"><div class="modal tq-modal">
+<div class="modal-h"><div class="modal-t"><span class="mh-ic"><i class="ic ic-qr"></i></span><span class="tq-tt">Подключение устройства<small id="tqSub"></small></span></div>
+<button type="button" class="close" onclick="umKeyQr(0)"><i class="ic ic-close"></i></button></div>
+<div class="tq-grid">
+<div class="tq-card">
+<div class="tq-h"><span class="tq-n">1</span><div><b>Установить приложение</b><span>камерой телефона или ТСД</span></div></div>
+<div class="tq-img" id="umTsdApkQr"></div>
+<div class="tq-f"><a class="tq-link" download="sglmark-tsd.apk" id="umTsdApk"><i class="ic ic-download"></i> APK <span id="umTsdVer"></span></a>
+<button type="button" class="tq-dl" onclick="umQrDl('apk')" title="Скачать QR установки картинкой PNG"><i class="ic ic-image"></i> PNG</button></div>
+</div>
+<div class="tq-card">
+<div class="tq-h"><span class="tq-n">2</span><div><b>Подключить</b><span>в приложении: «Подключение»</span></div></div>
+<div class="tq-img" id="umTsdKeyQr"></div>
+<div class="tq-f"><span class="tq-warn"><i class="ic ic-key"></i> содержит ключ входа</span>
+<button type="button" class="tq-dl" onclick="umQrDl('key')" title="Скачать QR подключения картинкой PNG"><i class="ic ic-image"></i> PNG</button></div>
+</div>
+</div>
+<div class="modal-f tq-foot"><button type="button" class="btn btn-g" onclick="umQrDl('card')" title="Оба QR на одной картинке — удобно распечатать и повесить у рабочего места"><i class="ic ic-download"></i> Оба QR одной картинкой</button>
+<button type="button" class="btn btn-p" onclick="umKeyQr(0)">Готово</button></div>
+</div></div>
+<div class="overlay" id="lblAccessModal"><div class="modal" style="max-width:420px">
+<div class="modal-h"><div class="modal-t"><span class="mh-ic"><i class="ic ic-lock"></i></span><span id="lblAccessT">Доступ к шаблону</span></div><button type="button" class="close" onclick="document.getElementById('lblAccessModal').classList.remove('open')"><i class="ic ic-close"></i> </button></div>
+<div class="modal-b">
+<div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">Отметьте операторов, которым нужен этот шаблон. Пока не отмечен никто, шаблон у операторов не появится.</div>
+<div style="display:flex;gap:6px;margin-bottom:6px">
+<button type="button" class="btn btn-g btn-sm" onclick="lblAccessAll(true)">Все</button>
+<button type="button" class="btn btn-g btn-sm" onclick="lblAccessAll(false)">Снять</button>
+</div>
+<div id="lblAccessList" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;padding:8px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border)"></div>
+</div>
+<div class="modal-f"><button type="button" class="btn btn-g" onclick="document.getElementById('lblAccessModal').classList.remove('open')">Отмена</button><button type="button" class="btn btn-p" onclick="lblTplAccessSave()">Сохранить</button></div>
+</div></div>
+<div class="lg-bg app-bg" id="appBg" aria-hidden="true"></div>
+<div class="app" id="mainApp" style="display:none">
+<nav class="sidebar">
+<div class="logo" onclick="logoHome(event)" title="На главную" role="link"><div class="logo-icon"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#fff"><path d="M7.325 6.625h1.35a0.7 0.7 0 0 1 0.7 0.7V22.625000000000004H24.675000000000004a0.7 0.7 0 0 1 0.7 0.7v1.35a0.7 0.7 0 0 1 -0.7 0.7H7.325a0.7 0.7 0 0 1 -0.7 -0.7V7.325a0.7 0.7 0 0 1 0.7 -0.7z"/><rect x="13.03" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="19.43" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="19.43" width="2.75" height="2.75" rx="0.7"/></g><g fill="#fff" fill-opacity=".45"><rect x="19.43" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="19.43" width="2.75" height="2.75" rx="0.7"/></g></svg></div><span class="logo-w">Sgl<b>Mark</b></span><button type="button" class="sidebar-toggle" onclick="toggleSidebar(event)" title="Свернуть меню" aria-label="Свернуть меню"><i class="ic ic-left"></i></button></div>
+<div class="nav-group">
+<div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Честный знак</span></div>
+<button type="button" class="nav-item admin-only" onclick="nav('catalog')" id="n-catalog"><span class="ni"><i class="ic ic-catalog"></i></span>Каталог товаров</button>
+<button type="button" class="nav-item admin-only" onclick="nav('orders')" id="n-orders"><span class="ni"><i class="ic ic-order-km"></i></span>Заказы КМ</button>
+<button type="button" class="nav-item" onclick="nav('stock')" id="n-stock"><span class="ni"><i class="ic ic-stack"></i></span>Остаток КМ</button>
+<button type="button" class="nav-item admin-only" onclick="nav('party')" id="n-party"><span class="ni"><i class="ic ic-batch"></i></span>Партионный учёт</button>
+<button type="button" class="nav-item admin-only" onclick="nav('report')" id="n-report"><span class="ni"><i class="ic ic-apply"></i></span>Отчёт о нанесении</button>
+<button type="button" class="nav-item admin-only" onclick="nav('vsd')" id="n-vsd"><span class="ni"><i class="ic ic-vetis"></i></span>Ветеринарные документы</button>
+<button type="button" class="nav-item admin-only" onclick="nav('circ')" id="n-circ"><span class="ni"><i class="ic ic-circ-in"></i></span>Ввод в оборот</button>
+<button type="button" class="nav-item admin-only" onclick="nav('circ-out')" id="n-circ-out"><span class="ni"><i class="ic ic-circ-out"></i></span>Вывод из оборота</button>
+<button type="button" class="nav-item admin-only" onclick="nav('agg')" id="n-agg"><span class="ni"><i class="ic ic-layers"></i></span>Агрегация</button>
+</div>
+<div class="nav-group">
+<div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Операции с весами</span></div>
+<button type="button" class="nav-item" onclick="nav('upload')" id="n-upload" title="Загрузка КМ в весы МАССА-К"><span class="ni"><i class="ic ic-upload"></i></span><span class="nav-l">Загрузка КМ в весы<small class="nav-src nav-src-mk">МАССА-К</small></span></button>
+<button type="button" class="nav-item" onclick="nav('download')" id="n-download" title="Выгрузка с весов МАССА-К"><span class="ni"><i class="ic ic-download"></i></span><span class="nav-l">Выгрузка с весов<small class="nav-src nav-src-mk">МАССА-К</small></span></button>
+<button type="button" class="nav-item" onclick="nav('weigh')" id="n-weigh" title="Взвешивание и печать — терминалы Тензо-М"><span class="ni"><i class="ic ic-term"></i></span><span class="nav-l">Взвешивание и печать<small class="nav-src nav-src-tm">Тензо-М</small></span></button>
+</div>
+<div class="nav-group admin-only">
+<div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Шаблоны этикеток на термопринтер</span></div>
+<button type="button" class="nav-item" onclick="nav('labels')" id="n-labels"><span class="ni"><i class="ic ic-tag"></i></span>Шаблоны</button>
+</div>
+<div class="nav-group">
+<div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Проверка КМ</span></div>
+<button type="button" class="nav-item" onclick="nav('validation')" id="n-validation"><span class="ni"><i class="ic ic-km-check"></i></span>Валидация</button>
+</div>
+<div class="nav-group">
+<div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">История операций</span></div>
+<button type="button" class="nav-item" onclick="nav('hist-dl')" id="n-hist-dl"><span class="ni"><i class="ic ic-hist-dl"></i></span>Последние выгрузки с весов</button>
+<button type="button" class="nav-item" onclick="nav('hist-valrep')" id="n-hist-valrep"><span class="ni"><i class="ic ic-clipboard-check"></i></span>Отчёты валидации</button>
+<button type="button" class="nav-item admin-only" onclick="nav('upd')" id="n-upd"><span class="ni"><i class="ic ic-upd"></i></span>Сборка для УПД</button>
+<button type="button" class="nav-item admin-only" onclick="nav('shop-admin')" id="n-shop-admin"><span class="ni"><i class="ic ic-shop"></i></span>Отчёты магазинов</button>
+<button type="button" class="nav-item admin-only" onclick="nav('hist-util')" id="n-hist-util"><span class="ni"><i class="ic ic-apply"></i></span>Отчёты о нанесении</button>
+<button type="button" class="nav-item admin-only" onclick="nav('hist-circ')" id="n-hist-circ"><span class="ni"><i class="ic ic-circ-in"></i></span>Отчёты о вводе в оборот</button>
+<button type="button" class="nav-item admin-only" onclick="nav('hist-withdraw')" id="n-hist-withdraw"><span class="ni"><i class="ic ic-circ-out"></i></span>Отчёты о выводе из оборота</button>
+</div>
+</nav>
+<div class="mob-nav-backdrop" id="mobNavBackdrop" onclick="closeMobNav()" aria-hidden="true"></div>
+<div class="main">
+<div class="topbar"><button type="button" class="btn btn-g btn-sm topbar-icon-btn mob-menu-btn" id="mobMenuBtn" onclick="toggleMobNav()" title="Меню" aria-label="Открыть меню"><i class="ic ic-menu"></i></button><button type="button" class="op-home-btn" onclick="opHome()" title="На главную" aria-label="На главную"><i class="ic ic-left"></i><span>Главная</span></button><div class="tb-head"><span class="tb-ic" id="tIc" aria-hidden="true"></span><div class="tb-tx"><div class="tb-crumbs" id="tCrumbs"></div><h2 id="tT">Устройства</h2><p id="tS">Управление весовым оборудованием</p></div></div><div style="display:flex;align-items:center;gap:8px;margin-left:auto"><button type="button" class="btn btn-g btn-sm topbar-btn admin-only" onclick="openBalanceModal()" id="topBalanceBtn" title="Баланс по товарным группам"><i class="ic ic-coins"></i> Баланс</button><div class="nt-wrap admin-only"><button type="button" class="btn btn-g btn-sm topbar-icon-btn" id="ntBtn" onclick="ntToggle()" aria-label="Уведомления"><i class="ic ic-bell"></i><span class="nt-dot" id="ntDot" style="display:none">0</span></button><div class="nt-panel" id="ntPanel"><div class="nt-head"><span>Уведомления</span><button type="button" class="btn btn-g btn-sm" onclick="ntClearAll()" title="Убрать все уведомления из списка"><i class="ic ic-broom"></i> Очистить</button></div><div class="nt-list" id="ntList"></div></div></div><div class="st-wrap admin-only"><button type="button" class="btn btn-g btn-sm topbar-icon-btn" id="styleBtn" onclick="styleToggle()" title="Стиль оформления" aria-label="Стиль оформления" aria-haspopup="true" aria-expanded="false"><i class="ic ic-palette"></i></button><div class="st-panel" id="stylePanel" role="menu" aria-label="Стиль оформления"><div class="st-panel-h"><span>Стиль оформления</span><small>Сохраняется в профиле</small></div><div class="st-grid"><button type="button" class="st-opt" data-st="strict" onclick="setUiStyle('strict')"><span class="st-prev st-prev-strict"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Графит</b><small>Строгий · тёмное меню</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="light-blue" onclick="setUiStyle('light-blue')"><span class="st-prev st-prev-blue"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Сапфир</b><small>Светлое · синий</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="emerald" onclick="setUiStyle('emerald')"><span class="st-prev st-prev-emerald"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Изумруд</b><small>Светлое · бирюза</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="ocean" onclick="setUiStyle('ocean')"><span class="st-prev st-prev-ocean"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Океан</b><small>Синее меню · светлый</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="warm" onclick="setUiStyle('warm')"><span class="st-prev st-prev-warm"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Карамель</b><small>Тёплый · янтарь</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="indigo" onclick="setUiStyle('indigo')"><span class="st-prev st-prev-indigo"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Аметист</b><small>Светлое · индиго</small></span><i class="ic ic-check st-opt-ck"></i></button></div></div></div><button type="button" class="btn btn-g btn-sm topbar-icon-btn" onclick="toggleTheme()" id="themeBtn"><i class="ic ic-moon"></i></button><div class="um-wrap"><button type="button" class="um-btn" id="umBtn" onclick="umToggle()" aria-haspopup="true" aria-expanded="false"><i class="ic ic-user um-ava"></i><span class="um-ini" id="umIni"></span><span class="um-nm"><span id="topUserName"></span><span class="um-role" id="umBtnRole"></span></span><i class="ic ic-down um-caret"></i></button>
+<div class="um-menu" id="umMenu">
+<div class="um-card">
+<span class="um-av um-av-lg" id="umCardAva"><i class="ic ic-user"></i></span>
+<div class="um-card-t"><div class="um-card-n" id="umCardName"></div><div class="um-card-r" id="umCardRole"></div></div>
+</div>
+<button type="button" class="um-item admin-only" onclick="umGo('settings')"><i class="ic ic-gear"></i> Настройки</button>
+<button type="button" class="um-item um-big" onclick="opBigToggle()" role="switch" aria-checked="false" id="umBigBtn"><i class="ic ic-fit"></i> Крупный режим<span class="um-sw" aria-hidden="true"></span></button>
+<button type="button" class="um-item um-exit" onclick="umLogout()"><i class="ic ic-exit"></i> Выйти</button>
+</div></div></div></div>
+<div class="content">
+<div class="section" id="s-dash">
+<div class="db-hero">
+<div class="db-hero-bg" aria-hidden="true"></div>
+<div class="db-hero-l">
+<div class="db-hi" id="dbHello">Добрый день</div>
+<div class="db-date" id="dbDate"></div>
+<div class="db-today" id="dbToday"></div>
+</div>
+<form class="db-trace ck-form" onsubmit="event.preventDefault();ckGo($('dbCheckQ').value)">
+<div class="ck-form-h">
+<span class="ck-form-ic"><i class="ic ic-km-check"></i></span>
+<div class="ck-form-tt"><b>Проверка кода маркировки</b><span>Статус в ГИС МТ и карточка товара «Честного ЗНАКа»</span></div>
+</div>
+<div class="db-trace-row ck-form-row">
+<span class="ck-form-field"><i class="ic ic-barcode"></i><input class="inp" id="dbCheckQ" placeholder="Отсканируйте DataMatrix — проверка запустится сама" autocomplete="off" aria-label="Код маркировки"></span>
+</div>
+</form>
+</div>
+<div class="db-trace-out" id="ckOut" style="display:none"></div>
+<div class="db-tiles" id="dbTiles"></div>
+<div class="db-period-row">
+<div class="db-period-t"><i class="ic ic-calendar"></i> Период графиков <span class="db-period-lbl" id="dbPeriodLbl"></span></div>
+<div class="db-period" id="dbPeriod"></div>
+</div>
+<div class="db-grid">
+<div class="card db-chart-card">
+<div class="card-h"><div class="card-t"><i class="ic ic-chart"></i> Движение кодов</div><div class="db-legend" id="dbLegend"></div></div>
+<div class="card-b"><div class="db-chart" id="dbChart"></div></div>
+</div>
+<div class="card db-att-card">
+<div class="card-h"><div class="card-t"><i class="ic ic-bell"></i> Требует внимания</div><span class="db-att-n" id="dbAttN"></span></div>
+<div class="card-b db-att" id="dbAtt"></div>
+</div>
+<div class="card db-mix-card">
+<div class="card-h"><div class="card-t"><i class="ic ic-grid"></i> Статистика</div></div>
+<div class="card-b">
+<div class="db-mix-ctl">
+<div class="db-seg db-seg-wide" id="dbMixWhat"><button type="button" class="on" data-w="issued" onclick="dbMixWhat('issued')">Выдано</button><button type="button" data-w="checked" onclick="dbMixWhat('checked')">Проверено</button><button type="button" data-w="kg" onclick="dbMixWhat('kg')">Масса</button></div>
+<div class="db-seg" id="dbMixBy"><button type="button" class="on" data-by="goods" onclick="dbMixBy('goods')">Товары</button><button type="button" data-by="group" onclick="dbMixBy('group')">Группы</button></div>
+</div>
+<div class="db-mix" id="dbMix"></div>
+</div>
+</div>
+<div class="card db-kg-card">
+<div class="card-h"><div class="card-t"><i class="ic ic-scale"></i> Масса по отчётам валидации</div><div class="db-kg-tot" id="dbKgTot"></div></div>
+<div class="card-b"><div class="db-kg-legend" id="dbKgLeg"></div><div class="db-kg-sub">Кг в день: общая масса — сумма товаров с фиксированным и переменным весом</div><div class="db-chart db-chart-sm" id="dbKg"></div></div>
+</div>
+</div>
+</div>
+<div class="section" id="s-home">
+<div class="oph-hero">
+<div class="oph-when"><div class="oph-date" id="ophDate"></div><div class="oph-wd" id="ophWeekday"></div></div>
+<div class="oph-clock" id="ophClock">--:--</div>
+</div>
+<div class="oph-main">
+<button type="button" class="oph-hero-tile oph-c-green" onclick="opGo('validation')">
+<span class="oph-wm"><i class="ic ic-km-check"></i></span>
+<span class="oph-ic"><i class="ic ic-km-check"></i></span>
+<span class="oph-t">Валидация</span>
+<span class="oph-s">Проверка кодов маркировки сканером</span>
+<span class="oph-stat" id="ophStatVal"></span>
+</button>
+<button type="button" class="oph-hero-tile oph-c-amber" onclick="opGo('stock')">
+<span class="oph-wm"><i class="ic ic-stack"></i></span>
+<span class="oph-ic"><i class="ic ic-stack"></i></span>
+<span class="oph-t">Остаток КМ</span>
+<span class="oph-s" id="ophStockSub">Печать этикеток и выдача кодов</span>
+<span class="oph-stat" id="ophStatStock"></span>
+</button>
+</div>
+<div class="oph-groups">
+<div class="oph-group" id="ophGroupScales">
+<div class="oph-gt"><i class="ic ic-scale"></i> Весы</div>
+<button type="button" class="oph-row oph-c-blue" id="ophRowUp" onclick="opGo('upload')">
+<span class="oph-ic"><i class="ic ic-upload"></i></span>
+<span class="oph-rt"><span class="oph-t">Загрузка в весы <em class="oph-src">МАССА-К</em></span><span class="oph-s">Передать коды маркировки на весы</span></span>
+</button>
+<button type="button" class="oph-row oph-c-violet" id="ophRowDown" onclick="opGo('download')">
+<span class="oph-ic"><i class="ic ic-download"></i></span>
+<span class="oph-rt"><span class="oph-t">Выгрузка с весов <em class="oph-src">МАССА-К</em></span><span class="oph-s">Забрать результаты взвешивания</span></span>
+</button>
+<button type="button" class="oph-row oph-c-amber" id="ophRowWeigh" onclick="opGo('weigh')">
+<span class="oph-ic"><i class="ic ic-term"></i></span>
+<span class="oph-rt"><span class="oph-t">Взвешивание и печать <em class="oph-src oph-src-tm">Тензо-М</em></span><span class="oph-s">Вес с терминала — этикетка с кодом на принтер</span></span>
+</button>
+</div>
+<div class="oph-group">
+<div class="oph-gt"><i class="ic ic-clock"></i> История</div>
+<button type="button" class="oph-row oph-c-teal" id="ophRowHistDl" onclick="opGo('hist-dl')">
+<span class="oph-ic"><i class="ic ic-hist-dl"></i></span>
+<span class="oph-rt"><span class="oph-t">Мои выгрузки</span><span class="oph-s" id="ophStatDl">Выгрузки с весов за сегодня</span></span>
+</button>
+<button type="button" class="oph-row oph-c-rose" onclick="opGo('hist-valrep')">
+<span class="oph-ic"><i class="ic ic-clipboard-check"></i></span>
+<span class="oph-rt"><span class="oph-t">Отчёты валидации</span><span class="oph-s" id="ophStatRep">Сохранённые результаты проверки</span></span>
+</button>
+</div>
+</div>
+</div>
+<div class="section" id="s-settings">
+<div class="settings-tiles" id="settingsTiles">
+<button type="button" class="settings-tile st-hero" data-tab="sys" onclick="settingsTab('sys')">
+<i class="ic ic-pulse st-bg"></i>
+<span class="st-ic"><i class="ic ic-pulse"></i></span>
+<span class="st-tx"><span class="settings-tile-name">Состояние системы</span>
+<span class="settings-tile-sub" id="sysTileSub">Проверяю…</span>
+<span class="st-chips" id="sysTileChips"></span></span>
+<span class="sy-ring-w st-ring" id="sysTileRing"></span>
+<span class="st-go"><i class="ic ic-right"></i></span></button>
+<button type="button" class="settings-tile" data-tab="devices" onclick="settingsTab('devices')">
+<i class="ic ic-scale st-bg"></i>
+<span class="st-ic"><i class="ic ic-scale"></i></span>
+<span class="st-tx"><span class="settings-tile-name">Устройства</span><span class="settings-tile-sub">Весы МАССА-К, термопринтеры и ТСД</span></span>
+<span class="st-go"><i class="ic ic-right"></i></span></button>
+<button type="button" class="settings-tile" data-tab="suz" onclick="settingsTab('suz')">
+<i class="ic ic-link st-bg"></i>
+<span class="st-ic"><i class="ic ic-link"></i></span>
+<span class="st-tx"><span class="settings-tile-name">Подключение СУЗ</span><span class="settings-tile-sub">Токены, товарные группы, проверка связи</span></span>
+<span class="st-go"><i class="ic ic-right"></i></span></button>
+<button type="button" class="settings-tile" data-tab="vetis" onclick="settingsTab('vetis')">
+<i class="ic ic-vetis st-bg"></i>
+<span class="st-ic"><i class="ic ic-vetis"></i></span>
+<span class="st-tx"><span class="settings-tile-name">Меркурий</span><span class="settings-tile-sub">ВетИС.API: реквизиты доступа и проверка связи</span></span>
+<span class="st-go"><i class="ic ic-right"></i></span></button>
+<button type="button" class="settings-tile" data-tab="users" onclick="settingsTab('users')">
+<i class="ic ic-users st-bg"></i>
+<span class="st-ic"><i class="ic ic-users"></i></span>
+<span class="st-tx"><span class="settings-tile-name">Пользователи</span><span class="settings-tile-sub">Учётные записи и права доступа</span></span>
+<span class="st-go"><i class="ic ic-right"></i></span></button>
+<button type="button" class="settings-tile" data-tab="db" onclick="settingsTab('db')">
+<i class="ic ic-db st-bg"></i>
+<span class="st-ic"><i class="ic ic-db"></i></span>
+<span class="st-tx"><span class="settings-tile-name">БД</span><span class="settings-tile-sub">Статистика, обслуживание, резервные копии</span></span>
+<span class="st-go"><i class="ic ic-right"></i></span></button>
+<button type="button" class="settings-tile" data-tab="log" onclick="settingsTab('log')">
+<i class="ic ic-log st-bg"></i>
+<span class="st-ic"><i class="ic ic-log"></i></span>
+<span class="st-tx"><span class="settings-tile-name">Лог</span><span class="settings-tile-sub">Журнал операций пользователей</span></span>
+<span class="st-go"><i class="ic ic-right"></i></span></button>
+</div>
+<div id="settingsBackBar" style="display:none;align-items:center;gap:12px;margin-bottom:16px">
+<button type="button" class="btn btn-g btn-sm" onclick="settingsHome()"><i class="ic ic-left"></i> Все настройки</button>
+<span id="settingsCurName" style="font-size:15px;font-weight:700;color:var(--text)"></span>
+</div>
+<div class="settings-pane active" id="s-devices">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:0;overflow-x:auto">
+<button type="button" class="dev-tab active" data-tab="scales" onclick="devTab('scales')"><i class="ic ic-scale"></i> Весы</button>
+<button type="button" class="dev-tab" data-tab="printers" onclick="devTab('printers')"><i class="ic ic-printer"></i> Принтеры</button>
+<button type="button" class="dev-tab" data-tab="tsd" onclick="devTab('tsd')"><i class="ic ic-tsd"></i> ТСД и смартфоны</button>
+<button type="button" class="dev-tab" data-tab="terms" onclick="devTab('terms')"><i class="ic ic-term"></i> Терминалы «Тензо-М»</button>
+</div>
+<div class="dev-pane active" id="dev-scales">
+<div class="dvc-bar"><div class="dvc-sum" id="devSum"></div><button type="button" class="btn btn-p" onclick="dm(1)"><i class="ic ic-plus"></i> Добавить весы</button></div>
+<div class="dg" id="devGrid"></div>
+</div>
+<div class="dev-pane" id="dev-printers">
+<div class="dvc-bar"><div class="dvc-sum" id="lpSum"></div><button type="button" class="btn btn-p" onclick="lblPrinterModal(1)"><i class="ic ic-plus"></i> Добавить принтер</button></div>
+<div class="dg" id="lblPrinterGrid"></div>
+</div>
+<div class="dev-pane" id="dev-terms">
+<div class="dvc-bar"><div class="dvc-sum" id="termSum"></div><button type="button" class="btn btn-p" onclick="termModal(1)"><i class="ic ic-plus"></i> Добавить терминал</button></div>
+<div class="dg" id="termGrid"></div>
+</div>
+<div class="dev-pane" id="dev-tsd">
+<div class="dvc-bar"><div class="dvc-sum" id="tsdSum"></div><a class="btn btn-g" id="tsdApkLink" download="sglmark-tsd.apk"><i class="ic ic-download"></i> <span id="tsdApkTxt">Скачать приложение</span></a></div>
+<div class="dg" id="tsdGrid"></div>
+</div>
+</div>
+<div class="settings-pane" id="s-suz">
+<div class="card" style="max-width:100%">
+<div class="card-h"><div class="card-t" style="font-size:15px"><i class="ic ic-gear"></i> ИСМП — Подключение к СУЗ</div></div>
+<div class="card-b" style="padding:18px 20px">
+<div class="field"><label for="sPG">Товарная группа</label><select class="inp" id="sPG"></select></div>
+<div class="field"><label for="sCert">Сертификат</label>
+<div style="display:flex;align-items:stretch;gap:8px;flex-wrap:wrap">
+<div style="flex:1;min-width:200px"><select class="inp" id="sCert"><option value="">— Загрузка сертификатов...</option></select></div>
+<button type="button" class="btn btn-g" onclick="suzLoadCerts()" style="flex-shrink:0"><i class="ic ic-refresh"></i> Обновить</button>
+</div>
+<div id="sCertInfo" style="font-size:11px;color:var(--text-dim);margin-top:5px"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 20px">
+<div class="field"><label for="sInn">ИНН организации</label><input class="inp" id="sInn" maxlength="12" inputmode="numeric" placeholder="10 или 12 цифр (для МЧД)" title="ИНН организации: ровно 10 или 12 цифр (обязателен при входе по МЧД)"></div>
+<div class="field"><label for="sOms">OMS ID</label><input class="inp" id="sOms"></div>
+<div class="field"><label for="sCon">Connection ID</label><input class="inp" id="sCon"></div>
+</div>
+<input type="hidden" id="sTok" aria-label="Токен СУЗ">
+<div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:16px">
+<button type="button" class="btn btn-p btn-lg" onclick="suzSave()"><i class="ic ic-save"></i> Сохранить</button>
+<button type="button" class="btn btn-g btn-lg" onclick="suzTokenClear()" id="sTokClrBtn" style="margin-left:auto" title="Удалить токены СУЗ и True API — новые получаются через «Проверить подключение»"><i class="ic ic-trash"></i> Сбросить токены</button>
+<button type="button" class="btn btn-s btn-lg" onclick="suzCheck()" id="sCheckBtn"><i class="ic ic-search"></i> Проверить подключение</button>
+</div>
+<div id="sTestResult" style="font-size:12px;margin-top:8px;min-height:20px;padding:6px 0"></div>
+<div id="sTokenStatus" style="font-size:12px;padding:4px 0"></div>
+</div>
+</div>
+</div>
+<div class="settings-pane" id="s-vetis">
+<div class="card" style="max-width:100%">
+<div class="card-h"><div class="card-t" style="font-size:15px"><i class="ic ic-doc"></i> Меркурий — подключение к ВетИС.API</div></div>
+<div class="card-b" style="padding:18px 20px">
+<div class="field"><label>Площадки производства</label>
+<div id="vtSites"></div>
+<button type="button" class="btn btn-g btn-sm" onclick="vetisAddSite()"><i class="ic ic-plus"></i> Добавить площадку</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 20px">
+<div class="field"><label for="vtLogin">Логин пользователя «Меркурия» (инициатор)</label><input class="inp" id="vtLogin"></div>
+<div class="field"><label for="vtIssuer">Идентификатор ХС (issuerId)</label><input class="inp" id="vtIssuer"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 20px">
+<div class="field"><label for="vtVLogin">Ветис логин</label><input class="inp" id="vtVLogin" autocomplete="off"></div>
+<div class="field"><label for="vtVPass">Ветис пароль</label><input class="inp" id="vtVPass" type="password" autocomplete="new-password">
+<div class="pn-pg" id="vtPassState"></div></div>
+</div>
+<div class="field"><label for="vtApiKey">Ключ API</label><input class="inp" id="vtApiKey"></div>
+<div class="field"><label for="vtEndpoint">Адрес шлюза (необязательно)</label>
+<input class="inp tm" id="vtEndpoint">
+<div class="pn-pg" id="vtEndpointInUse"></div></div>
+<label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;cursor:pointer;margin-top:4px">
+<input type="checkbox" id="vtDemo"> Тестовый контур
+</label>
+<div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:16px">
+<button type="button" class="btn btn-p btn-lg" onclick="vetisSave()"><i class="ic ic-save"></i> Сохранить</button>
+<button type="button" class="btn btn-s btn-lg" onclick="vetisTest()" id="vtTestBtn" style="margin-left:auto"><i class="ic ic-search"></i> Проверить подключение</button>
+</div>
+<div id="vtTestResult" style="font-size:12px;margin-top:8px;min-height:20px;padding:6px 0"></div>
+</div>
+</div>
+</div>
+<div class="settings-pane" id="s-users">
+<div class="card">
+<div class="card-h usr-head">
+<div class="card-t"><i class="ic ic-users"></i> Пользователи <span id="usersInfo" class="usr-info"></span></div>
+<div class="usr-tools flt-bar">
+<input class="inp usr-search" id="usersSearch" placeholder="Поиск по логину…" oninput="usersRender()" aria-label="Поиск пользователей">
+<div class="um-seg usr-flt" id="usersRoleFlt">
+<button type="button" class="on" data-v="" onclick="usersFlt('')">Все</button>
+<button type="button" data-v="operator" onclick="usersFlt('operator')"><i class="usr-dot role-operator"></i>Операторы</button>
+<button type="button" data-v="shop" onclick="usersFlt('shop')"><i class="usr-dot role-shop"></i>Магазины</button>
+<button type="button" data-v="admin" onclick="usersFlt('admin')"><i class="usr-dot role-admin"></i>Админы</button>
+</div>
+<button type="button" class="btn btn-p btn-sm" onclick="userAdd()"><i class="ic ic-plus"></i> Добавить</button>
+<button type="button" class="btn btn-g btn-sm usr-ref" onclick="lUsers()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+</div>
+</div>
+<div id="usersDiag" class="usr-diag"></div>
+<div id="usersTB" class="usr-grid"></div>
+</div>
+</div>
+<div class="settings-pane" id="s-db">
+<div class="card">
+<div class="card-h" style="flex-wrap:wrap;gap:8px">
+<div class="card-t"><i class="ic ic-db"></i> Статистика и диагностика</div>
+<button type="button" class="btn btn-g btn-sm" style="margin-left:auto" onclick="dbLoadStats()"><i class="ic ic-refresh"></i> Обновить</button>
+</div>
+<div class="card-b" style="padding-bottom:0">
+<div id="dbStatsGrid" class="db-stats-grid">
+<div class="card db-stat-card"><div class="db-stat-l"><i class="ic ic-box"></i> Размер БД</div><div id="dbSize" class="db-stat-v">—</div></div>
+<div class="card db-stat-card"><div class="db-stat-l"><i class="ic ic-bolt"></i> Cache hit</div><div id="dbHit" class="db-stat-v">—</div></div>
+<div class="card db-stat-card"><div class="db-stat-l"><i class="ic ic-clock"></i> Последняя активность</div><div id="dbLastActivity" class="db-stat-v">—</div></div>
+</div>
+<div id="dbVersion" style="font-size:12px;color:var(--text-muted);padding:8px 12px;background:var(--bg3);border-radius:var(--r);margin-bottom:16px"></div>
+<div class="mt-panel" id="dbMaintInfo"><div class="mt-loading">Автообслуживание: загрузка…</div></div>
+<div style="overflow-x:auto">
+<table style="width:100%;table-layout:fixed;min-width:560px">
+<thead><tr>
+<th style="width:38%;padding-left:16px">Таблица (стор)</th>
+<th class="tc" style="width:14%">Строк</th>
+<th class="tc" style="width:18%">Размер</th>
+<th style="width:30%;text-align:right;padding-right:16px">Обновлено</th>
+</tr></thead>
+<tbody id="dbStoresTB"></tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="card vrec-card" role="button" tabindex="0" title="Открыть восстановление отчётов" onclick="valRecOpen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();valRecOpen()}">
+<div class="vrec-card-in">
+<span class="vrec-card-ic"><i class="ic ic-undo"></i></span>
+<div class="vrec-card-tx">
+<b>Восстановление отчётов валидации</b>
+<span>Удалённые и перезаписанные отчёты лежат в корзине <b>10 дней</b> — их можно вернуть или удалить навсегда.</span>
+</div>
+<div class="vrec-card-st"><div class="vrec-num"><b id="vrecTrashN">—</b><span>в корзине</span></div></div>
+</div>
+</div>
+<div class="card">
+<div class="card-h" style="flex-wrap:wrap;gap:8px">
+<div class="card-t"><i class="ic ic-download"></i> Резервные копии</div>
+<div class="bk-acts">
+<button type="button" class="btn btn-p btn-sm" id="bkMakeBtn" onclick="bkMake()"><i class="ic ic-plus"></i> Создать копию сейчас</button>
+</div>
+</div>
+<div class="card-b">
+<p class="bk-note" id="bkNote">Копия всей базы снимается автоматически каждый день. Перед восстановлением программа сама сохраняет текущее состояние.</p>
+<div class="bk-list" id="bkList"><div class="mt-loading">Загрузка…</div></div>
+<div class="bk-sql">
+<span>Дамп в формате SQL (для переноса вручную):</span>
+<!--suppress HtmlUnknownTarget -->
+<a class="btn btn-s btn-sm" href="/api/db/backup-sql" download><i class="ic ic-download"></i> Скачать SQL</a>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-h"><div class="card-t"><i class="ic ic-upload"></i> Восстановление</div></div>
+<div class="card-b">
+<div style="padding:12px 14px;background:rgba(223,173,76,.1);border:1px solid rgba(223,173,76,.25);border-radius:var(--r);font-size:12px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start">
+<i class="ic ic-warn" style="color:var(--yellow);flex:none;margin-top:2px"></i>
+<span>Восстановление <b>перезапишет все текущие данные</b> в базе. Текущее состояние программа перед этим сохранит отдельной копией «перед восстановлением» — её можно вернуть из списка выше.</span>
+</div>
+<div class="dz" id="dbRestoreZone" onclick="$('dbRestoreFile').click()"
+ondragover="event.preventDefault();this.classList.add('dv')"
+ondragleave="this.classList.remove('dv')"
+ondrop="event.preventDefault();this.classList.remove('dv');$('dbRestoreFile').files=event.dataTransfer.files;dbRestoreFileChanged()">
+<div style="margin-bottom:4px;line-height:0"><i class="ic ic-download" style="width:30px;height:30px"></i></div>
+<div id="dbRestoreTxt" style="font-size:12px;color:var(--text-muted)">Перетащите файл копии (.json.gz или .sql), либо нажмите чтобы выбрать</div>
+<input type="file" id="dbRestoreFile" aria-label="Файл для восстановления базы данных" accept=".gz,.sql" style="display:none" onchange="dbRestoreFileChanged()">
+</div>
+<div style="display:flex;justify-content:flex-end;margin-top:14px">
+<button type="button" class="btn btn-d" id="dbRestoreBtn" onclick="dbRestore()" disabled><i class="ic ic-refresh"></i> Восстановить</button>
+</div>
+</div>
+</div>
+</div>
+<div class="settings-pane" id="s-sys">
+<div class="sys-head" id="sysHead"></div>
+<div class="sys-grid" id="sysBody"></div>
+</div>
+<div class="settings-pane" id="s-log">
+<div class="card lf-stick lg-card">
+<div class="card-h lg-ch">
+<div class="card-t"><i class="ic ic-clipboard"></i> Журнал операций <span class="pn-count" id="logCnt"></span></div>
+<div class="flt-bar lg-tools">
+<label class="lg-q"><i class="ic ic-search"></i><input class="inp" id="logQ" placeholder="Поиск по словам: удалён отчёт, admin…" aria-label="Поиск по журналу" oninput="logSearch()" autocomplete="off"></label>
+<span id="logInfo" class="lg-info"></span>
+<!--suppress HtmlUnknownTarget -->
+<a class="btn btn-g btn-sm" href="/api/logs/export" download title="Скачать журнал в CSV"><i class="ic ic-download"></i><span>CSV</span></a>
+<button type="button" class="btn btn-g btn-sm" onclick="lLogs()" title="Обновить"><i class="ic ic-refresh"></i><span>Обновить</span></button>
+<button type="button" class="btn btn-d btn-sm" onclick="logClear()" title="Очистить журнал"><i class="ic ic-trash"></i><span>Очистить</span></button>
+</div>
+</div>
+<div class="lf-bar lg-lf">
+<div class="lg-chips" id="logChips"></div>
+<div class="lg-th"><span>Время</span><span>Пользователь</span><span>Действие</span><span>Подробности</span></div>
+</div>
+<div class="lg-list" id="logTB"></div>
+<div id="logPgBox"></div>
+</div>
+<div class="lg-note">Записи старше 10 дней удаляются автоматически.</div>
+</div>
+</div>
+<div class="section" id="s-catalog">
+<div class="card ct-card lf-stick">
+<div class="card-h"><div class="card-t"><i class="ic ic-box"></i> Каталог товаров</div>
+<div class="u-tools ct-tools">
+<label class="ct-search"><i class="ic ic-search"></i><input class="inp" id="cSrch" placeholder="Название, GTIN или бренд" aria-label="Поиск по каталогу" oninput="rCat()"></label>
+<select class="inp ct-grp" id="cFlt" aria-label="Фильтр по товарной группе" onchange="rCat()"><option value="">Все группы</option></select>
+<button type="button" class="btn ct-btn ct-btn-nk" onclick="nkLoad()" title="Загрузить карточки из Национального каталога"><i class="ic ic-download"></i><span>Из Нац. каталога</span></button>
+<button type="button" class="btn btn-p ct-btn ct-btn-add" onclick="cm(1)"><i class="ic ic-plus"></i><span>Добавить</span></button>
+</div>
+</div>
+<div class="ct-bar">
+<label class="ct-all ct-all-ic" title="Выбрать все на странице"><input type="checkbox" id="cSelAll" aria-label="Выбрать все карточки на странице" onchange="cToggleAll(this.checked)"></label>
+<div class="um-seg ct-seg" id="cKind">
+<button type="button" class="on" data-v="" onclick="cKindSet(this)">Все <b id="cKnAll">0</b></button>
+<button type="button" data-v="var" onclick="cKindSet(this)">С переменным весом <b id="cKnVar">0</b></button>
+<button type="button" data-v="pcs" onclick="cKindSet(this)">С фиксированным весом <b id="cKnPcs">0</b></button>
+<button type="button" data-v="noprice" onclick="cKindSet(this)">Без цены <b id="cKnNoPrice">0</b></button>
+</div>
+<button type="button" class="btn btn-d ct-btn ct-del-sel" onclick="cDelSel()" id="cDelSelBtn" style="display:none"><i class="ic ic-trash"></i> Удалить</button>
+</div>
+<div class="ct-list" id="catTB"></div>
+<div id="catPagination"></div>
+</div></div>
+<div class="section" id="s-orders">
+<div class="card has-lfb lf-stick">
+<div class="card-h"><div class="card-t"><i class="ic ic-clipboard"></i> Заказы на эмиссию КМ</div><div class="u-tools"><button type="button" class="btn btn-v" onclick="om(1)"><i class="ic ic-plus"></i> Создать заказ</button><button type="button" class="btn btn-d" id="oDelSelBtn" style="display:none" onclick="oDelSel()"><i class="ic ic-trash"></i> Удалить</button></div></div><div class="ct-bar lf-bar" id="ordLfb" style="display:none"></div><div class="ord-list" id="ordTB"></div><div id="ordPagination"></div></div></div>
+<div class="section" id="s-stock">
+<div class="st-kpis" id="stockKpis"></div>
+<div class="card st-card"><div class="card-h"><div class="card-t"><i class="ic ic-box"></i> Остаток КМ</div><div class="flt-bar" style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="inp" id="stockSearch" placeholder="Поиск по названию, GTIN..." type="search" aria-label="Поиск по остатку" style="width:260px" oninput="stockFilterChanged()" autocomplete="off"><select class="inp admin-only" id="stockQtyFlt" aria-label="Фильтр по количеству" style="width:200px" onchange="stockFilterChanged()"><option value="">Любой остаток</option><option value="has" selected>Есть в наличии</option><option value="empty">Нулевой остаток</option><option value="expiring">Скоро сгорят</option><option value="low">Ниже порога</option></select><select class="inp admin-only" id="stockQtyOp" aria-label="Условие по количеству КМ" style="width:150px" onchange="stockFilterChanged()"><option value="">Кол-во КМ: любое</option><option value="lt">меньше чем</option><option value="gt">больше чем</option></select><input class="inp admin-only" id="stockQtyVal" type="number" min="0" step="1" inputmode="numeric" aria-label="Количество КМ" style="width:90px;display:none" oninput="stockFilterChanged()" autocomplete="off"><select class="inp" id="stockCatFlt" aria-label="Фильтр по категории" style="width:240px" onchange="stockFilterChanged()"><option value="">Все категории</option></select><button type="button" class="btn btn-g btn-refresh" onclick="lStock()" title="Обновить"><i class="ic ic-refresh"></i> </button></div></div>
+<div class="card-b" style="padding:0"><div style="overflow-x:hidden"><table style="width:100%"><thead><tr><th style="font-size:12px">Товар</th><th style="text-align:right;font-size:12px;width:340px">Остаток, шт</th><th class="admin-only" style="width:56px"></th></tr></thead><tbody id="stockTB"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-dim)">Загрузка...</td></tr></tbody></table></div><div id="stockPagination"></div></div>
+</div>
+</div>
+<div class="section" id="s-upload"><div class="sc-wrap">
+<div class="card sc-card" id="uParamsCard">
+<div class="sc-head"><span class="sc-ic sc-ic-up"><i class="ic ic-upload"></i></span><div><div class="sc-t">Загрузка КМ в весы</div><div class="sc-s">Коды маркировки передаются на выбранные весы</div></div></div>
+<div class="sc-body">
+<div class="sc-step"><span class="sc-n">1</span>Весы</div>
+<select class="inp sc-hidden" id="uDev" aria-label="Весы"></select>
+<div class="sc-devs" id="uDevTiles"></div>
+<div class="sc-step"><span class="sc-n">2</span>Что загружаем</div>
+<select class="inp sc-hidden" id="uSrc" onchange="uToggle()" aria-label="Источник"><option value="pool">Из остатка</option><option value="file">Из Excel (.xlsx)</option></select>
+<div class="sc-seg" id="uSrcSeg"></div>
+<div class="field"><label for="uFT">Тип файла КМ</label><select class="inp" id="uFT"></select></div>
+<div id="uPoolC" style="display:none">
+<div id="uPickBox"></div>
+<div style="display:none">
+<select class="inp" id="uPoolGtin" onchange="uPoolGtinChanged()" aria-label="Товар"><option value="">—</option></select>
+<input class="inp" id="uPoolQty" type="number" min="1" aria-label="Количество">
+<div id="uPoolAvail"></div>
+</div>
+</div>
+<div id="uFileC" style="display:none">
+<div class="dz sc-dz" id="dZone" onclick="$('fInp').click()" ondragover="event.preventDefault();this.classList.add('dv')" ondragleave="this.classList.remove('dv')" ondrop="event.preventDefault();this.classList.remove('dv');uSetFile(event.dataTransfer.files[0])"><span class="sc-dz-ic"><i class="ic ic-file"></i></span><div id="dTxt">Перетащите файл .xlsx или нажмите, чтобы выбрать</div></div>
+<input type="file" id="fInp" aria-label="Файл Excel с кодами маркировки" accept=".xlsx,.xls" style="display:none" onchange="uSetFile(this.files[0])">
+</div>
+</div>
+<div class="sc-foot"><button type="button" class="btn btn-s sc-go" id="uBtn" onclick="uStart()"><i class="ic ic-upload"></i> Загрузить КМ в весы</button></div>
+</div>
+<div class="card sc-log" id="uLogCard"><div class="sc-log-in">
+<div class="sc-log-h"><div class="sc-log-t"><i class="ic ic-clipboard"></i> Ход загрузки</div><button type="button" class="btn btn-g btn-sm" onclick="clr('uLog')">Очистить</button></div>
+<div class="sc-stats">
+<div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-scale"></i> Весы</span><span class="sc-stat-v" id="uStDev">не выбраны</span><span class="sc-stat-s" id="uStDevS"></span></div>
+<div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-box"></i> К загрузке</span><span class="sc-stat-v" id="uStQty">—</span><span class="sc-stat-s" id="uStQtyS"></span></div>
+<div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-bolt"></i> Статус</span><span class="sc-stat-v" id="uStSt">Ожидание</span><span class="sc-stat-s" id="uStStS">готово к запуску</span></div>
+</div>
+<div class="sc-prog">
+<div class="sc-prog-top"><span class="sc-prog-s" id="uPT">Ожидание...</span><span class="sc-prog-p" id="uPP">0%</span></div>
+<div class="pw sc-pw"><div class="pb" id="uBar"></div></div>
+</div>
+<div class="log sc-logbox" id="uLog"><span class="l-i">— Ожидание —</span></div>
+</div>
+</div>
+</div></div>
+<div class="section" id="s-download"><div class="sc-wrap">
+<div class="card sc-card" id="dlParamsCard">
+<div class="sc-head"><span class="sc-ic sc-ic-dl"><i class="ic ic-download"></i></span><div><div class="sc-t">Выгрузка с весов</div><div class="sc-s">Забираем результаты взвешивания с выбранных весов</div></div></div>
+<div class="sc-body">
+<div class="sc-step"><span class="sc-n">1</span>Весы</div>
+<select class="inp sc-hidden" id="dlDev" aria-label="Весы"></select>
+<div class="sc-devs" id="dlDevTiles"></div>
+<div class="sc-step"><span class="sc-n">2</span>Что забираем</div>
+<div class="field"><label for="dlFT">Тип файла</label><select class="inp" id="dlFT"></select></div>
+</div>
+<div class="sc-foot"><button type="button" class="btn btn-p sc-go" onclick="dlStart()"><i class="ic ic-download"></i> Запросить выгрузку</button></div>
+</div>
+<div class="card sc-log" id="dlLogCard"><div class="sc-log-in">
+<div class="sc-log-h"><div class="sc-log-t"><i class="ic ic-clipboard"></i> Ход выгрузки</div><button type="button" class="btn btn-g btn-sm" onclick="clr('dlLog')">Очистить</button></div>
+<div class="sc-stats">
+<div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-scale"></i> Весы</span><span class="sc-stat-v" id="dlStDev">не выбраны</span><span class="sc-stat-s" id="dlStDevS"></span></div>
+<div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-box"></i> Последняя</span><span class="sc-stat-v" id="dlStLast">—</span><span class="sc-stat-s" id="dlStLastS"></span></div>
+<div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-bolt"></i> Статус</span><span class="sc-stat-v" id="dlStSt">Ожидание</span><span class="sc-stat-s" id="dlStStS">готово к запуску</span></div>
+</div>
+<div class="sc-prog">
+<div class="sc-prog-top"><span class="sc-prog-s" id="dlPT">Ожидание...</span><span class="sc-prog-p" id="dlPP">0%</span></div>
+<div class="pw sc-pw"><div class="pb" id="dlBar"></div></div>
+</div>
+<div class="log sc-logbox" id="dlLog"><span class="l-i">— Ожидание —</span></div>
+<div id="dlRes" class="sc-res">—</div>
+</div>
+</div>
+</div></div>
+<div class="section" id="s-labels">
+<div class="lbl-pane active" id="lbl-templates">
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<input type="file" id="lblTplImportFile" aria-label="Файлы шаблонов для импорта" accept="application/json,.json" multiple style="display:none" onchange="lblTplImportFiles(this.files);this.value=''">
+<button type="button" class="btn btn-g" onclick="lblTplExportAll()"><i class="ic ic-download"></i> Экспорт всех</button>
+<button type="button" class="btn btn-g" onclick="document.getElementById('lblTplImportFile').click()"><i class="ic ic-upload"></i> Импорт</button>
+<button type="button" class="btn btn-p" onclick="lblTplNew()"><i class="ic ic-plus"></i> Новый шаблон</button>
+</div>
+<div class="dg" id="lblTplGrid"></div>
+</div>
+<div class="lbl-pane" id="lbl-print">
+<div class="card lp-card">
+<div class="lp-hero" id="lpHero">
+<div id="lblPendingPrintSummary" class="lp-prod">Не выбрано</div>
+</div>
+<div class="lp-facts">
+<div class="lp-fact"><span class="lp-fact-ic c-blue"><i class="ic ic-calendar"></i></span><div><div class="lp-fact-k">Произведено</div><div class="lp-fact-v" id="lpFProd">—</div></div></div>
+<div class="lp-fact"><span class="lp-fact-ic c-rose"><i class="ic ic-clock"></i></span><div><div class="lp-fact-k">Годен до</div><div class="lp-fact-v" id="lpFExp">—</div></div></div>
+<div class="lp-fact"><span class="lp-fact-ic c-violet"><i class="ic ic-tag"></i></span><div><div class="lp-fact-k">Этикетка</div><div class="lp-fact-v" id="lpFSize">—</div></div></div>
+<div class="lp-fact"><span class="lp-fact-ic c-green"><i class="ic ic-printer"></i></span><div><div class="lp-fact-k">Принтер</div><div class="lp-fact-v" id="lpFPrn">—</div></div></div>
+</div>
+<div class="lp-body">
+<div class="lp-grid">
+<div class="field lp-span2" id="lblPrintPrinterWrap"><label for="lblPrintPrinter">Принтер</label>
+<div class="lp-party">
+<select class="inp" id="lblPrintPrinter" onchange="lblPrintMediaRefresh();_lblPrintTotal()"></select>
+<button type="button" class="btn btn-g lp-ibtn" onclick="lblPrintCalibrate()" title="Автокалибровка датчика выбранного принтера: прогонит 2–3 этикетки и найдёт их начало" aria-label="Калибровать принтер"><i class="ic ic-fit"></i></button>
+</div></div>
+<div class="field" id="lblPrintTplWrap"><label for="lblPrintTpl">Шаблон</label><select class="inp" id="lblPrintTpl" onchange="_lblToggleProdDt()"></select></div>
+<div class="field" id="lblPrintMediaWrap" style="display:none"><label for="lblPrintMedia">Размер этикетки</label><select class="inp" id="lblPrintMedia"></select></div>
+</div>
+<div id="lblPendingPrintWrap" style="display:none"></div>
+<div id="lblProdDtWrap">
+<div class="lp-grid">
+<div class="field"><label for="lblProdDate">Дата производства</label><input class="inp" type="date" id="lblProdDate" onchange="lblPartyRefresh()"></div>
+<div class="field"><label for="lblProdHour">Время производства</label><div class="lp-time"><select class="inp" id="lblProdHour"></select><span>:</span><label for="lblProdMin" class="sr-only">Минуты</label><select class="inp" id="lblProdMin"></select></div></div>
+</div>
+<div class="lp-hint">«Годен до» считается автоматически по сроку годности из карточки товара.</div>
+</div>
+<div class="field" id="lblPartyWrap" style="display:none">
+<label for="lblPartyNum">Номер партии</label>
+<div class="lp-party">
+<select class="inp" id="lblPartyNum"></select>
+<button type="button" class="btn btn-g lp-ibtn" onclick="lblPartyRefresh(true)" title="Обновить резерв из ГИС МТ" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+</div>
+<div id="lblPartyNote" class="lp-hint"></div>
+</div>
+<label class="lp-chk" for="lblMakeVal">
+<input type="checkbox" id="lblMakeVal" onchange="lblMakeValChanged()">
+<span class="lp-chk-b"><b>Сформировать отчёт валидации</b><span>Напечатанные коды сохранятся проверенным отчётом — его сразу можно отправить в нанесение и ввод в оборот</span></span>
+</label>
+</div>
+<div class="lp-foot">
+<div class="lp-sum"><b id="lpSumN">0</b><div><div id="lpSumW" class="lp-sum-w">этикеток</div><div id="lpSumD" class="lp-sum-d">Выберите товар в «Остатке КМ»</div></div></div>
+<div class="lp-actions">
+<div class="lp-step" title="Копий каждой этикетки">
+<button type="button" onclick="lblCopiesStep(-1)" aria-label="Меньше"><i class="ic ic-minus"></i></button>
+<label for="lblPrintCopies" class="sr-only">Копий каждой этикетки</label>
+<input type="number" id="lblPrintCopies" value="1" min="1" oninput="_lblPrintTotal()">
+<button type="button" onclick="lblCopiesStep(1)" aria-label="Больше"><i class="ic ic-plus"></i></button>
+</div>
+<button type="button" class="btn btn-p lp-go" id="lblPrintBtn" onclick="lblPrintRun()"><i class="ic ic-printer"></i><span id="lblPrintBtnT">Печать</span></button>
+</div>
+</div>
+</div>
+</div>
+<div class="lbl-pane" id="lbl-editor">
+<div class="led">
+<div class="led-top">
+<button type="button" class="btn btn-g btn-sm led-back" onclick="lblTplBack()" title="К списку шаблонов"><i class="ic ic-left"></i> Шаблоны</button>
+<div class="led-title">
+<span class="led-title-ic"><i class="ic ic-tag"></i></span>
+<label for="lblEName" class="sr-only">Название шаблона</label>
+<input class="led-name" id="lblEName" oninput="lblEditorMetaChanged()">
+</div>
+<div class="led-top-acts">
+<button type="button" class="btn btn-g" id="lblTplSaveAsBtn" title="Сохранить текущую разметку отдельным шаблоном, не изменяя исходный" onclick="lblTplSaveAsCopy()"><i class="ic ic-copy"></i> Сохранить копию</button>
+<button type="button" class="btn btn-p" id="lblTplSaveBtn" onclick="lblTplSave()"><i class="ic ic-save"></i> Сохранить</button>
+</div>
+</div>
+<div class="led-body">
+<aside class="led-rail">
+<div class="led-sec">
+<div class="led-sec-t"><i class="ic ic-plus"></i> Добавить поле</div>
+<div class="led-tools">
+<button type="button" class="led-tool" onclick="lblAddField('text')"><i class="ic ic-text"></i><span>Текст</span></button>
+<button type="button" class="led-tool" onclick="lblAddField('datamatrix')"><i class="ic ic-dm"></i><span>DataMatrix</span></button>
+<button type="button" class="led-tool" onclick="lblAddField('barcode')"><i class="ic ic-barcode"></i><span>Штрихкод</span></button>
+<button type="button" class="led-tool" onclick="lblAddField('qr')"><i class="ic ic-qr"></i><span>QR-код</span></button>
+<button type="button" class="led-tool" onclick="lblAddImageField()"><i class="ic ic-image"></i><span>Рисунок</span></button>
+<button type="button" class="led-tool" onclick="lblAddField('line')"><i class="ic ic-line"></i><span>Линия</span></button>
+</div>
+<input type="file" id="lblImageInput" aria-label="Изображение для этикетки" accept="image/*" style="display:none" onchange="lblImagePicked(this)">
+</div>
+<div class="led-sec">
+<div class="led-sec-t"><i class="ic ic-ruler"></i> Размер этикетки, мм</div>
+<div class="field"><label for="lblESize">Формат</label><select class="inp" id="lblESize" onchange="lblEditorSizePicked(this.value)"></select></div>
+<div class="led-pair">
+<div class="field"><label for="lblEW">Ширина</label><input class="inp" type="number" id="lblEW" oninput="lblEditorMetaChanged()"></div>
+<div class="field"><label for="lblEH">Высота</label><input class="inp" type="number" id="lblEH" oninput="lblEditorMetaChanged()"></div>
+</div>
+<div class="field"><label for="lblEDpi">Разрешение принтера</label><select class="inp" id="lblEDpi" onchange="lblEditorMetaChanged()">
+<option value="203">203 dpi</option><option value="300">300 dpi</option></select></div>
+<label class="led-chk" title="Если этикетка выходит из принтера «вверх ногами» относительно макета"><input type="checkbox" id="lblERot" onchange="lblEditorMetaChanged()"> Перевернуть на 180° при печати</label>
+</div>
+</aside>
+<main class="led-stage">
+<div class="led-bar">
+<div class="led-grp">
+<button type="button" class="led-ib" onclick="lblUndo()" title="Отменить (Ctrl+Z)"><i class="ic ic-undo"></i></button>
+<button type="button" class="led-ib" onclick="lblRedo()" title="Повторить (Ctrl+Shift+Z)"><i class="ic ic-redo"></i></button>
+</div>
+<div class="led-grp">
+<button type="button" class="led-ib led-ib-t" id="lblGridBtn" onclick="lblToggleGrid()" title="Показать/скрыть сетку"><i class="ic ic-lattice"></i> Сетка</button>
+</div>
+<div class="led-grp">
+<button type="button" class="led-ib" onclick="lblZoomBy(-0.25)" title="Уменьшить"><i class="ic ic-minus"></i></button>
+<span id="lblZoomLabel" class="led-zoom">100%</span>
+<button type="button" class="led-ib" onclick="lblZoomBy(0.25)" title="Увеличить"><i class="ic ic-plus"></i></button>
+<button type="button" class="led-ib led-ib-t on" id="lblFitBtn" onclick="lblFitToggle()" title="Вписать в окно (вкл/выкл). Включено — этикетка всегда целиком в окне, масштаб подстраивается сам. Нажмите ещё раз, чтобы выключить"><i class="ic ic-fit"></i> Вписать</button>
+<button type="button" class="led-ib led-ib-t" onclick="lblSetZoom(1)" title="Реальный размер (100%)">1:1</button>
+</div>
+<span class="led-size" id="lblSizeBadge"></span>
+</div>
+<div id="lblOverflowNotice" class="led-warn" style="display:none"></div>
+<div id="lblCanvasWrap" class="led-canvas-wrap">
+<div class="led-canvas-in">
+<div style="display:flex">
+<div class="lbl-ruler-corner"></div>
+<div class="lbl-ruler-h" id="lblRulerH"></div>
+</div>
+<div style="display:flex">
+<div class="lbl-ruler-v" id="lblRulerV"></div>
+<div class="lbl-canvas" id="lblCanvas" onmousedown="lblSelectField(null)"></div>
+</div>
+</div>
+</div>
+</main>
+<aside class="led-props">
+<div class="led-sec-t led-props-t"><i class="ic ic-layers"></i> Свойства поля</div>
+<div id="lblFieldProps" class="led-props-b"></div>
+</aside>
+</div>
+</div>
+</div>
+</div>
+<div class="section" id="s-weigh">
+<div class="wg-grid">
+<div class="card wg-scale" id="wgScale">
+<div class="wg-head">
+<span class="wg-hic"><i class="ic ic-term"></i></span>
+<div class="wg-hsel">
+<label for="wgTerm">Весы</label>
+<select class="inp" id="wgTerm" onchange="wgTermChanged()"></select>
+</div>
+<span class="wg-link" id="wgLink"><i></i><span>нет связи</span></span>
+</div>
+<div class="wg-disp" id="wgDisp">
+<div class="wg-disp-top">
+<span class="wg-kind" id="wgKind">НЕТТО</span><span class="wg-tare-on" id="wgTareOn" hidden></span>
+<span class="wg-st" id="wgSt"><i></i><span>ожидание терминала</span></span>
+</div>
+<div class="wg-num"><b id="wgKg">—</b><span>кг</span></div>
+<div class="wg-gauge" id="wgGauge" hidden>
+<div class="wg-gauge-track"><div class="wg-gauge-zone" id="wgZone"></div><div class="wg-gauge-mark" id="wgMark"></div></div>
+<div class="wg-gauge-lbl"><span id="wgGMin"></span><span id="wgGMax"></span></div>
+</div>
+</div>
+<div class="wg-tares" id="wgTares"></div>
+<button type="button" class="wg-print" id="wgPrintBtn" onclick="wgPrint(false)" disabled>
+<i class="ic ic-printer"></i><span id="wgPrintT">Печать этикетки</span><kbd>Пробел</kbd>
+</button>
+<div class="wg-opts">
+<div class="wg-opt wg-auto">
+<label class="wg-auto-l" title="Одна этикетка на товар: вес успокоился и продержался выдержку — печать; следующая — когда товар сняли с весов">
+<input type="checkbox" id="wgAuto" onchange="wgAutoChanged()"><span class="wg-sw"></span><b>Автопечать</b></label>
+<label class="wg-hold" title="Сколько вес должен простоять неизменным перед печатью"><span>выдержка</span>
+<select class="inp" id="wgHold" onchange="wgSave()"><option value="0.5">0,5 с</option><option value="1" selected>1 с</option><option value="1.5">1,5 с</option><option value="2">2 с</option><option value="3">3 с</option></select></label>
+<div class="wg-auto-st" id="wgAutoSt" hidden></div>
+</div>
+<div class="wg-opt wg-box" id="wgBox">
+<label class="wg-auto-l" title="Каждая напечатанная этикетка ложится в текущую коробку; заполнилась — коробка закрывается и печатается её этикетка">
+<input type="checkbox" id="wgBoxOn" onchange="wgBoxChanged()"><span class="wg-sw"></span><b>Коробки</b></label>
+<span class="wg-box-f" id="wgBoxF">по <input class="inp wg-box-cap" id="wgBoxCap" type="number" min="1" max="10000" aria-label="Ёмкость коробки, шт" onchange="wgBoxChanged()"> шт</span>
+<div class="wg-box-cur" id="wgBoxCur"></div>
+<button type="button" class="btn btn-g btn-sm" id="wgBoxCloseBtn" onclick="wgBoxCloseNow()" title="Закрыть коробку сейчас и напечатать её этикетку"><i class="ic ic-check"></i> Закрыть</button>
+</div>
+</div>
+</div>
+<div class="card wg-set">
+<div class="wg-sec wg-scan" id="wgScan">
+<div class="wg-scan-top">
+<span class="wg-scan-ic"><i class="ic ic-barcode"></i></span>
+<div class="wg-seg" role="radiogroup" aria-label="Что делает сканер">
+<button type="button" role="radio" id="wgModeP" onclick="wgScanMode('prod')"><i class="ic ic-box"></i><span>Выбор товара</span></button>
+<button type="button" role="radio" id="wgModeV" onclick="wgScanMode('val')"><i class="ic ic-check"></i><span>Проверка этикеток</span></button>
+</div>
+</div>
+<div class="wg-scan-t" id="wgScanT"></div>
+<div class="wg-valmsg" id="wgValMsg" hidden></div>
+</div>
+<div class="wg-sec">
+<div class="wg-sec-t"><i class="ic ic-box"></i> Товар</div>
+<select class="inp wg-gtin" id="wgGtin" aria-label="Товар" onchange="wgGtinChanged()"></select>
+<div class="wg-prod" id="wgProd"></div>
+</div>
+<div class="wg-sec">
+<div class="wg-sec-t"><i class="ic ic-tag"></i> Этикетка<span class="wg-info" title="На каждую этикетку берётся один код из «Остатка КМ», вес вписывается в код (AI 3103) и в поле «Вес» шаблона"><i class="ic ic-dm"></i> код + вес</span></div>
+<button type="button" class="wg-lsum" id="wgLSum" onclick="wgLblCfg()" aria-expanded="false" aria-controls="wgLCfg" title="Шаблон, принтер и размер этикетки"></button>
+<div class="wg-fields wg-lcfg" id="wgLCfg" hidden>
+<div class="field"><label for="wgTpl">Шаблон</label><select class="inp" id="wgTpl" onchange="wgMediaAuto()"></select></div>
+<div class="field"><label for="wgPrn">Принтер</label><select class="inp" id="wgPrn" onchange="wgMediaAuto()"></select></div>
+<div class="field wg-f2"><label for="wgMedia">Размер этикетки</label><select class="inp" id="wgMedia" onchange="wgSave()"></select></div>
+</div>
+<div class="wg-fields">
+<div class="field"><label for="wgDate">Дата производства</label><input class="inp" id="wgDate" type="date" onchange="wgSave();wgPartyRefresh()"></div>
+<div class="field" id="wgTimeWrap" hidden><label for="wgTimeH">Время производства</label><div class="lp-time"><select class="inp" id="wgTimeH" onchange="wgSave()"></select><span>:</span><label for="wgTimeM" class="sr-only">Минуты</label><select class="inp" id="wgTimeM" onchange="wgSave()"></select></div></div>
+<div class="field wg-f2" id="wgPartyWrap" hidden><label for="wgParty">Номер партии</label>
+<div class="wg-party"><select class="inp" id="wgParty" onchange="wgSave();if(this.value)$('wgPartyNote').textContent=''"></select>
+<button type="button" class="btn btn-g lp-ibtn" onclick="wgPartyRefresh(true)" title="Обновить резерв из ГИС МТ" aria-label="Обновить"><i class="ic ic-refresh"></i></button></div>
+<div id="wgPartyNote" class="lp-hint"></div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="card wg-log">
+<div class="card-h">
+<div class="card-t"><i class="ic ic-clipboard"></i> Напечатано <span class="pn-count" id="wgCnt"></span></div>
+<div class="flt-bar">
+<span class="wg-valprog" id="wgValProg" hidden></span>
+<span class="wg-tot" id="wgTot" hidden></span>
+<button type="button" class="btn btn-g btn-sm" onclick="wgClear()"><i class="ic ic-trash"></i><span>Очистить список</span></button>
+<button type="button" class="btn btn-p btn-sm" id="wgValBtn" onclick="wgValReport()" disabled><i class="ic ic-check"></i><span>Сформировать отчёт валидации</span></button>
+</div>
+</div>
+<div class="wg-stats" id="wgKpis">
+<span><small>Этикеток</small><b id="wgKCnt">0</b></span>
+<span><small>Общий вес, кг</small><b id="wgKSum">0,000</b></span>
+<span><small>Средний вес, кг</small><b id="wgKAvg">—</b></span>
+<span><small>Последняя</small><span class="wg-st-val"><b id="wgKLast">—</b><em id="wgKLastT"></em></span></span>
+</div>
+<div class="wg-list" id="wgList"></div>
+</div>
+</div>
+<div class="section" id="s-party">
+<div class="pn-groups" id="pnGroups"></div>
+<div class="row pn-forms">
+<div class="col"><div class="card pn-card pn-gen">
+<div class="card-h"><div class="card-t" title="Номер партии составит система маркировки и сразу положит его в резерв"><i class="ic ic-batch"></i> Сгенерировать в ГИС МТ</div></div>
+<div class="card-b">
+<div class="field"><label for="pnGtin">Товар</label>
+<input class="inp" id="pnGtin" placeholder="GTIN или название" list="pnGtinList" oninput="partyGtinChanged()" autocomplete="off">
+<datalist id="pnGtinList"></datalist>
+<div id="pnPg" class="pn-pg"></div>
+</div>
+<div class="pn-row2">
+<div class="field"><label for="pnProdDate">Дата производства</label><input class="inp" id="pnProdDate" type="date"><div class="pn-pg"></div></div>
+<div class="field"><label for="pnCount">Количество партий</label><input class="inp" id="pnCount" type="number" min="1" max="50"><div class="pn-pg"></div></div>
+</div>
+<div class="pn-foot">
+<span class="pn-fmt-note">Номер = GTIN + дата + серия от ГИС МТ · до 50 за раз</span>
+<button type="button" class="btn btn-v" id="pnGenBtn" onclick="partyGenerate()"><i class="ic ic-plus"></i> Сгенерировать</button>
+</div>
+<div id="pnGenRes" class="pn-res"></div>
+</div>
+</div></div>
+<div class="col"><div class="card pn-card">
+<div class="card-h"><div class="card-t" title="Выберите товар, дату и введите серию — номер сразу появится в списке. Enter в поле серии — следующий номер (до 50 за раз)"><i class="ic ic-clipboard-check"></i> Зарезервировать свои</div></div>
+<div class="card-b">
+<div class="field"><label for="pnOwnGtin">Товар</label>
+<input class="inp" id="pnOwnGtin" placeholder="GTIN или название" list="pnGtinList" oninput="partyOwnBuild()" autocomplete="off">
+<div id="pnOwnPg" class="pn-pg"></div>
+</div>
+<div class="pn-row2">
+<div class="field"><label for="pnOwnDate">Дата производства</label><input class="inp" id="pnOwnDate" type="date" oninput="partyOwnBuild()"><div class="pn-pg"></div></div>
+<div class="field"><label for="pnOwnSer">Серия (1–12) · Enter — ещё номер</label><input class="inp tm" id="pnOwnSer" maxlength="12" oninput="partyOwnBuild()" onkeydown="if(event.key==='Enter'){event.preventDefault();partyOwnAdd()}"><div id="pnOwnSerErr" class="pn-pg"></div></div>
+</div>
+<div class="field pn-own-list"><label for="pnOwn">Номера к резервированию</label>
+<textarea class="inp tm" id="pnOwn" rows="2" oninput="partyOwnManual()"></textarea>
+<div id="pnOwnCheck" class="pn-pg"></div>
+</div>
+<div class="pn-foot">
+<span class="pn-fmt-note" title="Без пробелов. В серии — цифры, латинские буквы и «/», «.», «,», «-»">Формат: 14 цифр GTIN + ГГММДД + серия 1–12 (цифры, лат. буквы, / . , -)</span>
+<button type="button" class="btn btn-v" id="pnResBtn" onclick="partyReserve()"><i class="ic ic-check"></i> Зарезервировать</button>
+</div>
+<div id="pnResRes" class="pn-res"></div>
+</div>
+</div></div>
+</div>
+<div class="card"><div class="card-h pn-card-h">
+<div class="card-t"><i class="ic ic-stack"></i> Резерв номеров партий <span class="pn-count" id="pnCnt"></span></div>
+<span id="pnSync" class="pn-sync"></span>
+<div class="flt-bar pn-tools">
+<input class="inp inp-sm" id="pnFilter" placeholder="Поиск по номеру, GTIN или товару" aria-label="Поиск по резерву номеров партий" oninput="_partyPg.page=1;partyRender()">
+<button type="button" class="btn btn-g btn-sm" onclick="partyLoad(true)" title="Обновить из ГИС МТ"><i class="ic ic-refresh"></i></button>
+</div>
+</div><div class="card-b" style="padding:0">
+<div class="tw"><table class="tbl pn-tbl"><thead><tr>
+<th class="tc" style="width:40px">#</th><th>Номер партии</th><th>Товар</th>
+<th style="width:110px">Дата произв.</th><th style="width:120px" title="Срок годности партии: дата производства + срок годности из карточки товара (или срок из ГИС МТ, если он передан)">Действителен до</th><th style="width:110px">Зарезервирован</th>
+</tr></thead><tbody id="pnBody"></tbody></table></div>
+<div id="pnPagination"></div>
+</div></div>
+</div>
+<div class="section" id="s-vsd">
+<div class="vd-stats" id="vsdStats"></div>
+<div class="vd-sync"><span id="vsdSync"></span></div>
+<div class="card lf-stick vd-card">
+<div class="card-h vd-ch">
+<div class="card-t"><i class="ic ic-doc"></i> Ветеринарные документы <span class="pn-count" id="vsdCnt"></span></div>
+<div class="flt-bar vd-tools">
+<label class="vd-f vd-ent"><i class="ic ic-scale"></i><select class="inp" id="vsdEnt" aria-label="Площадка производства" onchange="vsdLoad()"></select></label>
+<div class="vd-f vd-per"><i class="ic ic-calendar"></i>
+<input class="inp" id="vsdFrom" type="date" aria-label="Дата выработки: с" onchange="vsdLoad()" title="Дата выработки с">
+<span>—</span>
+<input class="inp" id="vsdTo" type="date" aria-label="Дата выработки: по" onchange="vsdLoad()" title="Дата выработки по">
+</div>
+<label class="vd-f vd-q"><i class="ic ic-search"></i><input class="inp" id="vsdFilter" placeholder="GTIN, продукция или номер ВСД" aria-label="Поиск по ветеринарным документам" oninput="vsdFilterChanged()" autocomplete="off"></label>
+<button type="button" class="btn btn-p vd-ref" id="vsdRefreshBtn" onclick="vsdLoad(true)" title="Запросить свежие ВСД в «Меркурии»"><i class="ic ic-refresh"></i><span>Обновить из «Меркурия»</span></button>
+</div>
+</div>
+<div class="vd-list" id="vsdBody"></div>
+<div id="vsdPagination"></div>
+</div>
+</div>
+<div class="section" id="s-report"><div class="cw">
+<div class="card cw-card">
+<div class="cw-hero">
+<span class="cw-hero-ic"><i class="ic ic-apply"></i></span>
+<div class="cw-hero-t"><b>Отчёт о нанесении КМ</b><span>Документ ГИС МТ «Отчёт о нанесении» — подтверждение нанесения кодов</span></div>
+</div>
+<div class="cw-body">
+<div class="cw-step"><b>1</b>Откуда коды</div>
+<div class="cw-stack">
+<div class="field"><label for="rSrc">Источник данных</label><select class="inp" id="rSrc" onchange="rToggle()"><option value="">— не выбрано —</option><option value="download">Из истории выгрузок</option><option value="validation">Результат валидации</option><option value="file">Загрузить из CSV файла</option></select></div>
+<div id="rDlDiv"><div class="field"><label for="rDl">Выгрузка</label><select class="inp" id="rDl" onchange="rDlChanged()"></select></div></div>
+<div id="rFileDiv" style="display:none"><div class="field"><label for="rFile">CSV файл</label><input type="file" accept=".csv,.txt" class="inp" id="rFile" onchange="rFileLoad(this)"></div><div id="rFileInfo" style="font-size:11.5px;margin-bottom:6px"></div></div>
+<div id="rValDiv" style="display:none">
+<div class="field"><label for="rValSel">Отчёт валидации</label><select class="inp" id="rValSel" onchange="rValSelChanged()"><option value="">— выберите отчёт —</option></select></div>
+<div id="rValInfo" style="display:none;padding:10px 12px;border-radius:var(--r);background:var(--green-bg);border:1px solid rgba(32,212,146,.15);font-size:12px;margin-bottom:8px"><div id="rValName" style="font-weight:600;margin-bottom:4px"></div><i class="ic ic-check" style="color:var(--green);vertical-align:-3px;margin-right:4px"></i><span id="rValCount" style="font-weight:700">0</span> шт <span id="rValWgtWrap">&nbsp;·&nbsp; <span id="rValWgt" style="color:var(--accent2);font-weight:700">0.000</span> кг</span></div>
+</div>
+</div>
+<div class="cw-step"><b>2</b>Параметры отчёта</div>
+<div class="cw-fg">
+<div class="field"><label for="rPG">Товарная группа</label><select class="inp" id="rPG" onchange="rBatchSync()"></select></div>
+<div class="field"><label for="rProdDate">Дата производства</label><input class="inp" id="rProdDate" type="date" onchange="rProdDateChanged()"></div>
+<div class="field"><label for="rExpDate">Срок годности</label><input class="inp" id="rExpDate" type="date"></div>
+</div>
+<div id="rBatchDiv" style="display:none">
+<div class="cw-fg">
+<div class="field" id="rBatchSelF"><label for="rBatch">Номер партии (из резерва)</label><select class="inp" id="rBatch" onchange="rBatchSelected()"></select></div>
+<div class="field"><label for="rBatchManual" id="rBatchManL">…или ввести вручную</label><input class="inp" id="rBatchManual" onchange="rBatchCheck()" placeholder="GTIN + ГГММДД + номер"></div>
+</div>
+<div id="rBatchHint" style="font-size:11px;color:var(--text-dim);margin:-4px 0 8px"></div>
+<div id="rBatchWarn" style="font-size:11.5px;margin-bottom:8px;min-height:16px"></div>
+</div>
+</div>
+<div class="cw-foot">
+<button type="button" class="btn cw-go" onclick="rSend()"><span class="cw-go-t">Отправить отчёт о нанесении</span></button>
+<div id="rRes" class="cw-res"></div>
+</div>
+</div>
+</div></div>
+<div class="section" id="s-circ"><div class="cw">
+<div class="card cw-card">
+<div class="cw-hero">
+<span class="cw-hero-ic"><i class="ic ic-circ-in"></i></span>
+<div class="cw-hero-t"><b>Ввод в оборот</b><span>Документ ГИС МТ «Ввод в оборот» — товары, произведённые в РФ</span></div>
+</div>
+<div class="cw-body">
+<div class="cw-step"><b>1</b>Откуда коды</div>
+<div class="cw-stack">
+<div class="field"><label for="ccSrc">Источник КМ</label><select class="inp" id="ccSrc" onchange="ccToggle()"><option value="">— не выбрано —</option><option value="download">Из истории выгрузок</option><option value="validation">Результат валидации</option><option value="file">Загрузить из CSV файла</option></select></div>
+<div id="ccDlDiv"><div class="field"><label for="ccDl">Выгрузка</label><select class="inp" id="ccDl" onchange="ccDlChanged()"></select></div></div>
+<div id="ccFileDiv" style="display:none"><div class="field"><label for="ccFile">CSV файл</label><input type="file" accept=".csv,.txt" class="inp" id="ccFile" onchange="ccFileLoad(this)"></div><div id="ccFileInfo" style="font-size:11.5px;margin-bottom:6px"></div></div>
+<div id="ccValDiv" style="display:none">
+<div class="field"><label for="ccValSel">Отчёт валидации</label><select class="inp" id="ccValSel" onchange="ccValSelChanged()"><option value="">— выберите отчёт —</option></select></div>
+<div id="ccValInfo" style="display:none;padding:10px 12px;border-radius:var(--r);background:var(--green-bg);border:1px solid rgba(32,212,146,.15);font-size:12px;margin-bottom:8px"><div id="ccValName" style="font-weight:600;margin-bottom:4px"></div><i class="ic ic-check" style="color:var(--green);vertical-align:-3px;margin-right:4px"></i><span id="ccValCount" style="font-weight:700">0</span> шт<span id="ccValWgtWrap" style="display:none"> · <span id="ccValWgt" style="font-weight:700">0</span> кг</span></div>
+</div>
+</div>
+<div class="cw-step"><b>2</b>Производство</div>
+<div class="cw-fg">
+<div class="field"><label for="ccProdInn">ИНН производителя</label><input class="inp" id="ccProdInn" maxlength="12"></div>
+<div class="field"><label for="ccProdDate">Дата производства</label><input class="inp" id="ccProdDate" onchange="ccVsdAuto()" type="date"></div>
+<div class="field"><label for="ccPG">Товарная группа</label><select class="inp" id="ccPG"></select></div>
+<div class="field"><label for="ccTnved">Код ТНВЭД</label><input class="inp" id="ccTnved"></div>
+</div>
+<div class="cw-step"><b>3</b>Разрешительные документы</div>
+<div class="cw-fg">
+<div class="field"><label for="ccDecl">Номер декларации</label><input class="inp" id="ccDecl"></div>
+<div class="field"><label for="ccDeclDate">Дата декларации</label><input class="inp" id="ccDeclDate" type="date"></div>
+<div class="field cw-f-vsd"><label for="ccVsd">Номер ВСД</label>
+<div class="cb-wrap">
+<input class="inp" id="ccVsd" autocomplete="off" onfocus="ccVsdOpen()">
+<button type="button" class="cb-caret" id="ccVsdCaret" onclick="ccVsdToggle()" title="Выбрать из найденных" style="display:none"><i class="ic ic-down"></i></button>
+<div class="cb-menu" id="ccVsdList"></div>
+</div>
+<div class="pn-pg" id="ccVsdHint"></div></div>
+</div>
+</div>
+<div class="cw-foot">
+<button type="button" class="btn cw-go" onclick="ccSend()"><span class="cw-go-t">Ввести в оборот</span></button>
+<div id="ccRes" class="cw-res"></div>
+</div>
+</div>
+</div></div>
+<div class="section" id="s-circ-out">
+<div class="cw">
+<div id="coShopBanner" class="co-shop-banner" style="display:none"></div>
+<input type="hidden" id="coInn">
+<div class="cw-grid">
+<div class="card cw-params">
+<div class="cw-hero">
+<span class="cw-hero-ic"><i class="ic ic-circ-out"></i></span>
+<div class="cw-hero-t"><b>Вывод из оборота</b><span>Документ ГИС МТ «Вывод из оборота» — поля по причине выбытия</span></div>
+</div>
+<div class="cw-body">
+<div class="cw-step"><b>1</b>Товар и причина</div>
+<div class="cw-row3">
+<div class="field cw-f-pg"><label for="coPG">Товарная группа</label><select class="inp" id="coPG" onchange="coActionChanged()"></select></div>
+<div class="field"><label for="coAction">Причина выбытия</label><select class="inp" id="coAction" onchange="coActionChanged()" title="Причины выбытия по справочнику True API; недоступные для выбранной товарной группы отключены"></select></div><div class="field"><label for="coActionDate">Дата вывода из оборота</label><input class="inp" id="coActionDate" type="date"></div>
+</div>
+<div class="co-avail" id="coAvailMsg" style="display:none"></div>
+<div class="field" id="coOtherDiv" style="display:none"><label for="coOther">Описание причины (при «Другое») <b class="um-req">*</b></label><input class="inp" id="coOther" maxlength="1024"></div>
+<div class="field" id="coBuyerDiv" style="display:none"><label for="coBuyerInn">ИНН покупателя <span id="coBuyerReq"></span></label><input class="inp tm" id="coBuyerInn" maxlength="12" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');coActionChanged()"></div>
+<div class="field" id="coStateDiv" style="display:none"><label for="coStateId">Идентификатор государственного контракта <b class="um-req">*</b></label><input class="inp tm" id="coStateId" maxlength="255"><div class="co-hint" id="coStateHint"></div></div>
+<div class="row" id="coEasDiv" style="display:none">
+<div class="col field"><label for="coCountry">Страна назначения <b class="um-req">*</b></label><select class="inp" id="coCountry"></select></div>
+<div class="col field"><label for="coImporter">ИНН (или аналог) импортёра <span class="um-hint">— по желанию</span></label><input class="inp tm" id="coImporter" maxlength="14" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+</div>
+<div class="row" id="coModDiv" style="display:none">
+<div class="col field"><label for="coKpp" title="КПП места деятельности">КПП <span class="co-mod-req"></span></label><input class="inp" id="coKpp" maxlength="9"></div>
+<div class="col field"><label for="coFiasId" title="ФИАС ID места деятельности">ФИАС ID <span class="co-mod-req"></span></label><input class="inp" id="coFiasId"></div>
+</div>
+<div class="cw-step"><b>2</b>Первичный документ</div>
+<div class="co-doc" id="coDocBlock">
+<div class="co-doc-h"><i class="ic ic-doc"></i> Первичный документ <span class="co-doc-mode" id="coDocMode"></span></div>
+<div class="co-doc-g">
+<select id="coDocType" hidden aria-hidden="true" tabindex="-1" aria-label="Тип первичного документа"></select>
+<div class="field"><label for="coDocNum">Номер</label><input class="inp" id="coDocNum" maxlength="255"></div>
+<div class="field"><label for="coDocDate">Дата</label><input class="inp" id="coDocDate" type="date"></div>
+</div>
+<div class="field" id="coDocNameDiv"><label for="coDocName">Наименование документа <span id="coDocNameReq"></span></label><input class="inp" id="coDocName" maxlength="255"></div>
+</div>
+<div class="co-doc-none" id="coDocNone" style="display:none"><i class="ic ic-check"></i> Для этой причины первичный документ в ГИС МТ не передаётся</div>
+</div>
+</div>
+<div class="card cw-scan" id="coScanArea">
+<div class="cw-scan-h">
+<div class="cw-scan-t"><i class="ic ic-qr"></i> Коды маркировки</div>
+<span class="cw-pill" id="coScanCount">0 кодов</span>
+</div>
+<div class="cw-scan-b">
+<div class="cw-scanbar">
+<span class="cw-scanbar-ic"><i class="ic ic-qr"></i></span>
+<textarea class="inp" id="coInput" placeholder="Сканируйте код маркировки…" rows="1" spellcheck="false" aria-label="Код маркировки"></textarea>
+<span class="cw-live"><i></i>готов</span>
+</div>
+<div class="cw-hint">Весовые КМ (с AI 3103) и штучные; у штучного товара с переменным весом вес вводится в таблице или подтягивается из выгрузки с весов</div>
+<div class="cw-hint cw-price-note" id="coPriceNote" style="display:none"><i class="ic ic-coins"></i> Цена у каждого кода — из карточки товара (за кг × вес или за штуку); нет цены в карточке — впишите её в строке</div>
+<div id="coScanResult" class="cw-res"></div>
+<div id="coScanTableWrap" class="cw-list" style="display:none">
+<table class="tbl cw-tbl no-rt"><thead><tr><th class="tc" style="width:50px">№</th><th>Товар</th><th class="cw-col-code" style="width:230px">Код</th><th class="tc" style="width:120px">Вес, кг</th><th class="tc cw-col-price" style="width:130px">Цена, ₽</th><th style="width:50px"></th></tr></thead><tbody id="coScanTB"></tbody></table>
+</div>
+<div class="cw-empty" id="coScanEmpty"><span class="cw-empty-ic"><i class="ic ic-qr"></i></span><b>Кодов пока нет</b><span>Наведите сканер на код маркировки — он появится в списке</span></div>
+</div>
+<div class="cw-bar">
+<div class="cw-stats">
+<div class="cw-stat"><b id="coStN">0</b><span>кодов</span></div>
+<div class="cw-stat"><b id="coStG">0</b><span>товаров</span></div>
+<div class="cw-stat"><b id="coStKg">—</b><span>кг</span></div>
+<div class="cw-stat cw-stat-sum cw-col-price"><b id="coStSum">—</b><span>сумма, ₽</span></div>
+</div>
+<button type="button" class="btn btn-g cw-clear" onclick="coClearScan()" title="Очистить список кодов"><i class="ic ic-broom"></i><span>Очистить</span></button>
+<button type="button" class="btn btn-rd cw-send" onclick="coSend()"><i class="ic ic-undo"></i> Вывести из оборота</button>
+</div>
+<div id="coRes" class="cw-send-res"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="section" id="s-agg">
+<div class="ag-steps">
+<div class="ag-step"><span>1</span><div><b>Соберите коробку</b><small>сканером здесь или «Коробки» на взвешивании</small></div></div>
+<div class="ag-step"><span>2</span><div><b>Наклейте этикетку</b><small>шаблон с полем «Код коробки (КИТУ)»</small></div></div>
+<div class="ag-step"><span>3</span><div><b>Введите коды в оборот</b><small>как обычно, по кодам пачек</small></div></div>
+<div class="ag-step"><span>4</span><div><b>Отправьте в ГИС МТ</b><small>«Формирование упаковки» с подписью</small></div></div>
+</div>
+<div class="ag-kpis" id="agKpis"></div>
+<div class="card ag-card">
+<div class="card-h">
+<div class="card-t"><i class="ic ic-layers"></i> Коробки <span class="ag-cnt" id="agCnt"></span></div>
+<div class="flt-bar ag-tools">
+<label class="ag-prn" title="Принтер этого рабочего места: сюда печатаются этикетки коробок из «Агрегации». Запоминается для вашего пользователя в этом браузере."><i class="ic ic-printer"></i><select class="inp inp-sm" id="agPrn" aria-label="Принтер этикеток коробок" onchange="agPrnSet(this.value)"></select></label>
+<input class="inp inp-sm" id="agQ" placeholder="Поиск: КИТУ, товар или код" aria-label="Поиск коробок" oninput="agRender()">
+<button type="button" class="btn btn-g btn-sm" onclick="agRefresh(true)" title="Обновить статусы в ГИС МТ"><i class="ic ic-refresh"></i></button>
+<button type="button" class="btn btn-g btn-sm" onclick="agSettings(1)" title="Формат КИТУ, ёмкость и шаблон этикетки коробки"><i class="ic ic-gear"></i></button>
+<button type="button" class="btn btn-p btn-sm" onclick="agNew()"><i class="ic ic-plus"></i> Новая коробка</button>
+</div>
+</div>
+<div class="ag-bulk" id="agBulk" hidden>
+<label class="ag-chk"><input type="checkbox" id="agAll" onchange="agSelAll(this.checked)"><span id="agSelN">Выбрано: 0</span></label>
+<div class="ag-bulk-a">
+<button type="button" class="btn btn-g btn-sm" id="agBPrint" onclick="agPrintSel()"><i class="ic ic-printer"></i> Этикетки</button>
+<button type="button" class="btn btn-g btn-sm" id="agBUnpack" onclick="agSend('unpack')"><i class="ic ic-undo"></i> Расформировать</button>
+<button type="button" class="btn btn-p btn-sm" id="agBSend" onclick="agSend('agg')"><i class="ic ic-send-off"></i> Отправить в ГИС МТ</button>
+<button type="button" class="btn btn-d btn-sm" id="agBDel" onclick="agDeleteSel()"><i class="ic ic-trash"></i> Удалить</button>
+</div>
+</div>
+<div class="card-b ag-list" id="agList"></div>
+</div>
+<details class="ag-help">
+<summary><i class="ic ic-doc"></i> Как работает агрегация</summary>
+<ol>
+<li><b>Соберите коробку.</b> «Новая коробка» → сканируйте коды пачек, или включите «Коробки» на экране «Взвешивание»: каждая напечатанная этикетка ляжет в текущую коробку. Коробка закрывается сама при заполнении.</li>
+<li><b>Наклейте этикетку коробки</b> с кодом КИТУ — шаблон с полем «Код коробки (КИТУ)» (DataMatrix или штрихкод).</li>
+<li><b>Введите коды в оборот</b> как обычно. Коробку отправляйте <u>после</u> ввода в оборот: ввод по кодам пачек расформировывает уже сформированную коробку.</li>
+<li><b>Отправьте коробки в ГИС МТ</b> — документ «Формирование упаковки» с подписью. После обработки КИТУ виден в Честном знаке: покупатель принимает всю коробку одним сканом.</li>
+<li><b>Изменить состав</b> сформированной коробки — откройте её: сканируйте код, чтобы добавить, «×» у кода — изъять, затем «Отправить изменения» (документ «Трансформация упаковки»).</li>
+<li><b>Расформировать</b> — коробка больше не существует в ГИС МТ. Его КИТУ повторно использовать нельзя: «Пересобрать в новую коробку» создаст коробку с новым КИТУ и теми же кодами. Вывод из оборота кода из коробки расформировывает её автоматически.</li>
+</ol>
+</details>
+</div>
+<div class="section" id="s-shop-home">
+<div class="oph-hero">
+<div class="oph-when"><div class="oph-date" id="shhDate"></div><div class="oph-wd" id="shhWeekday"></div></div>
+<div class="oph-clock" id="shhClock">--:--</div>
+</div>
+<div class="oph-main">
+<button type="button" class="oph-hero-tile oph-c-violet" onclick="nav('shop')">
+<span class="oph-wm"><i class="ic ic-undo"></i></span>
+<span class="oph-ic"><i class="ic ic-undo"></i></span>
+<span class="oph-t">Вывод из оборота</span>
+<span class="oph-s">Новый отчёт: сканирование кодов, причина и дата</span>
+<span class="oph-stat" id="shhStatNew"></span>
+</button>
+<button type="button" class="oph-hero-tile oph-c-teal" onclick="nav('shop-check')">
+<span class="oph-wm"><i class="ic ic-km-check"></i></span>
+<span class="oph-ic"><i class="ic ic-km-check"></i></span>
+<span class="oph-t">Проверка КМ</span>
+<span class="oph-s">Статус в ГИС МТ, производитель и срок годности</span>
+<span class="oph-stat">Сканируйте списком · выгрузка в CSV</span>
+</button>
+<button type="button" class="oph-hero-tile oph-c-blue" onclick="shopRepsOpen('')">
+<span class="oph-wm"><i class="ic ic-clipboard-check"></i></span>
+<span class="oph-ic"><i class="ic ic-clipboard-check"></i></span>
+<span class="oph-t">Мои отчёты</span>
+<span class="oph-s">Сохранённые отчёты и статус отправки в ГИС МТ</span>
+<span class="oph-stat" id="shhStatReps"></span>
+</button>
+</div>
+</div>
+<div class="section" id="s-shop-check">
+<div class="ckx-hero">
+<span class="ckx-wm" aria-hidden="true"><i class="ic ic-km-check"></i></span>
+<div class="ckx-head">
+<span class="ckx-ic"><i class="ic ic-km-check"></i></span>
+<div class="ckx-tt">
+<b>Проверка кода маркировки</b>
+<span>Сканируйте коды подряд — у каждого появится статус в ГИС МТ. Нажмите на строку, чтобы открыть подробности.</span>
+</div>
+</div>
+<form class="ckx-scan" onsubmit="event.preventDefault();shopCkGo()">
+<span class="ckx-scan-ic"><i class="ic ic-barcode"></i></span>
+<input class="inp ckx-inp" id="shCkQ" placeholder="Отсканируйте DataMatrix — проверка запустится сама" autocomplete="off" spellcheck="false" aria-label="Код маркировки DataMatrix">
+<span class="ckx-live"><i></i>готов</span>
+</form>
+<div class="ckx-tags"><span><i class="ic ic-qr"></i>Только DataMatrix</span><span><i class="ic ic-satellite"></i>ГИС МТ и «Честный ЗНАК»</span><span><i class="ic ic-download"></i>Выгрузка в CSV</span></div>
+<div class="ckx-msg" id="shCkMsg" role="alert"></div>
+</div>
+<div class="card sh-ck-hist">
+<div class="card-h"><div class="card-t"><i class="ic ic-clipboard-check"></i> Проверенные коды</div>
+<div class="sh-tools"><span class="sr-cnt" id="shCkCnt"></span>
+<button type="button" class="btn btn-g btn-sm" id="shCkCsv" onclick="shopCkCsv()" style="display:none"><i class="ic ic-download"></i> CSV</button>
+<button type="button" class="btn btn-g btn-sm" id="shCkClr" onclick="shopCkHistClear()" style="display:none">Очистить</button></div></div>
+<div class="sh-ck-sum" id="shCkSum"></div>
+<div class="sh-ck-list" id="shCkHist"></div>
+</div>
+</div>
+<div class="section" id="s-shop">
+<div class="sw">
+<div class="sw-top">
+<div class="sw-id">
+<span class="sw-id-ic"><i class="ic ic-undo"></i></span>
+<div class="sw-id-t"><b>Новый отчёт</b><span>о выводе из оборота</span></div>
+</div>
+<div class="sw-fields">
+<div class="field sw-f-act"><label for="shActionBtn">Причина вывода</label>
+<button type="button" class="inp sw-pick" id="shActionBtn" onclick="shopPickAction(this)" aria-haspopup="listbox"><span id="shActionTxt">Фасовка</span><i class="ic ic-down"></i></button>
+<select id="shAction" hidden tabindex="-1" aria-hidden="true" aria-label="Причина вывода" onchange="shopActionChanged()"></select></div>
+<div class="field sw-f-date"><label for="shDateBtn">Дата вывода</label><button type="button" class="inp sw-pick" id="shDateBtn" onclick="shopPickDate(this)"><span id="shDateTxt"></span><i class="ic ic-calendar"></i></button><input type="hidden" id="shDate"></div>
+<div class="field sw-f-other" id="shOtherWrap" style="display:none"><label for="shOther">Описание причины</label><input class="inp" id="shOther" maxlength="1024"></div>
+</div>
+</div>
+<div class="sw-place">
+<div class="sh-place" id="shPlace"></div>
+<div class="sw-mod" id="shModRow" title="Место деятельности — из учётной записи магазина">
+<span><em>КПП</em><b class="tm" id="shKpp"></b></span>
+<span><em>ФИАС</em><b class="tm" id="shFias"></b></span>
+</div>
+</div>
+<div class="sw-scanrow">
+<div class="sw-scanbox">
+<div class="sh-scan">
+<span class="sh-scan-ic"><i class="ic ic-qr"></i></span>
+<input class="inp" id="shInput" placeholder="Сканируйте код маркировки…" autocomplete="off" spellcheck="false" aria-label="Код маркировки">
+<span class="sh-scan-live"><i></i>готов</span>
+</div>
+<div class="co-avail" id="shAvailMsg" style="display:none"></div>
+<div id="shRes" class="sh-res"></div>
+<div class="sw-hints">
+<span><i class="ic ic-stack"></i> Разные товары одной товарной группы</span>
+<span class="sh-price-note" id="shPriceNote" style="display:none"><i class="ic ic-coins"></i> Цена — из карточки товара; нет цены — впишите в таблице</span>
+</div>
+</div>
+<div class="sw-count">
+<b id="shCnt">0</b><span id="shCntT">кодов</span>
+<div class="sh-pg" id="shPg"></div>
+</div>
+</div>
+<div class="card sw-list">
+<div class="sw-list-h">
+<div class="sw-list-t"><i class="ic ic-clipboard"></i> Отсканированные коды</div>
+<div class="sh-prods" id="shProds"></div>
+</div>
+<div class="sh-list-wrap" id="shListWrap" style="display:none">
+<table class="tbl sh-tbl no-rt"><thead><tr><th class="tc" style="width:56px">№</th><th>Товар</th><th class="sh-col-code" style="width:340px">Код</th><th class="tc" style="width:100px">Вес, кг</th><th class="tc sh-col-price" style="width:140px">Цена, ₽</th><th style="width:56px"></th></tr></thead><tbody id="shTB"></tbody></table>
+</div>
+<div class="sh-empty" id="shEmpty">
+<span class="sh-empty-art"><i class="ic ic-qr"></i><span class="sh-empty-line"></span></span>
+<b>Список пуст</b><span>Наведите сканер на код маркировки — коды появятся здесь</span>
+</div>
+</div>
+<div class="sw-bar">
+<div class="sw-stats">
+<div class="sw-stat"><b id="shStGoods">0</b><span>товаров</span></div>
+<div class="sw-stat"><b id="shStKg">—</b><span>кг</span></div>
+<div class="sw-stat sh-stat-sum"><b id="shStSum">—</b><span>сумма, ₽</span></div>
+</div>
+<div class="sw-actions">
+<button type="button" class="btn btn-g sw-clear" onclick="shopClear()"><i class="ic ic-broom"></i><span>Очистить</span></button>
+<button type="button" class="btn btn-p sw-save sh-save" id="shSaveBtn" onclick="shopSave()"><i class="ic ic-save"></i> Сохранить отчёт</button>
+</div>
+</div>
+</div>
+</div>
+<div class="section" id="s-shop-reps">
+<div class="card sh-card">
+<div class="card-h">
+<div class="card-t"><i class="ic ic-clipboard-check"></i> Мои отчёты</div>
+<div class="sh-tools">
+<span class="sr-cnt" id="shRepCnt"></span>
+<div class="um-seg sh-seg" id="shRepSeg"><button type="button" class="on" data-v="" onclick="shopRepFilter(this)">Все</button><button type="button" data-v="new" onclick="shopRepFilter(this)">Ожидают</button><button type="button" data-v="sent" onclick="shopRepFilter(this)">Отправлены</button><button type="button" data-v="out" onclick="shopRepFilter(this)">Выбыли</button></div>
+<button type="button" class="btn btn-g btn-sm" onclick="shopLoadReports()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+</div>
+</div>
+<div class="card-b" style="padding:0"><div id="shReports" class="sr-list"></div></div>
+</div>
+</div>
+<div class="section" id="s-shop-admin">
+<div class="card sh-card lf-stick">
+<div class="card-h">
+<div class="card-t"><i class="ic ic-clipboard-check"></i> Отчёты магазинов</div>
+<div class="sh-tools">
+<span class="sr-cnt" id="shAdmCnt"></span>
+<button type="button" class="btn btn-s btn-sm sr-out-btn" id="shAdmOutBtn" style="display:none" onclick="shopBatchOpen()" title="Вывести из оборота отмеченные отчёты одним действием"><i class="ic ic-upload"></i> Вывести из оборота</button>
+<div class="sh-search"><i class="ic ic-search"></i><input class="inp" id="shAdmQ" placeholder="Магазин, логин, КПП…" oninput="shopAdmRender()" aria-label="Поиск"></div>
+<button type="button" class="btn btn-g btn-sm" onclick="shopAdmLoad()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+<button type="button" class="btn btn-d btn-sm" id="shAdmDelBtn" style="display:none" onclick="shopAdmDelSelected()"><i class="ic ic-trash"></i> <span id="shAdmSelN">Удалить</span></button>
+</div>
+</div>
+<div class="ct-bar lf-bar" id="shAdmLfb" style="display:none"></div>
+<div class="card-b" style="padding:0"><div id="shAdmList" class="sr-list"></div><div id="shAdmPg"></div></div>
+</div>
+</div>
+<div class="section" id="s-upd">
+<div class="card sh-card lf-stick">
+<div class="card-h">
+<div class="card-t"><i class="ic ic-clipboard"></i> Сборка для УПД</div>
+<div class="sh-tools">
+<span class="sr-cnt" id="updCount"></span>
+<div class="sh-search"><i class="ic ic-search"></i><input class="inp" type="search" id="updSearch" placeholder="Товар, GTIN, сотрудник…" aria-label="Поиск сборок" oninput="updPage(1)"></div>
+<button type="button" class="btn btn-g btn-sm" onclick="updLoad()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+<button type="button" class="btn btn-d btn-sm" id="updDeleteSelected" style="display:none"><i class="ic ic-trash"></i> <span id="updSelectedLabel">Удалить</span></button>
+</div>
+</div>
+<div class="ct-bar lf-bar" id="updSelectionBar" style="display:none">
+<label class="ct-all ct-all-ic" title="Выбрать все на странице"><input type="checkbox" id="updSelectAll" aria-label="Выбрать все на странице"></label>
+</div>
+<div class="sr-list" id="updList" aria-live="polite"></div>
+<div id="updPagination"></div>
+</div>
+</div>
+<div class="section" id="s-hist-dl">
+<div class="card has-lfb lf-stick"><div class="card-h" style="flex-wrap:wrap;gap:8px"><div class="card-t"><i class="ic ic-download"></i> Выгрузки с весов</div><div class="flt-bar" style="display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap"><input class="inp" id="dlHistSearch" placeholder="Поиск..." aria-label="Поиск по выгрузкам" style="width:180px" oninput="dlGoPage('dlHistTB3',1)"><div class="date-flt admin-only"><span class="date-flt-ic" title="Фильтр по дате производства"><i class="ic ic-calendar"></i></span><input id="dlProdDateFilter" type="date" aria-label="Фильтр по дате производства" onchange="dlGoPage('dlHistTB3',1)"><button type="button" class="date-flt-clr" title="Сбросить фильтр по дате" aria-label="Сбросить фильтр по дате" onclick="document.getElementById('dlProdDateFilter').value='';dlGoPage('dlHistTB3',1)"><i class="ic ic-close"></i></button></div><span id="dlMergeWhy" class="admin-only" style="display:none;font-size:11.5px;color:var(--yellow)"></span><button type="button" class="btn btn-v btn-sm admin-only" id="dlMergeBtn" style="display:none" onclick="dlMergeSelected()" title="Объединить выбранные выгрузки одной номенклатуры и одной даты производства"><i class="ic ic-merge"></i> Объединить (<span id="dlMergeCnt">0</span>)</button><button type="button" class="btn btn-g btn-sm admin-only" onclick="dlPrintForm()" title="Печать выбранных выгрузок"><i class="ic ic-printer"></i> Печать</button><button type="button" class="btn btn-d btn-sm admin-only" id="dlDelSel3" style="display:none" onclick="hDelSel('dl')"><i class="ic ic-trash"></i> Удалить</button></div></div>
+<div class="ct-bar lf-bar" id="dlLfb" style="display:none"></div>
+<div class="card-b"><div style="overflow-x:auto"><table id="dlHistTable"><thead><tr><th class="admin-only" style="width:28px"></th><th>Наименование</th><th>GTIN</th><th class="admin-only">Устройство</th><th class="admin-only">Пользователь</th><th style="text-align:right">Кол</th><th style="text-align:right;white-space:nowrap">Вес, кг</th><th>Дата</th><th class="admin-only"></th></tr></thead><tbody id="dlHistTB3"></tbody></table></div><div id="dlHistTB3Pagination"></div></div>
+</div>
+</div>
+<div class="section" id="s-hist-valrep">
+<div class="card vr-wrap lf-stick">
+<div class="card-h" style="flex-wrap:wrap;gap:8px">
+<div class="card-t"><i class="ic ic-clipboard"></i> Отчёты валидации</div>
+<div class="flt-bar vr-tools">
+<button type="button" class="btn btn-s btn-sm admin-only vr-batch-btn" id="valBatchBtn" style="display:none" onclick="valBatchOpen()" title="Отправить отмеченные отчёты в «Нанесение» и «Ввод в оборот» одним действием"><i class="ic ic-upload"></i> В ГИС МТ</button>
+<input class="inp" id="valSavedSearch" placeholder="Поиск..." aria-label="Поиск по отчётам валидации" style="width:160px" oninput="valSessGoPage(1)">
+<span id="valSavedCount" style="font-size:11.5px;color:var(--text-muted)"></span>
+<div class="date-flt"><span class="date-flt-ic" title="Фильтр по дате производства"><i class="ic ic-calendar"></i></span><input id="valProdDateFilter" type="date" aria-label="Фильтр по дате производства" onchange="valSessGoPage(1)"><button type="button" class="date-flt-clr" title="Сбросить фильтр по дате" aria-label="Сбросить фильтр по дате" onclick="document.getElementById('valProdDateFilter').value='';valSessGoPage(1)"><i class="ic ic-close"></i></button></div>
+<button type="button" class="btn btn-g btn-sm admin-only" onclick="valPrintForm()" title="Печать выбранных отчётов"><i class="ic ic-printer"></i> Печать</button>
+<span id="valMergeWhy" style="display:none;font-size:11.5px;color:var(--yellow)"></span>
+<button type="button" class="btn btn-v btn-sm" id="valMergeBtn" style="display:none" onclick="valMergeSelected()"><i class="ic ic-merge"></i> Объединить (<span id="valMergeCnt">0</span>)</button>
+<button type="button" class="vr-ref" id="valRefBtn" onclick="valRefresh()" title="Обновить список — фильтры, поиск и страница сохраняются" aria-label="Обновить список"><i class="ic ic-refresh"></i></button>
+<button type="button" class="btn btn-d btn-sm admin-only" id="valDelSelBtn" style="display:none" onclick="valDelSelected()"><i class="ic ic-trash"></i> Удалить</button>
+</div>
+</div>
+<div class="ct-bar lf-bar" id="valLfb" style="display:none"></div>
+<div class="card-b" style="padding:0">
+<div id="valSavedList" style="display:flex;flex-direction:column;gap:0">
+<div class="empty" style="padding:28px"><div class="empty-i"><i class="ic ic-clipboard"></i></div><div class="empty-t">Нет сохранённых отчётов</div></div>
+</div>
+<div id="valSavedPagination"></div>
+</div>
+</div>
+</div>
+<div class="section" id="s-hist-util">
+<div class="card has-lfb lf-stick"><div class="card-h" style="flex-wrap:wrap;gap:8px"><div class="card-t"><i class="ic ic-chart"></i> Отчёты о нанесении</div><div class="flt-bar" style="display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap"><input class="inp" id="utilHistSearch" placeholder="Поиск..." aria-label="Поиск по отчётам о нанесении" style="width:180px" oninput="utilGoPage(1)"><button type="button" class="btn btn-d btn-sm" id="utilDelSel3" style="display:none" onclick="hDelSel('util')"><i class="ic ic-trash"></i> Удалить</button></div></div>
+<div class="ct-bar lf-bar" id="utilLfb" style="display:none"></div>
+<div class="card-b"><table class="tbl-hist" style="width:100%"><thead><tr><th style="width:28px"></th><th>Наименование</th><th>GTIN</th><th>Группа</th><th style="text-align:right">Кол</th><th style="text-align:right;white-space:nowrap">Вес, кг</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody id="utilHistTB3" class="tfix"></tbody></table><div id="utilHistTB3Pagination"></div></div>
+</div></div>
+<div class="section" id="s-hist-circ">
+<div class="card has-lfb lf-stick"><div class="card-h" style="flex-wrap:wrap;gap:8px"><div class="card-t"><i class="ic ic-cycle"></i> Ввод в оборот</div><div class="flt-bar" style="display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap"><input class="inp" id="circHistSearch" placeholder="Поиск..." aria-label="Поиск по вводу в оборот" style="width:180px" oninput="circGoPage(1)"><button type="button" class="btn btn-d btn-sm" id="circDelSel3" style="display:none" onclick="hDelSel('circ')"><i class="ic ic-trash"></i> Удалить</button></div></div>
+<div class="ct-bar lf-bar" id="circLfb" style="display:none"></div>
+<div class="card-b"><table class="tbl-hist" style="width:100%"><thead><tr><th style="width:28px"></th><th>Наименование</th><th>GTIN</th><th>Группа</th><th style="text-align:right">Кол</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody id="circHistTB3" class="tfix"></tbody></table><div id="circHistTB3Pagination"></div></div>
+</div></div>
+<div class="section" id="s-hist-withdraw">
+<div class="card has-lfb lf-stick"><div class="card-h" style="flex-wrap:wrap;gap:8px"><div class="card-t"><i class="ic ic-undo"></i> Вывод из оборота</div><div class="flt-bar" style="display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap"><input class="inp" id="withdrawHistSearch" placeholder="Поиск..." aria-label="Поиск по выводу из оборота" style="width:180px" oninput="withdrawGoPage(1)"><button type="button" class="btn btn-d btn-sm" id="withdrawDelSel3" style="display:none" onclick="hDelSel('withdraw')"><i class="ic ic-trash"></i> Удалить</button></div></div>
+<div class="ct-bar lf-bar" id="withdrawLfb" style="display:none"></div>
+<div class="card-b"><table class="tbl-hist" style="width:100%"><thead><tr><th style="width:28px"></th><th>Наименование</th><th>GTIN</th><th>Группа</th><th style="text-align:right">Кол</th><th>Причина</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody id="withdrawHistTB3" class="tfix"></tbody></table><div id="withdrawHistTB3Pagination"></div></div>
+</div></div>
+<div class="section" id="s-validation">
+<div class="card">
+<div class="card-h"><div class="card-t"><i class="ic ic-download"></i> Источник для проверки</div></div>
+<div class="card-b">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+<button type="button" class="settings-tab active" data-valmode="standalone" onclick="valModeSwitch('standalone')"><i class="ic ic-search"></i> Валидация</button>
+<button type="button" class="settings-tab" data-valmode="dl" onclick="valModeSwitch('dl')"><i class="ic ic-download"></i> Валидация из выгрузки с весов</button>
+</div>
+<div id="valDlModeDiv">
+<div class="field" style="margin-bottom:0"><label for="valDl">Выгрузка с весов</label><select class="inp" id="valDl" onchange="valLoad()"></select></div>
+</div>
+<div id="valStandaloneModeDiv" style="display:none"></div>
+</div>
+</div>
+<div class="card" id="valCard" style="display:none;margin-top:12px">
+<div class="card-h">
+<div class="card-t"><i class="ic ic-search"></i> Сканирование</div>
+<div style="display:flex;gap:6px;align-items:center"><span id="valStats" class="tm" style="color:var(--accent2)">0 / 0</span>
+<button type="button" class="btn btn-g btn-sm" onclick="valFsToggle(true)" title="Режим сканирования на весь экран — крупный счётчик и сигналы"><i class="ic ic-fit"></i> На весь экран</button></div>
+</div>
+<div class="card-b">
+<textarea class="inp" id="valInput" placeholder="Сюда сканируйте КМ..." aria-label="Поле для сканирования кодов маркировки" rows="2" style="font-family:var(--mono);font-size:13px;padding:10px 12px;resize:none;width:100%" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+<button type="button" class="btn btn-p" onclick="valCheckAll()"><i class="ic ic-search"></i> Проверить все</button>
+<button type="button" class="btn btn-g" onclick="$('valInput').value='';$('valInput').focus()">Очистить</button>
+<button type="button" class="btn btn-g" onclick="valReset()">Сброс валидации</button>
+<button type="button" class="btn btn-g" id="valGismtBtn" onclick="valCheckGismt()" title="Проверить криптохвост кодов на сервере ГИС МТ (не только по формату, а по-настоящему)"><i class="ic ic-satellite"></i> Сверить с ГИС МТ</button>
+<span id="valBuf" style="font-size:12px;color:var(--text-muted);margin-left:auto">0 кодов</span>
+</div>
+<div id="valResult" style="min-height:28px;margin-top:8px"></div>
+<div class="pw" style="margin-top:6px"><div class="pb" id="valBar" style="width:0%"></div></div>
+<div class="val-stats">
+<div class="val-stat"><span class="val-stat-ic vs-all"><i class="ic ic-qr"></i></span><span class="val-stat-tx"><b id="valStatTotal">0</b><span>Всего</span></span></div>
+<div class="val-stat"><span class="val-stat-ic vs-ok"><i class="ic ic-check"></i></span><span class="val-stat-tx"><b id="valStatOk">0</b><span>Принято</span></span></div>
+<div class="val-stat"><span class="val-stat-ic vs-wgt"><i class="ic ic-scale"></i></span><span class="val-stat-tx"><b id="valStatWgt">0.000</b><span id="valStatWgtLabel">кг <i class="ic ic-xs ic-check"></i></span></span></div>
+</div>
+</div>
+</div>
+<div id="valFs" class="val-fs vfs2" style="display:none">
+<div class="val-fs-top">
+<div class="vfs-title">
+<span class="vfs-ic"><i class="ic ic-check"></i></span>
+<div class="vfs-tt"><div class="vfs-btn-sp" aria-hidden="true"></div><div class="val-fs-label" id="valFsLabel">Валидация · сканирование</div><div id="valFsName" class="val-fs-name">—</div></div>
+</div>
+<div class="vfs-btns">
+<div class="vfs-clock" aria-label="Текущие дата и время">
+<div class="vfs-clock-date">
+<span class="vfs-ci" aria-hidden="true"><i class="ic ic-calendar"></i></span>
+<span class="vfs-clock-d"><span id="vfsClockW"></span><b id="vfsClockD"></b></span>
+</div>
+<span class="vfs-clock-sep" aria-hidden="true"></span>
+<div class="vfs-clock-time">
+<svg class="vfs-face" viewBox="0 0 40 40" aria-hidden="true">
+<circle class="vfs-face-bg" cx="20" cy="20" r="17.5"/>
+<g class="vfs-face-tk"><line x1="20" y1="5.5" x2="20" y2="8.5"/><line x1="34.5" y1="20" x2="31.5" y2="20"/><line x1="20" y1="34.5" x2="20" y2="31.5"/><line x1="5.5" y1="20" x2="8.5" y2="20"/></g>
+<line class="vfs-face-h" id="vfsHandH" x1="20" y1="20" x2="20" y2="11.5"/>
+<line class="vfs-face-m" id="vfsHandM" x1="20" y1="20" x2="20" y2="8"/>
+<circle class="vfs-face-c" cx="20" cy="20" r="2.2"/>
+</svg>
+<span class="vfs-tm" id="vfsClockT">--:--</span>
+</div>
+</div>
+<button type="button" class="btn btn-g" onclick="valFsListToggle()" title="Список провалидированных кодов маркировки"><i class="ic ic-clipboard"></i><span class="vfs-bt-l"> Список КМ</span><span class="vfs-bt-s"> Список</span> <span class="vfs-cnt" id="valFsListBtnCnt">0</span></button>
+<button type="button" class="btn btn-g" onclick="valFsBack()" title="Назад"><i class="ic ic-left"></i><span class="vfs-bt-l"> Назад</span><span class="vfs-bt-s"> Назад</span></button>
+<button type="button" class="btn btn-p vfs-save" onclick="valSave()"><i class="ic ic-save"></i><span class="vfs-bt-l"> Сохранить отчёт</span><span class="vfs-bt-s"> Сохранить</span></button>
+</div>
+</div>
+<div class="val-fs-body">
+<div class="val-fs-main vfs-card">
+<div class="vfs-ring" id="vfsRingBox">
+<svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="vfsGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#10b981"/></linearGradient>
+<radialGradient id="vfsFill" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="currentColor" stop-opacity=".14"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+<circle class="vfs-ring-halo" cx="110" cy="110" r="106"/>
+<circle class="vfs-ring-fill" cx="110" cy="110" r="90"/>
+<circle class="vfs-ring-bg" cx="110" cy="110" r="96"/><circle class="vfs-ring-fg" id="vfsRing" cx="110" cy="110" r="96"/></svg>
+<div class="vfs-ring-in">
+<div class="val-fs-count"><span id="valFsOk">0</span></div>
+<div id="valFsOf" class="val-fs-of"></div>
+</div>
+</div>
+<div id="valFsWgt" class="val-fs-wgt"></div>
+<div id="valFsUnit" class="val-fs-unit"></div>
+<div id="valFsLast" class="val-fs-last">Сканируйте код маркировки</div>
+<div id="valFsSlot" class="val-fs-slot"></div>
+<div class="val-fs-mini vfs-chips">
+<span class="vfs-chip ok"><i class="ic ic-check"></i>Принято <b id="vfsOkN">0</b></span>
+<span class="vfs-chip err"><i class="ic ic-x-circle"></i>Ошибок <b id="valFsFail">0</b></span>
+<span class="vfs-chip dup"><i class="ic ic-refresh"></i>Повторов <b id="valFsDup">0</b></span>
+</div>
+</div>
+<div class="val-fs-side vfs-card">
+<div class="val-fs-side-t"><i class="ic ic-clock"></i> Последние сканы</div>
+<div id="valFsHist" class="vfs-hist"></div>
+</div>
+</div>
+<div id="valFsList" class="val-fs-list" style="display:none">
+<div class="val-fs-list-h">
+<div style="font-weight:800;font-size:18px">Провалидированные КМ: <span id="valFsListCnt">0</span></div>
+<input class="inp" id="valFsListQ" placeholder="Поиск по коду…" aria-label="Поиск по коду" oninput="_valFsListRender()" style="max-width:280px">
+<button type="button" class="btn btn-g" onclick="valFsListToggle()"><i class="ic ic-close"></i> Закрыть</button>
+</div>
+<div class="val-fs-list-b"><table class="tbl"><thead><tr><th class="tc" style="width:56px">№</th><th>Код маркировки</th><th class="tr" style="width:120px">Вес / кол-во</th></tr></thead><tbody id="valFsListBody"></tbody></table></div>
+</div>
+</div>
+<div class="card" id="valTable" style="display:none;margin-top:12px">
+<div class="card-h" style="flex-wrap:wrap;gap:8px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<div class="card-t"><i class="ic ic-clipboard"></i> Результат валидации</div>
+<label class="val-date-chip" for="valRepProdDate"><i class="ic ic-calendar"></i><span>Дата производства</span>
+<input class="inp" id="valRepProdDate" type="date" onchange="valRepProdDateChanged(this.value)"></label>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button type="button" class="btn btn-s btn-sm op-hidden" onclick="valCsv()"><i class="ic ic-download"></i> CSV полный</button>
+<button type="button" class="btn btn-v btn-sm op-hidden" onclick="valToReport()"><i class="ic ic-upload"></i> Нанесение <span class="val-okmark" title="только принятые коды"><i class="ic ic-check"></i></span></button>
+<button type="button" class="btn btn-s btn-sm op-hidden" onclick="valToCirc()"><i class="ic ic-refresh"></i> Оборот <span class="val-okmark" title="только принятые коды"><i class="ic ic-check"></i></span></button>
+<button type="button" class="btn btn-p btn-sm" onclick="valSave()"><i class="ic ic-save"></i> Сохранить</button>
+</div>
+</div>
+<div class="card-b" style="padding-bottom:0">
+<div style="overflow-x:auto"><table><thead><tr><th style="width:30px">№</th><th style="width:150px">Статус</th><th>Код КМ (24 символа)</th><th>Наименование</th><th style="width:80px;text-align:right" id="valMassColHeader">Масса, кг</th><th style="width:30px"></th></tr></thead><tbody id="valTB"></tbody></table></div>
+<div id="valPgBox"></div>
+<div id="valTotalRow" class="val-total" style="display:none">
+<div class="val-total-main"><span class="val-total-ic"><i class="ic ic-stack"></i></span><span>Итого</span><b id="valTotalKg">0.000</b><span id="valTotalKgLabel">кг</span></div>
+<div class="val-total-sub">Валидировано <b id="valTotalOk">0</b> из <b id="valTotalAll">0</b><span class="val-total-bar"><i id="valTotalBar"></i></span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="overlay" id="histCodesModal"><div class="modal hcm" role="dialog" aria-labelledby="histCodesTitle">
+<div class="hcm-h">
+<span class="hcm-ic"><i class="ic ic-clipboard"></i></span>
+<div class="hcm-tt"><div class="hcm-t" id="histCodesTitle">Коды маркировки</div><div class="hcm-s" id="histCodesSub"></div></div>
+<button type="button" class="btn btn-s hcm-btn" id="histCodesCsvBtn" onclick="histCodesCsv()" title="Скачать коды в CSV"><i class="ic ic-download"></i> CSV</button>
+<button type="button" class="close hcm-x" onclick="$('histCodesModal').classList.remove('open')" title="Закрыть" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="hcm-err" id="histCodesErr" style="display:none"></div>
+<div class="hcm-bar">
+<div class="hcm-info" id="histCodesInfo"></div>
+<label class="hcm-q"><i class="ic ic-search"></i><input type="text" id="histCodesQ" placeholder="Найти код…" autocomplete="off" oninput="histCodesFilter()" aria-label="Найти код"></label>
+</div>
+<div class="hcm-b" id="histCodesBody"></div>
+</div></div>
+<div class="overlay" id="updModal"><div class="modal hcm" role="dialog" aria-modal="true" aria-labelledby="updTitle">
+<div class="hcm-h">
+<span class="hcm-ic"><i class="ic ic-clipboard"></i></span>
+<div class="hcm-tt"><div class="hcm-t" id="updTitle">Состав сборки для УПД</div><div class="hcm-s" id="updSub"></div></div>
+<a class="btn btn-s hcm-btn" id="updCsv" download><i class="ic ic-download"></i> CSV</a>
+<button type="button" class="close hcm-x" onclick="$('updModal').classList.remove('open')" title="Закрыть" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+</div>
+<div class="hcm-bar">
+<div class="hcm-info vr2 upd-summary" id="updInfo"></div>
+<div class="upd-modal-tools">
+<label class="hcm-q"><i class="ic ic-search"></i><input type="search" id="updCodeSearch" placeholder="Отсканируйте код или введите товар / GTIN…" autocomplete="off" aria-label="Поиск по составу сборки" oninput="updCodePage(1)"></label>
+<button type="button" class="btn btn-d btn-sm" id="updCodeDelSel" style="display:none" onclick="updDeleteSelectedCodes()"><i class="ic ic-trash"></i> <span id="updCodeDelSelLbl">Удалить</span></button>
+</div>
+</div>
+<div class="upd-scan-note" id="updScanNote" style="display:none"></div>
+<div class="hcm-b" id="updBody" aria-live="polite"></div>
+<div id="updCodePagination"></div>
+</div></div>
+<div class="overlay" id="valBatchModal"><div class="modal vb-modal"><div class="modal-h vb-h"><div class="vb-ht"><span class="vb-hic"><i class="ic ic-upload"></i></span><div><div class="modal-t">Отправка в ГИС МТ</div><div class="vb-hs">Нанесение и ввод в оборот по отмеченным отчётам валидации</div></div></div><button type="button" class="close" onclick="valBatchClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button></div><div class="vb-top" id="vbTop"></div><div class="modal-b vb-body" id="vbBody"></div><div class="modal-f vb-foot" id="vbFoot"></div></div></div>
+<div class="overlay" id="shopBatchModal"><div class="modal vb-modal"><div class="modal-h vb-h"><div class="vb-ht"><span class="vb-hic"><i class="ic ic-undo"></i></span><div><div class="modal-t">Вывод из оборота</div><div class="vb-hs">Отмеченные отчёты магазинов — документами «Вывода из оборота» в ГИС МТ</div></div></div><button type="button" class="close" onclick="shopBatchClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button></div><div class="vb-top" id="sbTop"></div><div class="modal-b vb-body" id="sbBody"></div><div class="modal-f vb-foot" id="sbFoot"></div></div></div>
+<div class="overlay" id="valRecModal"><div class="modal vrec-modal" style="max-width:980px;width:94%">
+<div class="modal-h"><div class="modal-t"><i class="ic ic-undo"></i> Восстановление отчётов валидации</div>
+<button type="button" class="close" onclick="$('valRecModal').classList.remove('open')" aria-label="Закрыть"><i class="ic ic-close"></i></button></div>
+<div class="modal-b" id="valRecBody"></div>
+<div class="modal-f"><button type="button" class="btn btn-d" id="valRecClrBtn" onclick="valRecClear()" disabled><i class="ic ic-trash"></i> Очистить корзину</button><span style="flex:1"></span><button type="button" class="btn btn-g" onclick="$('valRecModal').classList.remove('open')">Закрыть</button></div>
+</div></div>
+<div class="overlay" id="dlReportModal"><div class="modal" style="max-width:1600px;width:92%">
+<div class="modal-h" style="flex-wrap:wrap;gap:8px"><div class="modal-t"><i class="ic ic-chart"></i> Отчёт — <span id="dlRepCount">0</span> строк</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-s btn-sm op-hidden" onclick="dlRepCsv()"><i class="ic ic-download"></i> CSV</button><button type="button" class="btn btn-v btn-sm op-hidden" onclick="dlToReport()"><i class="ic ic-upload"></i> Нанесение</button><button type="button" class="btn btn-p btn-sm op-hidden" onclick="dlToCirc()"><i class="ic ic-refresh"></i> Оборот</button><button type="button" class="btn btn-g btn-sm" onclick="goValidation()"><i class="ic ic-search"></i> Валидация</button><button type="button" class="close" onclick="dlReportClose()"><i class="ic ic-close"></i> </button></div></div>
+<div class="modal-b">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+<div><b><i class="ic ic-box"></i> Итого:</b> <span id="dlRepTotal" style="color:var(--green);font-weight:700">0</span> кг <span id="dlRepDev" style="font-weight:600"></span></div>
+<div style="display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:4px 10px 4px 12px">
+<label for="dlRepProdDate" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--text-muted);white-space:nowrap"><i class="ic ic-calendar"></i> Дата производства</label>
+<input class="inp" id="dlRepProdDate" type="date" style="padding:4px 6px;font-weight:700;color:var(--green);width:150px" onchange="dlRepProdDateChanged(this.value)">
+</div>
+</div>
+<div style="display:flex;gap:6px;align-items:center"><input class="inp" id="dlRepSearch" placeholder="Поиск..." aria-label="Поиск по записям выгрузки" style="width:200px" oninput="dlRepRender()"><span id="dlRepFiltered" style="font-size:11.5px;color:var(--text-muted)"></span></div>
+</div>
+<div class="dlrep-scroll"><table><thead><tr><th style="width:30px">№</th><th>Наименование</th><th style="width:130px">GTIN</th><th>Код КМ</th><th style="width:90px">Масса (кг)</th><th class="admin-only" style="width:30px"></th></tr></thead><tbody id="dlRepTB"></tbody></table></div>
+</div>
+</div></div>
+<div class="overlay" id="balanceModal"><div class="modal" style="max-width:520px">
+<div class="modal-h" style="display:flex;justify-content:space-between;align-items:center"><div class="modal-t"><i class="ic ic-coins"></i> Баланс по товарным группам</div><button type="button" class="close" onclick="$('balanceModal').classList.remove('open')"><i class="ic ic-close"></i> </button></div>
+<div class="modal-b" style="max-height:60vh;overflow-y:auto"><div style="border:1px solid var(--border);border-radius:var(--r2);overflow:hidden"><table><thead><tr><th>Товарная группа</th><th style="text-align:right">Баланс</th></tr></thead><tbody id="balanceModalTB"><tr><td colspan="2" style="text-align:center;color:var(--text-dim)">Загрузка...</td></tr></tbody></table></div></div>
+<div class="modal-f"><button type="button" class="btn btn-g btn-sm" onclick="lBalanceModal()"><i class="ic ic-refresh"></i> Обновить</button></div>
+</div></div>
+<script src="js/app-core.min.js?v=bc353ba2ab"></script>
+<script src="js/app-ui.min.js?v=5843b2cc4e"></script>
+<div id="appDebug" style="position:fixed;bottom:0;left:0;right:0;background:#1a0000;color:#ff6666;font-family:monospace;font-size:11.5px;padding:4px 8px;z-index:99999;display:none;max-height:80px;overflow:auto"></div>
+<script>
+/* Панель ошибок внизу экрана раньше открывалась сама при ЛЮБОЙ ошибке —
+в том числе при безобидных сбоях внешних скриптов (плагин КриптоПро,
+bwip-js с CDN), которые при жёсткой перезагрузке (Ctrl+Shift+R, кэш
+не используется) срабатывают почти всегда. Из-за этого после каждого
+Ctrl+Shift+R пользователя "выкидывало" на чёрное окно лога.
+Теперь ошибки уходят в консоль браузера (F12), а панель включается
+только вручную: ?debug=1 в адресе или localStorage.sglmark_debug='1'. */
+var _appDebugOn=(function(){try{return location.search.indexOf('debug=1')>=0||localStorage.getItem('sglmark_debug')==='1'}catch(e){return false}})();
+function _appDebugLog(text){
+console.error(text);
+if(!_appDebugOn)return;
+var d=document.getElementById('appDebug');
+if(d){d.style.display='block';d.innerHTML+=text+'<br>'}
+}
+window.onerror=function(msg,url,line){_appDebugLog('[ERR] '+msg+' (строка '+line+')')};
+window.addEventListener('unhandledrejection',function(e){_appDebugLog('[ERR] Promise: '+((e.reason&&e.reason.message)||e.reason))});
+console.log('[APP]  загружен');
+/* ══ START ══ */
+/* Быстрый старт: при открытии грузим только мелкие справочники, нужные
+сразу. Каталог и товарные группы грузит вход (_applyRole/_applyLogin),
+заказы — сам раздел «Заказы КМ» при открытии. Списки выгрузок и
+истории отчётов не нужны для первого экрана: подтягиваются фоном через
+секунду, когда главная уже нарисована (разделы, где они нужны, при
+открытии всё равно загружают их заново). Раньше всё это — включая
+полный список заказов на сотни КБ — грузилось до показа главной. */
+(async()=>{try{await Promise.all([lFT(),lSuz()]);wsInit();console.log('[APP]  OK')}catch(e){console.error('[APP] Init:',e)}})();
+setTimeout(function(){Promise.all([lDlHist(),lUtilHist(),lCircHist()]).catch(function(e){console.error('[APP] Фоновая загрузка:',e)})},1000);
+</script>
+</div>
+</div>
+</div>
+</body>

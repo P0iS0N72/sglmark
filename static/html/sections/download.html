@@ -1,0 +1,28 @@
+<div class="section" id="s-download"><div class="sc-wrap">
+<div class="card sc-card" id="dlParamsCard">
+  <div class="sc-head"><span class="sc-ic sc-ic-dl"><i class="ic ic-download"></i></span><div><div class="sc-t">Выгрузка с весов</div><div class="sc-s">Забираем результаты взвешивания с выбранных весов</div></div></div>
+  <div class="sc-body">
+    <div class="sc-step"><span class="sc-n">1</span>Весы</div>
+    <select class="inp sc-hidden" id="dlDev" aria-label="Весы"></select>
+    <div class="sc-devs" id="dlDevTiles"></div>
+    <div class="sc-step"><span class="sc-n">2</span>Что забираем</div>
+    <div class="field"><label for="dlFT">Тип файла</label><select class="inp" id="dlFT"></select></div>
+  </div>
+  <div class="sc-foot"><button type="button" class="btn btn-p sc-go" onclick="dlStart()"><i class="ic ic-download"></i> Запросить выгрузку</button></div>
+</div>
+<div class="card sc-log" id="dlLogCard"><div class="sc-log-in">
+  <div class="sc-log-h"><div class="sc-log-t"><i class="ic ic-clipboard"></i> Ход выгрузки</div><button type="button" class="btn btn-g btn-sm" onclick="clr('dlLog')">Очистить</button></div>
+  <div class="sc-stats">
+    <div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-scale"></i> Весы</span><span class="sc-stat-v" id="dlStDev">не выбраны</span><span class="sc-stat-s" id="dlStDevS"></span></div>
+    <div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-box"></i> Последняя</span><span class="sc-stat-v" id="dlStLast">—</span><span class="sc-stat-s" id="dlStLastS"></span></div>
+    <div class="sc-stat"><span class="sc-stat-k"><i class="ic ic-bolt"></i> Статус</span><span class="sc-stat-v" id="dlStSt">Ожидание</span><span class="sc-stat-s" id="dlStStS">готово к запуску</span></div>
+  </div>
+  <div class="sc-prog">
+    <div class="sc-prog-top"><span class="sc-prog-s" id="dlPT">Ожидание...</span><span class="sc-prog-p" id="dlPP">0%</span></div>
+    <div class="pw sc-pw"><div class="pb" id="dlBar"></div></div>
+  </div>
+  <div class="log sc-logbox" id="dlLog"><span class="l-i">— Ожидание —</span></div>
+  <div id="dlRes" class="sc-res">—</div>
+</div>
+</div>
+</div></div>

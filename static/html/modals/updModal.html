@@ -1,0 +1,18 @@
+<div class="overlay" id="updModal"><div class="modal hcm" role="dialog" aria-modal="true" aria-labelledby="updTitle">
+  <div class="hcm-h">
+    <span class="hcm-ic"><i class="ic ic-clipboard"></i></span>
+    <div class="hcm-tt"><div class="hcm-t" id="updTitle">Состав сборки для УПД</div><div class="hcm-s" id="updSub"></div></div>
+    <a class="btn btn-s hcm-btn" id="updCsv" download><i class="ic ic-download"></i> CSV</a>
+    <button type="button" class="close hcm-x" onclick="$('updModal').classList.remove('open')" title="Закрыть" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="hcm-bar">
+    <div class="hcm-info vr2 upd-summary" id="updInfo"></div>
+    <div class="upd-modal-tools">
+      <label class="hcm-q"><i class="ic ic-search"></i><input type="search" id="updCodeSearch" placeholder="Отсканируйте код или введите товар / GTIN…" autocomplete="off" aria-label="Поиск по составу сборки" oninput="updCodePage(1)"></label>
+      <button type="button" class="btn btn-d btn-sm" id="updCodeDelSel" style="display:none" onclick="updDeleteSelectedCodes()"><i class="ic ic-trash"></i> <span id="updCodeDelSelLbl">Удалить</span></button>
+    </div>
+  </div>
+  <div class="upd-scan-note" id="updScanNote" style="display:none"></div>
+  <div class="hcm-b" id="updBody" aria-live="polite"></div>
+  <div id="updCodePagination"></div>
+</div></div>

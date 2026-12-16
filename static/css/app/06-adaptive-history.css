@@ -1,0 +1,1365 @@
+/* Адаптивный слой, отчёты валидации, карточки истории, окна, скелетоны. Порядок файлов важен — см. BUNDLES в tools/build_static.py */
+/* АДАПТИВНЫЙ СЛОЙ — всё тянется на ширину окна и сжимается без обрезки. */
+/* Без «потолков» ширины у рабочих экранов. */
+
+.content,.main{min-width:0}
+
+.card{min-width:0;max-width:100%}
+img,canvas,svg,video{max-width:100%}
+/* Строки фильтров и панели кнопок переносятся, а не вылезают за край */
+
+.card-h{flex-wrap:wrap;row-gap:8px}
+/* Текст в таблицах переносится по словам, а не обрезается */
+td,th{overflow-wrap:break-word}
+
+/* Длинные коды/номера тоже переносятся, а не режутся */
+.tm{overflow-wrap:anywhere}
+
+@media (max-width:1250px){
+  #s-catalog th,#s-catalog td{width:auto!important}
+}
+@media (max-width:900px){
+  /* Пары колонок и сетки — в один столбец */
+  .row{grid-template-columns:1fr;flex-wrap:wrap}
+
+  .row>.col{min-width:200px}
+}
+@media (max-width:640px){
+  /* Все flex-ряды из разметки (инлайн-стили) переносятся */
+  .section div[style*="display:flex"]{flex-wrap:wrap}
+  .flt-bar>.inp,.flt-bar>select,.flt-bar>input{flex:1 1 100%;width:100%;min-width:0}
+  .modal{width:calc(100vw - 16px)!important;max-width:none!important}
+  .overlay{padding:8px}
+
+  /* ТАБЛИЦЫ → КАРТОЧКИ. Подписи колонок ставит _rtLabel (app.js) в
+     data-label каждой ячейки; на телефоне строка становится карточкой
+     «подпись — значение», без горизонтальной прокрутки. */
+  table.rt,table.rt tbody{display:block;width:100%!important;min-width:0!important}
+  table.rt thead{display:none}
+  table.rt tr{display:block;margin:0 0 10px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2)}
+  table.rt tr.tbl-empty{border:none;background:none;padding:0}
+  table.rt td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:auto!important;max-width:none!important;min-width:0!important;
+    padding:6px 0!important;border:none!important;text-align:right!important;white-space:normal!important}
+  table.rt td+td{border-top:1px dashed var(--border)!important}
+  table.rt td::before{content:attr(data-label);flex:none;max-width:45%;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim)}
+  table.rt td[data-label=""]::before{display:none}
+  table.rt td[data-label=""]{justify-content:flex-end}
+  table.rt td:first-child{text-align:left!important}
+  table.rt td.tc{justify-content:flex-end}
+  table.rt td[colspan]{display:block;text-align:center!important}
+  table.rt td[colspan]::before{display:none}
+}
+@media (max-width:1250px){
+  #s-catalog table{table-layout:auto;min-width:0}
+  .tbl-hist{min-width:0}
+  .tbl-hist .trunc{min-width:0}
+}
+@media (max-width:1250px){#s-catalog td.trunc{min-width:240px}}
+@media (max-width:640px){
+  table.rt td.trunc{display:block;text-align:left!important;font-size:15px!important}
+  table.rt td.trunc::before{display:block;max-width:none;margin-bottom:4px}
+  #s-catalog table.rt td{display:flex}
+  #s-catalog table.rt td.trunc{display:block!important;min-width:0}
+}
+
+/* Шапка полноэкранной валидации — переносится, кнопки не уезжают за край */
+
+.val-fs-top>div{min-width:0}
+.val-fs-top>div:last-child{justify-content:flex-end;flex:none;width:auto;flex-wrap:nowrap;margin-left:auto}
+
+@media (max-width:640px){.val-fs-top>div:last-child .btn{flex:1;justify-content:center}}
+
+/* ── Печать: число в квадрате не вылезает (2000, 10000…) ── */
+.lp-prod-q{width:auto;min-width:88px;padding:0 16px;box-sizing:border-box}
+.lp-prod-q b{font-size:clamp(26px,2.4vw,34px);white-space:nowrap}
+
+/* ── Загрузка/выгрузка — компактнее ── */
+.sc-head{padding:14px 18px}
+
+.sc-body{padding:12px 18px 0}
+
+#s-upload .field,#s-download .field{margin-bottom:12px}
+
+.sc-foot{padding:12px 18px 16px}
+
+.sc-stats{margin:0 18px 10px;gap:8px}
+
+/* Выбранный из остатка товар */
+.up-pick{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--accent);background:var(--accent-bg);margin-bottom:12px}
+.up-pick-q{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;height:60px;padding:0 12px;border-radius:12px;background:linear-gradient(150deg,var(--accent-hi),var(--accent-lo));color:#fff;line-height:1}
+.up-pick-q b{font-size:22px;font-weight:800;white-space:nowrap}
+.up-pick-q span{font-size:11px;font-weight:700;opacity:.9;margin-top:3px}
+.up-pick-t{flex:1;min-width:0}
+.up-pick-n{font-size:14px;font-weight:700;color:var(--text);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.up-pick-g{font-size:11.5px;font-family:var(--mono);color:var(--text-dim);margin-top:3px}
+.up-pick-x{flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--bg2);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.up-pick-x:hover{color:var(--accent);border-color:var(--accent)}
+.up-pick-x .ic{width:15px;height:15px}
+.up-empty{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;border:1.5px dashed var(--border2);background:var(--bg3);margin-bottom:12px}
+.up-empty-ic{flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1px solid var(--border)}
+.up-empty-ic .ic{width:17px;height:17px;color:var(--text-dim)}
+.up-empty-t{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}
+.up-empty-t b{font-size:13.5px}.up-empty-t span{font-size:12px;color:var(--text-dim)}
+
+/* ── Остаток: без значка перед названием, крупные цифры, группа читаемая ── */
+
+@media (max-width:640px){.st-num b{font-size:24px}}
+
+/* ══ ОТЧЁТЫ ВАЛИДАЦИИ (админ) ══ */
+.vr-wrap{border-radius:20px;overflow:hidden}
+.vr-all{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text-muted);padding:0 4px;margin:0;text-transform:none;letter-spacing:0;cursor:pointer}
+.vr-all input,.vr-chk input{width:17px;height:17px;cursor:pointer;accent-color:var(--accent);margin:0}
+.vr-card{position:relative;display:flex;align-items:stretch;gap:16px;padding:14px 16px 14px 20px;border-radius:16px;border:1px solid var(--border);background:var(--bg2);cursor:pointer;
+  transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease;overflow:hidden}
+.vr-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--border2)}
+.vr-card.is-new::before{background:#e11d48}
+.vr-card.is-done::before{background:#13a067}
+.vr-card:hover{border-color:var(--border2);box-shadow:0 10px 24px -16px rgba(0,0,0,.35);transform:translateY(-1px)}
+.vr-chk{display:flex;align-items:flex-start;padding-top:3px;margin:0;flex:none;cursor:pointer}
+.vr-main{flex:1;min-width:220px;display:flex;flex-direction:column;gap:7px}
+.vr-name{font-size:15.5px;font-weight:700;color:var(--text);line-height:1.35;overflow-wrap:anywhere}
+.vr-tags{display:flex;flex-wrap:wrap;gap:6px}
+.vr-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--bg3);border:1px solid var(--border);color:var(--text-muted)}
+.vr-tag .ic{width:12px;height:12px}
+.vr-tag-prod{color:#13a067;border-color:rgba(19,160,103,.3);background:rgba(19,160,103,.08)}
+.vr-m-download{color:#2563eb;border-color:rgba(37,99,235,.25);background:rgba(37,99,235,.07)}
+.vr-m-standalone{color:#7c3aed;border-color:rgba(124,58,237,.25);background:rgba(124,58,237,.07)}
+.vr-m-unit{color:#d97706;border-color:rgba(217,119,6,.25);background:rgba(217,119,6,.07)}
+.vr-m-scan{color:#7c3aed;border-color:rgba(124,58,237,.25);background:rgba(124,58,237,.07)}
+.vr-m-print{color:#0e7490;border-color:rgba(14,116,144,.28);background:rgba(14,116,144,.07)}
+.vr-sub{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-dim)}
+.vr-sub span{display:inline-flex;align-items:center;gap:5px}
+.vr-sub .ic{width:12px;height:12px}
+.vr-mono{font-family:var(--mono)}
+.vr-mets{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none}
+.vr-m{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--bg3);border:1px solid var(--border);min-width:72px;padding:6px 10px}
+.vr-m b{font-weight:800;font-family:var(--mono);line-height:1.1;color:var(--text);font-size:17px}
+.vr-m span{font-size:10.5px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.vr-m.ok b{color:#13a067}.vr-m.bad b{color:#e11d48}.vr-m.zero b{color:var(--text-dim)}.vr-m.warn b{color:#d97706}.vr-m.kg b{color:#7c3aed}
+.vr-side{flex:none;display:flex;flex-direction:column;gap:8px;cursor:default;min-width:300px;justify-content:center}
+.vr-steps{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:12px;background:var(--bg3);border:1px solid var(--border)}
+.vr-step{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600}
+.vr-step-v{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.vr-step.ok .vr-step-v{background:rgba(19,160,103,.12);color:#13a067}
+.vr-step.bad .vr-step-v{background:rgba(225,29,72,.1);color:#e11d48}
+.vr-step.wait .vr-step-v{background:rgba(217,119,6,.12);color:#d97706}
+.vr-acts{display:flex;gap:6px}
+.vr-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text-muted);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.vr-btn .ic{width:14px;height:14px}
+.vr-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.vr-ib{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vr-ib .ic{width:14px;height:14px}
+.vr-ib:hover{border-color:var(--accent);color:var(--accent)}
+.vr-ib.is-del:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+@media (max-width:1400px){.vr-card{flex-wrap:wrap}.vr-side{flex-direction:row;width:100%;align-items:stretch;min-width:0}.vr-steps{flex:1}.vr-acts{flex:1;align-items:center}}
+@media (max-width:700px){
+  .vr-card{padding:12px 12px 12px 16px;gap:10px;flex-wrap:wrap}
+  .vr-side{flex-direction:column}
+  .vr-mets{width:100%}.vr-m{flex:1}
+}
+/* Остаток: шкалы нет — число по центру строки */
+
+.vr-main .vr-mets{margin-top:4px}
+
+@media (max-width:700px){.vr-main{min-width:0;flex:1 1 calc(100% - 40px)}}
+/* Отчёты валидации — подсветка всей карточки */
+.vr-card.is-new{background:var(--red-bg);border-color:rgba(225,29,72,.25)}
+.vr-card.is-done{background:var(--green-bg);border-color:rgba(19,160,103,.3)}
+.vr-card.is-part::before{background:#e11d48}
+.vr-card .vr-tag,.vr-card .vr-m,.vr-card .vr-steps{background:var(--bg2)}
+.vr-card .vr-mets{align-self:center}
+
+.vr-side:empty{display:none}
+/* Печать: номер партии — подпись «Найдено в резерве» не наезжает на поле */
+
+#lblPartyWrap{margin-bottom:12px}
+#lblPartyNote.lp-hint{margin:8px 0 0;display:flex;align-items:center;gap:6px}
+#lblPartyNote.lp-hint:empty{display:none}
+.lp-party select.inp{font-family:var(--mono);font-size:15px;letter-spacing:.02em;line-height:var(--lp-h)}
+
+/* ══ ОТЧЁТЫ ВАЛИДАЦИИ — список-таблица, сгруппированная по дням ══ */
+.vt-name{font-size:14.5px;font-weight:700;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ══ ОТЧЁТЫ ВАЛИДАЦИИ — карточки, ровные колонки ══ */
+#valSavedList{display:flex;flex-direction:column;gap:8px!important;padding:10px 12px}
+.vr2{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) 168px 340px;gap:14px;padding:10px 14px 10px 20px;border-radius:14px}
+.vr2::before{width:6px;border-radius:0}
+.vr2 .vr-chk{align-self:start;padding-top:2px}
+.vr2 .vr-main{min-width:0;gap:5px}
+.vr2 .vr-name{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.3;-webkit-line-clamp:3}
+.vr2 .vr-tag{background:var(--bg2);font-size:11.5px;padding:2px 8px;gap:4px}
+.vr2 .vr-mets{display:grid;align-self:center;width:100%;grid-template-columns:repeat(2,1fr);gap:6px}
+.vr2 .vr-m{min-width:0;background:var(--bg2);padding:5px 4px;border-radius:10px}
+.vr2 .vr-m.zero b{color:var(--text-dim)}
+.vr2 .vr-side{display:flex;flex-direction:column;min-width:0;width:100%;gap:6px}
+.vr2 .vr-acts{display:grid;grid-template-columns:1fr 1fr 30px 30px;gap:5px;align-items:center}
+.vr2.is-done{box-shadow:inset 0 0 0 1px rgba(19,160,103,.15)}
+.vr2.is-new{box-shadow:inset 0 0 0 1px rgba(225,29,72,.1)}
+@media (max-width:1500px){
+  .vr2 .vr-side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;grid-column:auto;display:flex;flex-direction:column}
+  .vr2 .vr-acts{align-self:center}
+}
+@media (max-width:900px){
+  .vr2 .vr-mets,.vr2 .vr-side{grid-column:1/-1}
+  .vr2 .vr-side{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+
+  .vr2 .vr-mets{grid-column:1/-1}
+}
+/* Компактная карточка отчёта валидации: всё в одну строку на широком экране. */
+
+.vr2.is-op{grid-template-columns:minmax(0,1fr) 168px}
+
+.vr2 .vr-sub{font-size:12px;gap:2px 14px}
+
+.vr2 .vr-m b{white-space:nowrap;letter-spacing:-.02em;font-size:15px}
+.vr2 .vr-m.kg b{font-size:14.5px}
+.vr2 .vr-m span{font-size:9.5px;margin-top:1px}
+
+.vr2 .vr-steps{background:var(--bg2);padding:5px 10px;gap:3px;border-radius:10px}
+.vr2 .vr-step{font-size:12px}
+.vr2 .vr-step-v{font-size:11px;padding:1px 8px}
+
+.vr2 .vr-btn{font-size:12px;border-radius:9px;height:var(--ctl-s)}
+.vr2 .vr-ib{width:30px;height:30px;border-radius:9px}
+@media (max-width:1500px){
+  .vr2{grid-template-columns:auto minmax(0,1fr) 150px 300px}
+
+}
+@media (max-width:1150px){
+  .vr2{grid-template-columns:auto minmax(0,1fr) 150px}
+  .vr2 .vr-side{grid-column:2/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+}
+@media (max-width:900px){
+  .vr2,.vr2.is-op{grid-template-columns:auto minmax(0,1fr)}
+  .vr2.is-op{grid-template-columns:minmax(0,1fr)}
+
+  .vr2 .vr-side{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch}
+  .vr2 .vr-acts{width:100%}
+  .vr2 .vr-name{-webkit-line-clamp:4}
+}
+/* Способ: сплошная заливка, как у типа товара */
+.vr2 .vr-tag.vr-m-scan{color:#fff;border-color:#6d28d9;background:#7c3aed}
+.vr2 .vr-tag.vr-m-print{color:#fff;border-color:#0e7490;background:#0891b2}
+.vr2 .vr-tag.vr-m-download{color:#fff;border-color:#334155;background:#475569}
+.vr2 .vr-tag.vr-tag-prod{color:#0f8a57;border-color:rgba(15,138,87,.5);background:rgba(19,160,103,.14)}
+[data-theme="light"] .vr2 .vr-tag{font-weight:700}
+@media (max-width:480px){.vr2 .vr-acts{grid-template-columns:1fr 1fr 34px 34px}.vr2 .vr-btn{padding:0 6px;font-size:12px}}
+/* Валидация: кнопки всегда справа сверху, название рядом и не выталкивает их вниз */
+
+.val-fs-top>div:first-child{flex:1 1 auto;min-width:0}
+
+@media (max-width:900px){
+  .val-fs-top{flex-wrap:wrap}
+  .val-fs-top>div:last-child{width:100%;flex-wrap:wrap}
+  .val-fs-top>div:last-child .btn{flex:1;justify-content:center}
+}
+
+/* АНИМАЦИЯ ВСЕХ ЗНАЧКОВ — при наведении на любой кликабельный элемент
+   (кнопку, пункт меню, плитку, строку), при открытии раздела — значки
+   заголовков «проявляются». У каждого значка своё движение по смыслу. */
+.ic{transform-origin:50% 50%;will-change:auto}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi,.sc-dev,.usr-card,.vr-card,.oph-row,.um-item):hover .ic-download{animation:icDrop .6s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi,.sc-dev,.usr-card,.vr-card,.oph-row,.um-item):hover :is(.ic-upload,.ic-save,.ic-up){animation:icLift .6s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi,.oph-row,.um-item):hover :is(.ic-refresh,.ic-cycle,.ic-redo,.ic-undo){animation:icSpin .7s cubic-bezier(.45,.05,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.um-item):hover .ic-gear{animation:icSpin 1s cubic-bezier(.45,.05,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi,.vr-card,.oph-row,.um-item):hover :is(.ic-check,.ic-clipboard-check,.ic-x-circle){animation:icPop .55s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item):hover :is(.ic-trash,.ic-broom,.ic-close){animation:icShake .6s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.um-item):hover :is(.ic-pencil,.ic-key,.ic-link,.ic-tag,.ic-text){animation:icLean .6s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item):hover :is(.ic-search,.ic-qr,.ic-barcode,.ic-grid,.ic-km-check){animation:icScan .7s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.um-item):hover :is(.ic-play,.ic-right,.ic-exit,.ic-send-off){animation:icNudge .6s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item):hover .ic-left{animation:icNudgeBack .6s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi,.sc-dev,.oph-row):hover :is(.ic-printer,.ic-copy,.ic-file,.ic-doc,.ic-clipboard,.ic-image){animation:icPress .6s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi,.sc-dev,.usr-card,.oph-row){--icw:icWobble}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi,.sc-dev,.usr-card,.oph-row):hover :is(.ic-scale,.ic-box,.ic-stack,.ic-users,.ic-coins,.ic-db,.ic-batch,.ic-merge,.ic-satellite,.ic-chart){animation:icWobble .7s cubic-bezier(.4,0,.2,1)}
+:is(button,a,label,[onclick],[role=button],.nav-item,.st-kpi):hover :is(.ic-calendar,.ic-clock,.ic-lock,.ic-bolt,.ic-fit,.ic-line,.ic-minus,.ic-plus){animation:icPop .55s cubic-bezier(.4,0,.2,1)}
+:is(button,a,[onclick],[role=button]):hover :is(.ic-bell,.ic-bell-solid){animation:bellHover .7s ease}
+:is(button,a,[onclick],[role=button]):hover :is(.ic-moon,.ic-sun){animation:icSpin .8s cubic-bezier(.45,.05,.2,1)}
+@keyframes icWobble{0%,100%{transform:none}25%{transform:rotate(-9deg) scale(1.06)}55%{transform:rotate(6deg) scale(1.06)}80%{transform:rotate(-2deg)}}
+/* Значки в заголовках карточек и пунктах меню «проявляются» при открытии раздела */
+.section.active .ct-ic .ic{animation:icAppear .55s cubic-bezier(.34,1.56,.64,1) both}
+.nav-item.active .ni .ic{animation:icAppear .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes icAppear{0%{transform:scale(.3) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+/* Уважение к системной настройке «уменьшить движение» */
+@media (prefers-reduced-motion:reduce){.ic,.section.active .ct-ic .ic,.nav-item.active .ni .ic{animation:none!important}}
+.u-tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.u-tools>div{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ══ Остаток: строки-карточки с промежутками, цветные товарные группы ══ */
+
+#s-stock .card-b{padding:0 12px 6px!important}
+#s-stock thead th{background:none;border:none}
+#stockTB tr.st-row td{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+#stockTB tr.st-row td:first-child{border-left:1px solid var(--border);border-radius:14px 0 0 14px}
+#stockTB tr.st-row td:last-child{border-right:1px solid var(--border);border-radius:0 14px 14px 0}
+html:not([data-role="admin"]) #stockTB tr.st-row td:nth-child(2){border-right:1px solid var(--border);border-radius:0 14px 14px 0}
+#stockTB tr.st-row:hover td{background:var(--accent-bg);border-color:rgba(var(--accent-rgb),.35)}
+#stockTB tr.st-row.is-low td:first-child{box-shadow:inset 4px 0 0 #d97706}
+#stockTB tr.st-row.is-zero td{opacity:.75}
+
+.st-pg::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pg);flex:none}
+/* Оператору — крупнее */
+@media (max-width:640px){
+  #s-stock table{border-spacing:0}
+
+  #stockTB tr.st-row td{border:none!important;border-radius:0!important;background:none}
+}
+/* Оператору в остатке — ещё крупнее */
+html:not([data-role="admin"]) .st-name{font-size:24px;line-height:1.3}
+html:not([data-role="admin"]) .st-num b{font-size:46px}
+html:not([data-role="admin"]) #stockTB tr.st-row td{padding:22px 22px}
+@media (max-width:640px){
+  html:not([data-role="admin"]) .st-name{font-size:20px}
+  html:not([data-role="admin"]) .st-num b{font-size:34px}
+}
+
+/* ══ КАРТОЧКИ ИСТОРИИ (выгрузки, нанесение, ввод/вывод из оборота) ══ */
+table.hc-table{border-collapse:separate;table-layout:auto;min-width:0;border-spacing:0 6px}
+table.hc-table thead th{display:none}
+table.hc-table thead th:first-child{display:table-cell;background:none;border:none;padding:6px 6px 0 18px;width:auto}
+table.hc-table thead th:first-child::after{content:"Выбрать все";margin-left:8px;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-muted)}
+table.hc-table thead th:first-child input{width:17px;height:17px;vertical-align:-3px;accent-color:var(--accent)}
+.hc-wrap{padding:0 12px 4px}
+table.hc-table tr.hc-tr td{padding:0!important;border:none!important;background:none!important;box-shadow:none!important}
+table.hc-table tbody tr:hover{background:none!important;box-shadow:none!important}
+.hc{position:relative;display:grid;align-items:center;border:1px solid var(--border);background:var(--bg2);cursor:pointer;overflow:hidden;transition:box-shadow .15s ease,transform .15s ease;grid-template-columns:auto minmax(0,1fr) auto 300px;gap:14px;padding:10px 14px 10px 20px;border-radius:14px}
+.hc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--border2)}
+.hc:hover{box-shadow:0 12px 26px -18px rgba(0,0,0,.45);transform:translateY(-1px)}
+.hc.hc-ok{background:var(--green-bg);border-color:rgba(19,160,103,.28)}.hc.hc-ok::before{background:#13a067}
+.hc.hc-bad{background:var(--red-bg);border-color:rgba(225,29,72,.22)}.hc.hc-bad::before{background:#e11d48}
+.hc.hc-wait{background:rgba(217,119,6,.07);border-color:rgba(217,119,6,.28)}.hc.hc-wait::before{background:#d97706}
+.hc-chk{display:flex;align-self:start;padding-top:2px;margin:0;cursor:pointer}
+.hc-chk input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;margin:0}
+.hc-main{min-width:0;display:flex;flex-direction:column;gap:5px}
+.hc-name{font-weight:700;color:var(--text);display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:14.5px;line-height:1.3;-webkit-line-clamp:3}
+.hc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.hc-tags:empty{display:none}
+.hc-tag{display:inline-flex;align-items:center;font-weight:600;border-radius:999px;background:var(--bg2);border:1px solid var(--border);color:var(--text-muted);font-size:11.5px;padding:2px 8px;gap:4px}
+.hc-tag .ic{width:12px;height:12px}
+.hc-tag-prod{color:#13a067;border-color:rgba(19,160,103,.3)}
+/* Тип товара: переменный вес / штучный — сплошная заливка, видно издалека */
+.gt-tag.gt-weight,.vr2 .gt-tag.gt-weight{color:#fff;border-color:#d97706;background:#e8890b}
+.gt-tag.gt-unit,.vr2 .gt-tag.gt-unit{color:#fff;border-color:#2563eb;background:#2f6fe4}
+.gt-tag .ic{background:#fff}
+.val-total-kg2{font-weight:600;color:var(--text-muted);margin-left:4px}
+.hc-tag-merge{color:#7c3aed;border-color:rgba(124,58,237,.3)}
+.hc-sub{display:flex;flex-wrap:wrap;color:var(--text-dim);font-size:12px;gap:2px 14px}
+.hc-sub span{display:inline-flex;align-items:center;gap:5px}
+.hc-sub span:empty{display:none}
+.hc-sub .ic{width:12px;height:12px}
+.hc-mono{font-family:var(--mono)}
+.hc-id{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block!important}
+.hc-mets{display:flex;gap:6px}
+.hc-m{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg2);border:1px solid var(--border);min-width:74px;padding:5px 6px;border-radius:10px}
+.hc-m b{font-weight:800;font-family:var(--mono);line-height:1.1;color:var(--text);white-space:nowrap;font-size:15px}
+.hc-m span{font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);font-size:9.5px;margin-top:1px}
+.hc-m.ok b{color:#13a067}.hc-m.kg b{color:#7c3aed}
+.hc-side{display:flex;flex-direction:column;cursor:default;min-width:0;gap:6px}
+.hc-sts{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--border);padding:5px 10px;gap:3px;border-radius:10px}
+.hc-st{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;color:var(--text-muted);font-size:12px}
+.hc-st b{font-weight:700;border-radius:999px;white-space:nowrap}
+.hc-st.ok b{background:rgba(19,160,103,.14);color:#13a067}
+.hc-st.bad b{background:rgba(225,29,72,.12);color:#e11d48}
+.hc-st.wait b{background:rgba(217,119,6,.14);color:#d97706}
+.hc-acts{display:flex;justify-content:flex-end;align-items:center;gap:5px}
+.hc-proc-w{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.hc-proc{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid rgba(225,29,72,.35);background:var(--bg2);color:#e11d48;font-weight:700;cursor:pointer}
+.hc-proc.on{border-color:rgba(19,160,103,.4);color:#13a067}
+.hc-proc .ic{width:14px;height:14px}
+.hc-proc:hover{background:var(--accent-bg)}
+.hc-proc-by{font-size:11px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-ib{flex:none;border:1px solid var(--border);background:var(--bg2);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hc-ib .ic{width:14px;height:14px}
+.hc-ib.is-del:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+@media (max-width:1300px){.hc-side{align-items:stretch;grid-column:auto;flex-direction:column}.hc-sts{flex:1}.hc-acts{flex:1}}
+@media (max-width:760px){
+  .hc-m{flex:1}
+}
+
+/* ══ Окно подтверждения — единый вид ══ */
+.modal.cf-modal{max-width:440px;text-align:center;padding:28px 26px 22px}
+.cf-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;animation:cfPop .35s cubic-bezier(.34,1.56,.64,1)}
+.cf-ic .ic{width:28px;height:28px}
+.cf-danger{background:rgba(225,29,72,.12);color:#e11d48}
+.cf-ok{background:rgba(19,160,103,.12);color:#13a067}
+.cf-info{background:var(--accent-bg);color:var(--accent)}
+.cf-t{font-size:18px;line-height:1.35;margin:0 0 8px}
+.cf-msg{font-size:14px;line-height:1.55;color:var(--text-muted);margin:0 0 4px;white-space:pre-line;text-align:left;max-height:50vh;overflow:auto;padding:10px 14px;border-radius:12px;background:var(--bg3)}
+.cf-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cf-btns .btn{height:44px;justify-content:center;font-size:14.5px;white-space:normal;line-height:1.2}
+@keyframes cfPop{0%{transform:scale(.4) rotate(-15deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* ══ Крупное уведомление оператору ══ */
+.op-flash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s ease;background:rgba(0,0,0,.35)}
+.op-flash.show{opacity:1;pointer-events:auto}
+.op-flash-box{display:flex;flex-direction:column;align-items:center;gap:14px;padding:44px 64px;border-radius:32px;color:#fff;text-align:center;max-width:min(860px,92vw);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.5);transform:scale(.85);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.op-flash.show .op-flash-box{transform:none}
+.op-flash-ok .op-flash-box{background:linear-gradient(150deg,#34c98e,#119a5f)}
+.op-flash-err .op-flash-box{background:linear-gradient(150deg,#fb7185,#d0103a)}
+.op-flash-info .op-flash-box{background:linear-gradient(150deg,var(--accent-hi),var(--accent-lo))}
+.op-flash-ic{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+.op-flash-ic .ic{width:62px;height:62px;color:#fff}
+.op-flash.show .op-flash-ic .ic{animation:icAppear .5s cubic-bezier(.34,1.56,.64,1)}
+.op-flash-t{font-size:clamp(30px,4.2vw,56px);font-weight:800;line-height:1.15}
+.op-flash-s{font-size:clamp(18px,2vw,26px);font-weight:600;opacity:.92}
+.op-flash-s:empty{display:none}
+
+/* ══ Скелетоны загрузки ══ */
+.sk{display:block;height:12px;border-radius:7px;background:linear-gradient(90deg,var(--bg3) 0%,var(--border) 40%,var(--bg3) 80%);background-size:300% 100%;animation:skShine 1.3s ease-in-out infinite}
+@keyframes skShine{0%{background-position:100% 0}100%{background-position:-50% 0}}
+.sk-wrap{display:flex;flex-direction:column;gap:14px;padding:14px 6px;text-align:left}
+.sk-row{display:grid;grid-template-columns:3fr 1.2fr 1fr;gap:16px;align-items:center}
+.sk-a{height:14px}.sk-b{width:70%}.sk-c{width:50%;justify-self:end}
+.sk-cards{display:flex;flex-direction:column;gap:10px}
+.sk-card{display:grid;grid-template-columns:3fr 1fr 1fr;gap:18px;padding:22px 20px;border-radius:16px;border:1px solid var(--border);background:var(--bg2)}
+.sc2-muted .sk-wrap{padding:6px 0}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+/* Окно отчёта выгрузки с весов: по ширине рабочей области (выравнивает
+   _dlRepFit в downloads.js), таблица — на всю высоту экрана, а не 5 строк. */
+.dlrep-scroll{overflow:auto;max-height:max(300px,calc(100vh - 280px))}
+
+/* Отчёты валидации у оператора: передан в ГИС МТ — только просмотр; не передан — можно довалидировать */
+.vr2 .vr-tag.vr-lock{color:#fff;border-color:#475569;background:#64748b}
+.vr2 .vr-tag.vr-vsd{color:#2563eb;border-color:rgba(37,99,235,.4);background:rgba(37,99,235,.1)}
+.vr2 .vr-tag.vr-vsd.is-none{color:#b45309;border-color:rgba(217,119,6,.45);background:rgba(217,119,6,.1)}
+.vr2 .vr-tag.vr-vsd .ic{width:12px;height:12px}
+.vr-vsd-n{font-weight:600;opacity:.75;margin-left:2px}
+/* Несколько ВСД на товар и дату — плашка-кнопка выбора */
+.vr2 .vr-tag.vr-vsd.is-multi{cursor:pointer;font:inherit;font-size:11.5px;font-weight:700;color:#fff;background:#2563eb;border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.vr2 .vr-tag.vr-vsd.is-multi:hover{background:#1d4ed8}
+.vr2 .vr-tag.vr-vsd.is-multi.is-manual{background:#7c3aed;border-color:#6d28d9;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+.vr2 .vr-tag.vr-vsd.is-multi .vr-vsd-how{font-weight:500;opacity:.85;margin-left:4px}
+.vr2 .vr-tag.vr-vsd.is-multi .vr-vsd-n{opacity:1;background:rgba(255,255,255,.22);border-radius:999px;padding:0 6px;margin-left:4px}
+.vr2 .vr-tag.vr-vsd.is-multi .vr-vsd-car{width:11px;height:11px;margin-left:2px}
+:root:not([data-theme="light"]) .vr2 .vr-tag.vr-vsd.is-multi{color:#fff}
+:root:not([data-theme="light"]) .vr2 .vr-tag.vr-vsd{color:#7fb0ff}
+:root:not([data-theme="light"]) .vr2 .vr-tag.vr-vsd.is-none{color:#f2b766}
+.vr2 .vr-tag.vr-open{color:#fff;border-color:#0b8457;background:#13a067}
+.vr2 .vr-tag.vr-lock .ic,.vr2 .vr-tag.vr-open .ic{width:12px;height:12px}
+.vr-card.vr2.is-locked{border-left:4px solid #64748b}
+.vr-card.vr2.is-locked .vr-name{color:var(--text-muted)}
+.vr-card.vr2.is-op:not(.is-locked){border-left:4px solid #13a067}
+/* Просмотр переданного отчёта */
+.vv-lock{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:rgba(100,116,139,.12);border:1px solid rgba(100,116,139,.35)}
+.vv-lock>.ic{flex:none;width:20px;height:20px;margin-top:1px;color:#64748b}
+.vv-lock b{display:block;font-size:14px;color:var(--text)}
+.vv-lock span{font-size:12.5px;color:var(--text-muted)}
+.vv-head{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.vv-head b{font-size:16px;color:var(--text)}
+.vv-head span{font-size:12.5px;color:var(--text-muted)}
+.vv-list{max-height:55vh;overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--bg3)}
+.vv-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 12px;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px}
+.vv-row:first-child{border-top:0}
+.vv-n{color:var(--text-dim);text-align:right}
+.vv-c{overflow-wrap:anywhere;color:var(--text)}
+.vv-w{color:var(--text-muted);white-space:nowrap}
+
+/* Отчёты валидации (админ): жёлтая карточка — документ ушёл и ждёт ответа ГИС МТ;
+   кнопки шагов как у отчётов магазинов */
+.vr-card.is-wait{background:rgba(217,119,6,.08);border-color:rgba(217,119,6,.3)}
+.vr-card.is-wait::before{background:#d97706}
+.vr2.is-wait{box-shadow:inset 0 0 0 1px rgba(217,119,6,.12)}
+.vr2 .vr-acts .vs-btn{height:38px;border-radius:11px;font-size:12px;font-weight:800;gap:5px;border:0;color:#fff;opacity:1;letter-spacing:-.01em}
+.vr2 .vr-acts .vs-btn .ic{width:13px;height:13px;flex:none}
+.vr2 .vr-acts .vs-btn.is-go{background:linear-gradient(135deg,#f87171,#e11d48);box-shadow:0 8px 16px -10px rgba(225,29,72,.9)}
+.vr2 .vr-acts .vs-btn.is-go:hover{color:#fff;filter:brightness(1.07);transform:translateY(-1px)}
+.vr2 .vr-acts .vs-btn.is-wait,.vr2 .vr-acts .vs-btn.is-wait:disabled{background:#d97706;cursor:default;opacity:1}
+.vr2 .vr-acts .vs-btn.is-ok,.vr2 .vr-acts .vs-btn.is-ok:disabled{background:#13a067;cursor:default;opacity:1}
+.vr2 .vs-acts .vr-ib{height:38px;width:36px;min-width:36px;border-radius:11px}
+.vr2 .vr-acts.vs-acts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px 36px!important;width:100%;gap:5px}
+.vr2 .vs-acts .vs-btn{min-width:0;width:100%;padding:0 5px}
+.vs-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* История нанесения / ввода / вывода: «в обработке» — заметнее, как у отчётов магазинов */
+.hc.hc-wait{background:rgba(217,119,6,.09);border-color:rgba(217,119,6,.34)}
+@media (max-width:560px){.vr2 .vr-acts.vs-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.vr2 .vs-acts .vr-ib{width:100%;min-width:0}}
+
+/* Одна высота у плашек цифр и кнопок в карточках отчётов (валидация, магазины, история) */
+:root{--card-ctl:34px}
+.vr2 .vr-m,.sr-card .vr-m,.hc .hc-m{box-sizing:border-box;height:var(--card-ctl);min-height:var(--card-ctl);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:0;padding-bottom:0}
+.vr2 .vr-acts .vs-btn,.vr2 .vs-acts .vr-ib,
+.sr-card .vr-acts.sr-acts .vr-btn,.sr-card .vr-acts.sr-acts .vr-ib,
+.hc .hc-acts .hc-ib{box-sizing:border-box;height:var(--card-ctl)!important;min-height:var(--card-ctl)!important}
+.vr2 .vs-acts .vr-ib,.sr-card .vr-acts.sr-acts .vr-ib,.hc .hc-acts .hc-ib{width:var(--card-ctl)!important;min-width:var(--card-ctl)!important;border-radius:12px}
+.vr2 .vr-acts.vs-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--card-ctl) var(--card-ctl)!important}
+.sr-card .vr-acts.sr-acts{grid-auto-columns:var(--card-ctl)}
+@media (max-width:560px){.vr2 .vr-acts.vs-acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.vr2 .vs-acts .vr-ib{width:100%!important}}
+
+/* Компактный вид: 34 px — цифры, подписи и кнопки ужаты под эту высоту */
+.vr2 .vr-m,.sr-card .vr-m,.hc .hc-m{border-radius:9px;gap:0}
+.vr2 .vr-m b,.sr-card .vr-m b,.hc .hc-m b{font-size:13.5px;line-height:1.15}
+.vr2 .vr-m,.sr-card .vr-m,.sr-card .vr-mets.sr-mets .vr-m,.hc .hc-m{padding:0 5px!important}
+.vr2 .vr-m.kg b,.sr-card .vr-mets.sr-mets .vr-m.is-l b{font-size:13px}
+.sr-card .vr-mets.sr-mets .vr-m.is-xl b{font-size:11.5px}
+.vr2 .vr-m span,.sr-card .vr-m span,.hc .hc-m span{font-size:8.5px;line-height:1;margin-top:1px;letter-spacing:.04em}
+.vr2 .vr-acts .vs-btn,.sr-card .vr-acts.sr-acts .vr-btn{font-size:12px;border-radius:9px}
+.vr2 .vr-acts .vs-btn .ic,.sr-card .vr-acts.sr-acts .vr-btn .ic{width:12px;height:12px}
+.vr2 .vs-acts .vr-ib,.sr-card .vr-acts.sr-acts .vr-ib,.hc .hc-acts .hc-ib{border-radius:9px}
+.vr2 .vs-acts .vr-ib .ic,.sr-card .vr-acts.sr-acts .vr-ib .ic,.hc .hc-acts .hc-ib .ic{width:14px;height:14px}
+.vr2 .vr-acts.vs-acts,.sr-card .vr-acts.sr-acts,.hc .hc-acts{gap:5px}
+.vr2,.hc{row-gap:8px}
+html body .sr-card .sr-acts .vr-btn.sr-go{font-size:12.5px;gap:7px}
+html body .sr-card .sr-acts .vr-btn.sr-go .ic{width:13px;height:13px}
+
+/* Пакетная отправка в ГИС МТ (valsessions-batch.js) */
+.vb-modal{max-width:1180px;width:95%;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.vb-h{padding:18px 22px 14px;margin:0;border-bottom:1px solid var(--border)}
+.vb-ht{display:flex;align-items:center;gap:12px}
+.vb-ht .modal-t{margin:0}
+.vb-hic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(79,181,131,.14);color:var(--green);flex:none}
+.vb-hic .ic{width:19px;height:19px}
+.vb-hs{font-size:12.5px;color:var(--text-muted);margin-top:2px}
+.vb-top{padding:12px 22px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--border);background:var(--glass)}
+.vb-top:empty{display:none}
+.vb-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted)}
+.vb-flow>.ic{width:14px;height:14px;color:var(--text-dim)}
+.vb-fs{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.vb-fs span{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:var(--bg3);border:1px solid var(--border2);color:var(--text)}
+.vb-sum{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vb-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg3);border:1px solid var(--border);color:var(--text-muted)}
+.vb-chip b{color:var(--text);font-size:13px}
+.vb-chip.is-u{border-color:rgba(221,138,69,.45)}.vb-chip.is-u b{color:var(--accent2)}
+.vb-chip.is-c{border-color:rgba(79,181,131,.45)}.vb-chip.is-c b{color:var(--green)}
+.vb-chip.is-s b{color:var(--text-dim)}
+.vb-hint{font-size:11.5px;color:var(--text-dim);margin-left:auto}
+.vb-prog{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--text-muted)}
+.vb-prog b{color:var(--text)}.vb-prog em{font-style:normal;color:var(--red);font-weight:700}
+.vb-bar{flex:1;height:8px;border-radius:999px;background:var(--bg3);overflow:hidden;border:1px solid var(--border)}
+.vb-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),#7bd4a8);transition:width .5s var(--ease)}
+.vb-body{display:flex;flex-direction:column;gap:8px;padding:14px 22px;overflow-y:auto;flex:1;min-height:120px}
+.vb-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.45fr);gap:16px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-left:4px solid var(--border2);border-radius:var(--u-rad-s);background:var(--bg2)}
+.vb-row.is-ok{border-left-color:var(--green)}
+.vb-row.is-bad{border-left-color:var(--red)}
+.vb-info{min-width:0;display:flex;flex-direction:column;gap:5px}
+.vb-name{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--text-muted)}
+.vb-meta span{display:inline-flex;align-items:center;gap:4px}
+.vb-meta .ic{width:12px;height:12px}
+.vb-mono{font-family:var(--mono);color:var(--text-dim)}
+.vb-vsd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+.vb-vsd>.ic{width:13px;height:13px;color:#5b8def}
+.vb-vsd-k{font-weight:700;color:#5b8def}
+.vb-vsd-v{color:var(--text)}
+.vb-vsd-n{font-size:11px;color:var(--text-dim)}
+.vb-sel{height:30px;font-size:12px;padding:0 8px;max-width:330px}
+/* Блок ВСД в окне отправки */
+.vb-vsd2{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:10px;border:1px solid rgba(37,99,235,.35);background:rgba(37,99,235,.07);margin-top:2px}
+.vb-vsd2-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#3b82f6}
+.vb-vsd2-h .ic{width:13px;height:13px}
+.vb-vsd2-b{text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(37,99,235,.14);color:#2563eb}
+.vb-vsd2-v{font-size:12.5px;font-weight:700;color:var(--text);font-family:var(--mono);word-break:break-all;user-select:all}
+.vb-vsd2-m{font-size:11.5px;color:var(--text-muted)}
+.vb-vsd2-m em{font-style:normal;font-weight:700;color:var(--green)}
+.vb-vsd2-u{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb-vsd2.is-multi{border-color:#2563eb;background:rgba(37,99,235,.11);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.vb-vsd2.is-multi .vb-vsd2-b{background:#2563eb;color:#fff}
+.vb-vsd2.is-none{border-color:rgba(217,119,6,.55);background:rgba(217,119,6,.08)}
+.vb-vsd2.is-none .vb-vsd2-h{color:#d97706}
+.vb-vsd2.is-none .vb-vsd2-b{background:rgba(217,119,6,.16);color:#d97706}
+.vb-vsd2 .vb-sel{max-width:none;width:100%;height:34px;font-size:12px;font-weight:600;font-family:var(--mono)}
+.vb-vsdin{height:34px;font-size:12.5px;font-family:var(--mono)}
+.vb-vsdin.is-bad{border-color:var(--red)}
+:root:not([data-theme="light"]) .vb-vsd2:not(.is-none) .vb-vsd2-b{color:#93b8ff}
+:root:not([data-theme="light"]) .vb-vsd2.is-none .vb-vsd2-b,:root:not([data-theme="light"]) .vb-vsd2.is-none .vb-vsd2-h{color:#f2b766}
+:root:not([data-theme="light"]) .vb-vsd2.is-multi .vb-vsd2-b{color:#fff}
+.vb-note-s{font-size:11.5px;color:var(--yellow)}
+.vb-err{font-size:12px;color:var(--red);line-height:1.35}
+/* Конвейер: 1 → 2 → 3 */
+.vb-pipe{display:flex;align-items:center;min-width:0}
+.vb-link{flex:0 0 18px;height:2px;background:var(--border2);border-radius:2px}
+.vb-link.is-ok{background:var(--green)}.vb-link.is-wait,.vb-link.is-busy{background:var(--yellow)}.vb-link.is-bad{background:var(--red)}
+.vb-node{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);position:relative}
+.vb-node[role=button]{cursor:pointer;padding-right:44px}
+.vb-node[role=button]:hover{border-color:var(--border2)}
+.vb-node[role=button]:focus-visible{outline:none;box-shadow:var(--ring)}
+.vb-dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1.5px solid var(--border2);color:var(--text-dim)}
+.vb-dot .ic{width:13px;height:13px}
+.vb-nt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.vb-nk{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--text-dim);white-space:nowrap}
+.vb-nt b{font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vb-node.is-plan{border-color:rgba(221,138,69,.5);background:rgba(221,138,69,.08)}
+.vb-node.is-plan .vb-dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.vb-node.is-ok{border-color:rgba(79,181,131,.45);background:rgba(79,181,131,.09)}
+.vb-node.is-ok .vb-dot{background:var(--green);border-color:var(--green);color:#fff}
+.vb-node.is-wait,.vb-node.is-busy{border-color:rgba(223,173,76,.5);background:rgba(223,173,76,.09)}
+.vb-node.is-wait .vb-dot,.vb-node.is-busy .vb-dot{border-color:var(--yellow);color:var(--yellow)}
+.vb-node.is-bad{border-color:rgba(226,104,95,.5);background:rgba(226,104,95,.09)}
+.vb-node.is-bad .vb-dot{background:var(--red);border-color:var(--red);color:#fff}
+.vb-node.is-skip,.vb-node.is-off,.vb-node.is-idle{opacity:.75}
+.vb-node.is-skip b,.vb-node.is-off b{color:var(--text-muted);font-weight:500}
+.vb-sw{position:absolute;right:9px;top:50%;margin-top:-8px;width:28px;height:16px;border-radius:999px;background:var(--text-dim)}
+.vb-sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+.vb-node.is-plan .vb-sw{background:var(--accent)}
+.vb-node.is-plan .vb-sw::after{left:14px}
+.vb-foot{padding:12px 22px;margin:0;border-top:1px solid var(--border);align-items:center;flex-wrap:wrap;position:static;background:var(--bg2)}
+.vb-note{flex:1 1 320px;font-size:12.5px;color:var(--text-muted);margin-right:auto;display:flex;align-items:center;gap:7px}
+.vb-note .ic{width:15px;height:15px;flex:none}
+.vb-note b{color:var(--text)}
+.vb-load{display:flex;align-items:center;gap:10px;padding:34px;justify-content:center;color:var(--text-muted)}
+.vb-spin{width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;display:inline-block;animation:vbSpin .8s linear infinite;flex:none}
+@keyframes vbSpin{to{transform:rotate(360deg)}}
+[data-theme="light"] .vb-row{background:#fff}
+@media (max-width:900px){
+  .vb-row{grid-template-columns:minmax(0,1fr)}
+  .vb-hint{margin-left:0;width:100%}
+}
+@media (max-width:560px){
+  .vb-pipe{flex-direction:column;align-items:stretch}
+  .vb-link{flex:0 0 10px;width:2px;height:10px;margin-left:21px}
+  .vb-h,.vb-top,.vb-body,.vb-foot{padding-left:14px;padding-right:14px}
+}
+
+/* ══ Отчёты валидации: единый спокойный вид ══
+   Состояние — цветной край и лёгкий оттенок слева; плашки — одного размера
+   и фона, тип передаёт цвет значка; выделяется только то, что требует
+   действия (выбор из нескольких ВСД, «ВСД не найден»). */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-wrap>.card-h{align-items:center;padding-top:14px;padding-bottom:14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-wrap>.card-h{flex-wrap:wrap;row-gap:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools{display:flex;gap:8px;margin-left:0;width:100%;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools>.inp,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools>.btn,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools .date-flt{height:36px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools .vr-batch-btn{order:-1;margin-right:auto;height:36px;padding:0 18px;font-weight:700;border-radius:11px;box-shadow:0 6px 16px -8px rgba(79,181,131,.7)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools #valSavedCount{padding:0 2px;white-space:nowrap}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools #valMergeWhy{white-space:nowrap}
+#s-hist-valrep #valSavedList{gap:10px!important;padding:12px 14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2{background:var(--bg2);border-color:var(--border);box-shadow:none;transform:none}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2::before{width:4px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new{background:linear-gradient(90deg,rgba(225,29,72,.075),rgba(225,29,72,0) 42%),var(--bg2);border-color:rgba(225,29,72,.2)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait{background:linear-gradient(90deg,rgba(217,119,6,.09),rgba(217,119,6,0) 42%),var(--bg2);border-color:rgba(217,119,6,.24)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{background:linear-gradient(90deg,rgba(19,160,103,.09),rgba(19,160,103,0) 42%),var(--bg2);border-color:rgba(19,160,103,.24)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2:hover{border-color:var(--border2);box-shadow:0 10px 26px -18px rgba(0,0,0,.55)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{font-size:14.5px;font-weight:700;letter-spacing:-.005em}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub{color:var(--text-dim);margin-top:2px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m{background:var(--bg3);border:1px solid var(--border)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-steps{background:var(--bg3);border:1px solid var(--border)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-ib{background:var(--bg3);border:1px solid var(--border)}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m,[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-steps,[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-ib{background:#f8f7f4}
+@media (max-width:900px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools{justify-content:flex-start}}
+
+/* Строка ВСД на карточке */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;padding:6px 10px;border-radius:10px;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.06);font-size:12px;width:fit-content;max-width:100%}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-k{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#3b82f6}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-k .ic{width:13px;height:13px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-n{font-weight:700;color:var(--text)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-u{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text);user-select:all;cursor:text;word-break:break-all}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-kg{font-weight:700;color:var(--text-muted);padding-left:10px;border-left:1px solid var(--border2)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-t{font-weight:600}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-multi{border-color:rgba(37,99,235,.55);background:rgba(37,99,235,.1);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-manual{border-color:rgba(124,58,237,.5);background:rgba(124,58,237,.09);box-shadow:0 0 0 3px rgba(124,58,237,.07)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-manual .vr-vsdl-k{color:#8b5cf6}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-none{border-color:rgba(217,119,6,.4);background:rgba(217,119,6,.08);color:#d97706}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-none .vr-vsdl-k{color:#d97706}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-none{color:#b45309}
+
+/* Карточка: чуть больше воздуха, мягкие кнопки действий */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2{padding:14px 16px 14px 22px;border-radius:16px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{font-size:15px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-main{gap:6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m b{font-size:16px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn{height:36px;font-weight:700;border:1px solid transparent;box-shadow:none}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn .ic{background:currentColor}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-go{background:rgba(225,29,72,.12);border-color:rgba(225,29,72,.4);color:#e11d48}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-go:hover{background:#e11d48;border-color:#e11d48;color:#fff;filter:none}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-wait:disabled{background:rgba(217,119,6,.12);border-color:rgba(217,119,6,.4);color:#d97706}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-ok,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-ok:disabled{background:rgba(19,160,103,.12);border-color:rgba(19,160,103,.4);color:#13a067}
+:root:not([data-theme="light"]) :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-go{color:#fb7185}
+:root:not([data-theme="light"]) :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-go:hover{color:#fff}
+:root:not([data-theme="light"]) :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-wait{color:#fbbf24}
+:root:not([data-theme="light"]) :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-acts .vs-btn.is-ok{color:#34d399}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-ib:hover{border-color:var(--border2);color:var(--text)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-ib.is-del:hover{border-color:rgba(225,29,72,.5);color:#e11d48;background:rgba(225,29,72,.08)}
+
+/* ══ Отчёты валидации — шаги отправки плитками и выбор ВСД списком ══ */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 168px 360px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-side2{display:flex;flex-direction:row;align-items:stretch;gap:8px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-ibs{display:flex;flex-direction:column;gap:6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-ibs .vr-ib{width:34px;height:auto;flex:1;min-height:34px;border-radius:10px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl{--c:#e11d48;--cb:rgba(225,29,72,.1);--cr:rgba(225,29,72,.35);display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:5px 8px 5px 6px;border-radius:12px;border:1px solid var(--cr);background:var(--cb);font:inherit;color:var(--text);text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-ok{--c:#13a067;--cb:rgba(19,160,103,.09);--cr:rgba(19,160,103,.32);cursor:default}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-wait{--c:#d97706;--cb:rgba(217,119,6,.09);--cr:rgba(217,119,6,.35);cursor:default}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-bad{--c:#e11d48;--cb:rgba(225,29,72,.12);--cr:rgba(225,29,72,.5)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl[onclick]:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl[onclick]:active{transform:translateY(1px)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic{width:28px;height:28px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic .ic{width:14px;height:14px;background:#fff}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.2}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{font-size:12.5px;font-weight:700;white-space:nowrap}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{font-size:11.5px;font-weight:600;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{display:inline-flex;align-items:center;gap:3px;flex:none;font-size:11.5px;font-weight:800;color:#fff;background:var(--c);padding:4px 7px 4px 9px;border-radius:999px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go .ic{width:11px;height:11px;background:#fff}
+:root:not([data-theme="light"]) :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{filter:brightness(1.35)}
+/* ВСД: выбор выпадающим списком прямо на карточке */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-c{font-size:11px;font-weight:800;color:#fff;background:#2563eb;border-radius:999px;padding:2px 8px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-manual .vr-vsdl-c{background:#7c3aed}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sw{position:relative;display:inline-flex;align-items:center;max-width:100%}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel{appearance:none;-webkit-appearance:none;max-width:100%;height:28px;padding:0 28px 0 10px;border-radius:8px;border:1px solid rgba(37,99,235,.45);background:var(--bg2);color:var(--text);font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;text-overflow:ellipsis}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel:hover{border-color:#2563eb}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel:focus{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.25);border-color:#2563eb}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-manual .vr-vsdl-sel{border-color:rgba(124,58,237,.5)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sw .ic{position:absolute;right:9px;width:12px;height:12px;pointer-events:none;background:var(--text-muted)}
+@media (max-width:1500px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 150px 320px}}
+@media (max-width:1300px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 150px}:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{grid-column:2/-1;display:flex;flex-direction:row}:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{flex-direction:row}:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-ibs{flex-direction:row}}
+@media (max-width:760px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{grid-column:1/-1}:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{flex-direction:column}}
+/* Окно отправки: ВСД выпадающим списком */
+.vb-vsel{position:relative;display:block}
+.vb-vsel .vb-sel{appearance:none;-webkit-appearance:none;padding-right:30px;font-family:var(--mono);font-size:12px;font-weight:600;border-color:rgba(37,99,235,.45);background:var(--bg2);cursor:pointer}
+.vb-vsel .ic{position:absolute;right:10px;top:50%;margin-top:-6px;width:12px;height:12px;pointer-events:none;background:var(--text-muted)}
+
+/* Вывод из оборота отчётов магазинов пакетом (shop-batch.js) */
+.sb-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.sb-reps{display:flex;flex-wrap:wrap;gap:4px}
+.sb-rep{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg3);border:1px solid var(--border);color:var(--text-muted)}
+.sb-right{display:flex;align-items:center;gap:10px;min-width:0}
+.sb-mets{display:flex;gap:6px;flex:none}
+.sb-mets span{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:4px 8px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);font-size:10px;color:var(--text-dim);text-transform:uppercase}
+.sb-mets b{font-size:14px;color:var(--text);text-transform:none;font-variant-numeric:tabular-nums}
+.sb-right .vb-node{flex:1}
+.sr-out-btn{font-weight:700}
+@media (max-width:900px){.sb-row{grid-template-columns:minmax(0,1fr)}.sb-right{flex-wrap:wrap}}
+
+/* ══ Отчёты валидации — современный вид ══ */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-wrap{border-radius:20px}
+#s-hist-valrep #valSavedList{gap:12px!important;padding:14px 16px 16px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2,
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{
+  background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 18px 16px 24px;
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -20px rgba(0,0,0,.6);transition:border-color .18s,box-shadow .18s,transform .18s}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2::before{left:9px;top:16px;bottom:16px;width:4px;border-radius:4px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2:hover{border-color:var(--border2);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 16px 36px -22px rgba(0,0,0,.7);transform:translateY(-1px)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-chk input{width:18px;height:18px;border-radius:6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub{font-size:11.5px;gap:2px 16px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub .vr-mono{opacity:.8}
+/* Показатели — крупные цифры без рамок */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{gap:0;background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:8px 4px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m{background:none;border:0;padding:0 6px;position:relative}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m+.vr-m::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--border2)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m b{font-size:19px;font-weight:800;letter-spacing:-.02em;font-family:var(--head)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) b{font-size:17px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m span{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)}
+/* Плитки шагов — стекло */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl{border-radius:13px;min-height:44px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic{border-radius:10px;box-shadow:0 4px 10px -4px var(--c)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-ibs .vr-ib{border-radius:12px;background:var(--bg3)}
+/* Полоса фильтров и инструменты */
+#s-hist-valrep #valLfb{padding:10px 16px}
+#s-hist-valrep .lf-seg{border-radius:12px;padding:3px}
+#s-hist-valrep .lf-seg button{border-radius:9px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools .inp,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools .date-flt{border-radius:11px}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2{box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 24px -18px rgba(15,23,42,.25)}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{background:#f7f6f3}
+
+/* ══ Отчёты валидации: подсветка состояния и органичные кнопки ══ */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new{background:linear-gradient(100deg,rgba(225,29,72,.10) 0%,rgba(225,29,72,.03) 38%,rgba(225,29,72,0) 70%),var(--bg2);border-color:rgba(225,29,72,.28)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait{background:linear-gradient(100deg,rgba(217,119,6,.11) 0%,rgba(217,119,6,.03) 38%,rgba(217,119,6,0) 70%),var(--bg2);border-color:rgba(217,119,6,.32)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{background:linear-gradient(100deg,rgba(19,160,103,.11) 0%,rgba(19,160,103,.03) 38%,rgba(19,160,103,0) 70%),var(--bg2);border-color:rgba(19,160,103,.32)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new:hover{border-color:rgba(225,29,72,.45)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait:hover{border-color:rgba(217,119,6,.5)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done:hover{border-color:rgba(19,160,103,.5)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new::before{box-shadow:0 0 12px rgba(225,29,72,.55)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait::before{box-shadow:0 0 12px rgba(217,119,6,.55)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done::before{box-shadow:0 0 12px rgba(19,160,103,.55)}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new{background:linear-gradient(100deg,rgba(225,29,72,.07),rgba(225,29,72,0) 60%),#fff}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait{background:linear-gradient(100deg,rgba(217,119,6,.08),rgba(217,119,6,0) 60%),#fff}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{background:linear-gradient(100deg,rgba(19,160,103,.08),rgba(19,160,103,0) 60%),#fff}
+
+/* ══ Шаги отправки: цветные плитки (подсветка по состоянию) ══ */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl{--c:#e11d48;--cb:rgba(225,29,72,.10);--cr:rgba(225,29,72,.38);
+  background:var(--cb);border:1px solid var(--cr);border-radius:14px;min-height:48px;padding:6px 8px 6px 7px;gap:10px;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-ok{--c:#13a067;--cb:rgba(19,160,103,.10);--cr:rgba(19,160,103,.35)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-wait{--c:#d97706;--cb:rgba(217,119,6,.10);--cr:rgba(217,119,6,.38)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-bad{--c:#e11d48;--cb:rgba(225,29,72,.14);--cr:rgba(225,29,72,.55)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c));box-shadow:0 6px 14px -6px var(--c)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic .ic{width:16px;height:16px;background:#fff}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{font-size:13px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{font-size:11.5px;font-weight:700;color:var(--c)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c));color:#fff;padding:6px 10px 6px 12px;font-size:12px;font-weight:800;gap:4px;border-radius:999px;box-shadow:0 6px 14px -8px var(--c);transition:gap .15s,filter .15s}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go .ic{width:12px;height:12px;background:#fff}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl[onclick]:hover{background:color-mix(in srgb,var(--c) 17%,transparent);border-color:var(--c);box-shadow:0 10px 22px -16px var(--c)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl[onclick]:hover .vr-fl-go{gap:7px;filter:brightness(1.08)}
+:root:not([data-theme="light"]) :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{filter:brightness(1.4)}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl{background:color-mix(in srgb,var(--c) 7%,#fff)}
+
+/* Показатели и тихая панель «CSV / Удалить» под ними */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-mid{display:flex;flex-direction:column;gap:6px;align-self:center;min-width:0}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-mid .vr-mets{align-self:stretch}
+/* «Скачать CSV» и «Удалить» — под шагами, на всю их ширину */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);font:inherit;font-size:12px;font-weight:700;color:var(--text-muted);cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.04) inset;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa .ic{width:14px;height:14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa:hover{border-color:rgba(59,130,246,.5);background:rgba(59,130,246,.1);color:var(--text);box-shadow:0 8px 18px -14px rgba(59,130,246,.9)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa:hover .ic{background:#3b82f6}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa.is-del:hover{border-color:rgba(225,29,72,.5);background:rgba(225,29,72,.1);color:#e11d48;box-shadow:0 8px 18px -14px rgba(225,29,72,.9)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa.is-del:hover .ic{background:#e11d48}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{background:#f7f6f3}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{gap:0}
+@media (max-width:900px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-mid{grid-column:1/-1}}
+
+@media (max-width:1300px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{display:grid;grid-template-columns:1fr 1fr}:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts{grid-column:1/-1}}
+@media (max-width:760px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{grid-template-columns:1fr}}
+
+/* ══ Плашки (дата, товар, тип, способ, КПП…) — единый читаемый вид везде ══
+   Как статусы «Нанесён»: цветной текст, лёгкая подложка и рамка того же цвета.
+   Слой поверх прежних стилей списков (отчёты валидации, магазинов, история). */
+:is(.vr-tag,.hc-tag){--tc:#64748b}
+:is(.vr-tag,.hc-tag):is(.vr-tag-prod,.hc-tag-prod,.vr-open){--tc:#0f9a62}
+:is(.vr-tag,.hc-tag).gt-weight{--tc:#d9730d}
+:is(.vr-tag,.hc-tag).gt-unit{--tc:#2563eb}
+:is(.vr-tag,.hc-tag):is(.vr-m-scan,.vr-m-standalone,.hc-tag-merge,.sr-tag-kpp){--tc:#7c3aed}
+:is(.vr-tag,.hc-tag).vr-m-print{--tc:#0e7490}
+:is(.vr-tag,.hc-tag).vr-m-unit{--tc:#d97706}
+:is(.vr-tag,.hc-tag):is(.vr-m-download,.vr-lock,.sr-tag-act){--tc:#475569}
+html body :is(.vr-tag,.hc-tag):not(.vr-vsd):not(.hc-tag-noprod){
+  color:var(--tc)!important;color:color-mix(in srgb,var(--tc) 88%,#000)!important;
+  background:rgba(100,116,139,.08)!important;background:color-mix(in srgb,var(--tc) 10%,transparent)!important;
+  border:1px solid rgba(100,116,139,.35)!important;border-color:color-mix(in srgb,var(--tc) 38%,transparent)!important;
+  box-shadow:none!important;font-weight:700!important;letter-spacing:-.005em}
+html body :is(.vr-tag,.hc-tag):not(.vr-vsd):not(.hc-tag-noprod) .ic{background:var(--tc)!important}
+:root:not([data-theme="light"]) body :is(.vr-tag,.hc-tag):not(.vr-vsd):not(.hc-tag-noprod){color:color-mix(in srgb,var(--tc) 55%,#fff)!important;background:color-mix(in srgb,var(--tc) 16%,transparent)!important;border-color:color-mix(in srgb,var(--tc) 50%,transparent)!important}
+:root:not([data-theme="light"]) body :is(.vr-tag,.hc-tag):not(.vr-vsd):not(.hc-tag-noprod) .ic{background:color-mix(in srgb,var(--tc) 60%,#fff)!important}
+:root:not([data-theme="light"]) body :is(.vr-tag,.hc-tag):is(.vr-m-download,.vr-lock,.sr-tag-act){--tc:#94a3b8}
+
+/* ══ Отчёты валидации — компактнее ══ */
+#s-hist-valrep #valSavedList{gap:8px!important;padding:10px 14px 14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{padding:10px 14px 10px 22px;border-radius:16px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2::before{top:12px;bottom:12px;left:8px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 150px 320px;gap:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-main{gap:4px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{font-size:14px;-webkit-line-clamp:2}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tags{gap:4px;margin-top:0}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 :is(.vr-tag){height:22px!important;min-height:22px!important;font-size:11px!important;padding:0 8px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl{padding:3px 8px;margin-top:2px;gap:3px 8px;font-size:11.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-u{font-size:11.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel{height:24px;font-size:11.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub{font-size:11px;margin-top:0}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{padding:6px 2px;border-radius:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m b{font-size:17px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) b{font-size:15px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m span{font-size:9.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{gap:5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl{min-height:40px;padding:4px 7px 4px 5px;border-radius:12px;gap:8px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic{width:28px;height:28px;border-radius:9px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic .ic{width:14px;height:14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{font-size:12.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{font-size:11px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{padding:4px 9px 4px 10px;font-size:11.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts{gap:5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{height:28px;border-radius:10px;font-size:11.5px}
+@media (max-width:1500px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 140px 300px}}
+
+/* ══ Окно пакетной отправки — ровная сетка ══ */
+.vb-row{grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:18px;padding:12px 14px;align-items:center}
+.vb-pipe{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr);align-items:stretch}
+.vb-link{width:100%;height:2px;align-self:center;flex:none}
+.vb-node,.vb-node[role=button]{min-height:56px;height:100%;padding:8px 10px;gap:8px;border-radius:12px;cursor:default}
+.vb-nt b{-webkit-line-clamp:2}
+.vb-sw{display:none!important}
+.vb-info .vb-vsd2{max-width:100%}
+.vb-name{font-size:14px}
+@media (max-width:1100px){.vb-row{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.vb-pipe{grid-template-columns:minmax(0,1fr)}.vb-link{width:2px;height:10px;margin-left:22px}}
+
+/* ══ Отчёты валидации: ещё компактнее и легче для браузера ══
+   Без размытых теней, свечения и анимаций сдвига — список из сотен карточек
+   прокручивается и перерисовывается без задержек. */
+#s-hist-valrep #valSavedList{gap:6px!important;padding:8px 12px 12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{
+  padding:8px 12px 8px 20px;border-radius:14px;box-shadow:none!important;transition:border-color .12s;transform:none!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2:hover{transform:none;box-shadow:none}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2::before{top:10px;bottom:10px;left:7px;width:3px;box-shadow:none!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 130px 290px;gap:10px;contain:layout paint}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-chk{padding-top:0}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-main{gap:3px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{font-size:13.5px;line-height:1.25}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag{height:20px!important;min-height:20px!important;font-size:10.5px!important;padding:0 7px!important;gap:4px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag .ic{width:11px!important;height:11px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl{padding:2px 7px;margin-top:1px;border-radius:8px;box-shadow:none!important;font-size:11px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-k{font-size:10px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-u,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel{font-size:11px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel{height:22px;padding:0 24px 0 8px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-c{font-size:10px;padding:1px 6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub{font-size:10.5px;gap:1px 12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{padding:4px 0;border-radius:10px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m b{font-size:15px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) b{font-size:13.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m span{font-size:9px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{gap:4px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-ok,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-bad{min-height:34px;padding:3px 6px 3px 4px;border-radius:10px;gap:7px;box-shadow:none!important;transition:background .12s,border-color .12s}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl[onclick]:hover{box-shadow:none!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic{width:24px;height:24px;border-radius:7px;background:var(--c)!important;box-shadow:none!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic .ic{width:12px;height:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t{line-height:1.15}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{font-size:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{font-size:10.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{padding:3px 8px 3px 9px;font-size:11px;background:var(--c)!important;box-shadow:none!important;transition:none}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go .ic{width:10px;height:10px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts{gap:4px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{height:24px;border-radius:8px;font-size:11px;gap:5px;box-shadow:none!important;transition:background .12s,color .12s,border-color .12s}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa:hover{box-shadow:none!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa .ic{width:12px;height:12px}
+@media (max-width:1500px){:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 124px 270px}}
+
+
+/* ══ Отчёты валидации: отделка без изменения размеров (лёгкие эффекты) ══ */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2{box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2{box-shadow:0 1px 2px rgba(15,23,42,.05)!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2::before{border-radius:3px;background:linear-gradient(180deg,var(--acc,#94a3b8),color-mix(in srgb,var(--acc,#94a3b8) 45%,transparent))}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new{--acc:#e11d48}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait{--acc:#d97706}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{--acc:#13a067}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-chk input{accent-color:var(--accent)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{color:var(--text)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub{color:var(--text-dim)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub .ic{opacity:.75}
+/* правая часть отделена тонкой линией — карточка читается как «данные | действия» */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{position:relative;padding-left:10px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:linear-gradient(180deg,transparent,var(--border2),transparent)}
+/* показатели: цифры — текстом, подписи — цветом */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{background:var(--bg3);border-color:var(--border)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m.ok b{color:#22b07d}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) b{color:#8b6cf0}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m.ok span{color:#22b07d;opacity:.85}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) span{color:#8b6cf0;opacity:.85}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m.ok b,[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m.ok span{color:#0f9a62}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) b,[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) span{color:#6d4ad8}
+/* плитки шагов: значок со светлым бликом, ровная «пилюля» действия */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c))!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c))!important;letter-spacing:.01em}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl[onclick]{cursor:pointer}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl:not([onclick]) .vr-fl-t span{opacity:.95}
+/* строка ВСД — чуть светлее и ровнее */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl{background:linear-gradient(90deg,rgba(59,130,246,.10),rgba(59,130,246,.04))}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-none{background:linear-gradient(90deg,rgba(217,119,6,.10),rgba(217,119,6,.04))}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl.is-manual{background:linear-gradient(90deg,rgba(124,58,237,.12),rgba(124,58,237,.04))}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-u{letter-spacing:.01em}
+/* кнопки CSV / Удалить */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{background:transparent;border-style:dashed}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa:hover{border-style:solid}
+
+/* ══ История документов (нанесение, ввод/вывод из оборота, выгрузки с весов) —
+   в одном стиле с «Отчётами валидации» ══ */
+.hc-wrap{padding:6px 12px 10px}
+.hc-table .hc-tr td{padding:3px 0!important}
+.hc.hc2{--acc:#94a3b8;grid-template-columns:auto minmax(0,1fr) 130px 290px;gap:10px;padding:8px 12px 8px 20px;border-radius:14px;
+  background:var(--bg2);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);transform:none!important;transition:border-color .12s;contain:layout paint}
+.hc.hc2:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.035);border-color:var(--border2)}
+.hc.hc2::before{left:7px;top:10px;bottom:10px;width:3px;border-radius:3px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 45%,transparent))}
+.hc.hc2.hc-ok{--acc:#13a067;background:linear-gradient(100deg,rgba(19,160,103,.11) 0%,rgba(19,160,103,.03) 38%,rgba(19,160,103,0) 70%),var(--bg2);border-color:rgba(19,160,103,.3)}
+.hc.hc2.hc-wait{--acc:#d97706;background:linear-gradient(100deg,rgba(217,119,6,.11) 0%,rgba(217,119,6,.03) 38%,rgba(217,119,6,0) 70%),var(--bg2);border-color:rgba(217,119,6,.32)}
+.hc.hc2.hc-bad{--acc:#e11d48;background:linear-gradient(100deg,rgba(225,29,72,.10) 0%,rgba(225,29,72,.03) 38%,rgba(225,29,72,0) 70%),var(--bg2);border-color:rgba(225,29,72,.28)}
+[data-theme="light"] .hc.hc2{background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+[data-theme="light"] .hc.hc2.hc-ok{background:linear-gradient(100deg,rgba(19,160,103,.08),rgba(19,160,103,0) 60%),#fff}
+[data-theme="light"] .hc.hc2.hc-wait{background:linear-gradient(100deg,rgba(217,119,6,.08),rgba(217,119,6,0) 60%),#fff}
+[data-theme="light"] .hc.hc2.hc-bad{background:linear-gradient(100deg,rgba(225,29,72,.07),rgba(225,29,72,0) 60%),#fff}
+.hc.hc2 .hc-chk{padding-top:0}
+.hc.hc2 .hc-main{gap:3px}
+.hc.hc2 .hc-name{font-size:13.5px;line-height:1.25;-webkit-line-clamp:2}
+.hc.hc2 .hc-tags{gap:4px}
+.hc.hc2 .hc-tags>*{height:20px!important;min-height:20px!important;font-size:10.5px!important;padding:0 7px!important;gap:4px!important}
+.hc.hc2 .hc-tags>.st-pg.pg-b{padding:0 8px 0 2px!important}
+.hc.hc2 .hc-tags>.st-pg.pg-b .pg-ic{--pgs:16px;width:16px;height:16px}
+.hc.hc2 .hc-sub{font-size:10.5px;gap:1px 12px}
+.hc.hc2 .hc-sub .ic{opacity:.75}
+/* показатели — один блок с разделителем */
+.hc.hc2 .hc-mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:4px 0;align-self:center}
+.hc.hc2 .hc-m{background:none;border:0;min-width:0;padding:0 6px;position:relative;border-radius:0}
+.hc.hc2 .hc-m+.hc-m::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:1px;background:var(--border2)}
+.hc.hc2 .hc-m b{font-size:15px;font-family:var(--head);letter-spacing:-.02em}
+.hc.hc2 .hc-m span{font-size:9px}
+.hc.hc2 .hc-m.ok b,.hc.hc2 .hc-m.ok span{color:#22b07d}
+.hc.hc2 .hc-m.kg b,.hc.hc2 .hc-m.kg span{color:#8b6cf0}
+[data-theme="light"] .hc.hc2 .hc-m.ok b,[data-theme="light"] .hc.hc2 .hc-m.ok span{color:#0f9a62}
+[data-theme="light"] .hc.hc2 .hc-m.kg b,[data-theme="light"] .hc.hc2 .hc-m.kg span{color:#6d4ad8}
+[data-theme="light"] .hc.hc2 .hc-mets{background:#f7f6f3}
+/* правая часть: плитки статуса и ряд действий */
+.hc.hc2 .hc-side{position:relative;padding-left:10px;gap:4px}
+.hc.hc2 .hc-side::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:linear-gradient(180deg,transparent,var(--border2),transparent)}
+.hc-flow{display:flex;flex-direction:column;gap:4px}
+.hc-fl{--c:#94a3b8;display:flex;align-items:center;gap:7px;min-height:34px;padding:3px 8px 3px 4px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.hc-fl.is-ok{--c:#13a067}.hc-fl.is-wait{--c:#d97706}.hc-fl.is-bad{--c:#e11d48}
+.hc-fl-ic{width:24px;height:24px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c))}
+.hc-fl-ic .ic{width:12px;height:12px;background:#fff}
+.hc-fl-t{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.15}
+.hc-fl-t b{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap}
+.hc-fl-t span{font-size:10.5px;font-weight:700;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:not([data-theme="light"]) .hc-fl-t span{filter:brightness(1.4)}
+.hc-acts3 .hc-proc{height:26px;font-size:11px;border-radius:8px;width:100%}
+.hc-acts3 .hc-proc-by{font-size:10px}
+@media (max-width:1500px){.hc.hc2{grid-template-columns:auto minmax(0,1fr) 124px 270px}}
+@media (max-width:1300px){.hc.hc2{grid-template-columns:auto minmax(0,1fr) 124px}.hc.hc2 .hc-side{grid-column:2/-1;padding-left:0}.hc.hc2 .hc-side::before{display:none}.hc-flow{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.hc.hc2{grid-template-columns:auto minmax(0,1fr)}.hc.hc2 .hc-mets{grid-column:1/-1}.hc.hc2 .hc-side{grid-column:1/-1}.hc-flow{grid-template-columns:1fr}}
+
+/* ══ Адаптивность карточек по ширине самого списка (а не окна) ══
+   Меню слева съедает ширину по-разному, поэтому раскладка карточки зависит
+   от ширины списка: широкий — всё в строку; средний — шаги отправки под
+   данными в две колонки; узкий — всё столбиком. */
+#s-hist-valrep #valSavedList,.hc-wrap{container-type:inline-size}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag,.hc.hc2 .hc-tags>*{white-space:nowrap}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl{max-width:100%}
+@container (min-width:1100px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 130px 290px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-mid{grid-column:auto}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{grid-column:auto;padding-left:10px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2::before{display:block}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{display:flex;flex-direction:column}
+  .hc.hc2{grid-template-columns:auto minmax(0,1fr) 130px 290px}
+  .hc.hc2 .hc-side{grid-column:auto;padding-left:10px}
+  .hc.hc2 .hc-side::before{display:block}
+  .hc-flow{display:flex;flex-direction:column}
+}
+@container (max-width:1099px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 124px;row-gap:8px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-mid{grid-column:3}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{grid-column:2/-1;padding-left:0}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2::before{display:none}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{display:grid;grid-template-columns:1fr 1fr}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts{grid-column:1/-1}
+  .hc.hc2{grid-template-columns:auto minmax(0,1fr) 124px;row-gap:8px}
+  .hc.hc2 .hc-side{grid-column:2/-1;padding-left:0}
+  .hc.hc2 .hc-side::before{display:none}
+  .hc-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+}
+@container (max-width:620px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr)}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-mid{grid-column:2/-1}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{max-width:280px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{grid-column:1/-1}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{grid-template-columns:1fr}
+  .hc.hc2{grid-template-columns:auto minmax(0,1fr)}
+  .hc.hc2 .hc-mets{grid-column:2/-1;max-width:280px}
+  .hc.hc2 .hc-side{grid-column:1/-1}
+  .hc-flow{grid-template-columns:1fr}
+}
+/* Полоса фильтров: не обрезается — переносится, сегменты листаются */
+#s-hist-valrep #valLfb,.lf-bar{flex-wrap:wrap;row-gap:6px}
+#s-hist-valrep #valLfb .lf-seg,.lf-bar .lf-seg{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.lf-bar .lf-seg::-webkit-scrollbar{display:none}
+.lf-bar .lf-seg button{white-space:nowrap;flex:none}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-tools{row-gap:6px}
+
+/* ══ Отчёты валидации — крупнее и наряднее ══
+   Размер шрифтов и плиток чуть больше, у карточки — мягкая подсветка
+   состояния, у показателей и шагов — цветные подложки. Без размытых теней. */
+#s-hist-valrep #valSavedList{gap:9px!important;padding:10px 14px 14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{
+  padding:12px 16px 12px 24px;border-radius:18px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2{background:linear-gradient(105deg,color-mix(in srgb,var(--acc,#94a3b8) 9%,transparent) 0%,color-mix(in srgb,var(--acc,#94a3b8) 3%,transparent) 40%,transparent 75%),var(--bg2)!important;
+  border-color:color-mix(in srgb,var(--acc,#94a3b8) 30%,var(--border))!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2:hover{border-color:color-mix(in srgb,var(--acc,#94a3b8) 55%,var(--border))!important}
+[data-theme="light"] :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2{background:linear-gradient(105deg,color-mix(in srgb,var(--acc,#94a3b8) 8%,#fff) 0%,#fff 60%)!important;box-shadow:0 1px 3px rgba(15,23,42,.06)!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2::before{top:12px;bottom:12px;left:9px;width:4px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{gap:12px 14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-chk input{width:18px;height:18px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-main{gap:5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{font-size:15.5px;font-weight:750;letter-spacing:-.01em;line-height:1.25}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tags{gap:5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag{height:23px!important;min-height:23px!important;font-size:11.5px!important;padding:0 9px!important;gap:5px!important;border-radius:8px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag .ic{width:12px!important;height:12px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl{padding:4px 9px;margin-top:1px;border-radius:10px;font-size:12px;gap:4px 9px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-k{font-size:11px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-u,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel{font-size:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-sel{height:26px;padding:0 26px 0 9px;border-radius:8px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl-c{font-size:11px;padding:2px 8px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub{font-size:11.5px;gap:2px 14px}
+/* показатели — две цветные плитки */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;background:none!important;border:0!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets>.vr-m{padding:7px 4px;border-radius:12px;border:1px solid var(--mc-b);background:linear-gradient(160deg,var(--mc-a),transparent)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets>.vr-m::before{display:none!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m{--mc-a:rgba(148,163,184,.12);--mc-b:var(--border)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m.bad{--mc-a:rgba(225,29,72,.14);--mc-b:rgba(225,29,72,.3)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m.warn{--mc-a:rgba(217,119,6,.14);--mc-b:rgba(217,119,6,.3)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m.ok{--mc-a:rgba(34,176,125,.16);--mc-b:rgba(34,176,125,.3)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions){--mc-a:rgba(139,108,240,.17);--mc-b:rgba(139,108,240,.32)}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m b{font-size:19px;line-height:1.1}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) b{font-size:16.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m span{font-size:10px;font-weight:700;letter-spacing:.04em}
+/* шаги отправки */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{gap:6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-ok,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-bad{
+  min-height:44px;padding:5px 7px 5px 6px;border-radius:13px;gap:9px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c) 17%,transparent),color-mix(in srgb,var(--c) 5%,transparent))!important;
+  border:1px solid color-mix(in srgb,var(--c) 40%,transparent)!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl[onclick]:hover{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 24%,transparent),color-mix(in srgb,var(--c) 9%,transparent))!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic{width:30px;height:30px;border-radius:10px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-ic .ic{width:15px;height:15px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t{line-height:1.2}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{font-size:13.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{font-size:11.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{padding:6px 12px 6px 13px;font-size:12.5px;border-radius:999px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go .ic{width:11px;height:11px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts{gap:6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{height:30px;border-radius:10px;font-size:12px;gap:6px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa .ic{width:13px;height:13px}
+@container (min-width:1100px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 170px 330px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2{padding-left:14px}
+}
+@container (max-width:1099px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr) 170px}
+}
+@container (max-width:620px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2{grid-template-columns:auto minmax(0,1fr)}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{max-width:300px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done{padding:12px 12px 12px 22px}
+}
+
+/* ══ Все отчёты в одном стиле: валидация, магазины, нанесение, ввод/вывод,
+   выгрузки с весов. Шрифт ещё чуть крупнее. ══ */
+#shAdmList,#shReports{container-type:inline-size;display:flex;flex-direction:column;gap:9px;padding:10px 14px 14px}
+/* — карточки «Отчётов валидации» и «Отчётов магазинов» — */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name{font-size:16.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag{height:24px!important;min-height:24px!important;font-size:12px!important;padding:0 10px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag .ic{width:13px!important;height:13px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub{font-size:12.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-vsdl,:is(#s-hist-valrep) .vr-vsdl-u,#s-hist-valrep .vr-vsdl-sel{font-size:12.5px}
+#s-hist-valrep .vr-vsdl-k,#s-hist-valrep .vr-vsdl-c{font-size:11.5px}
+#s-hist-valrep .vr-vsdl-sel{height:27px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m b{font-size:20px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m:is(.kg,.positions) b{font-size:17.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m span{font-size:10.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-ok,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-bad{min-height:46px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{font-size:14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span{font-size:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{font-size:13px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{height:31px;font-size:12.5px}
+/* плитка без действия (статус «Отправлен», «Выбыл») — не нажимается */
+:is(#s-shop-admin,#s-shop-reps) .vr-fl{width:100%;text-align:left;font:inherit;cursor:default}
+:is(#s-shop-admin,#s-shop-reps) .vr-fl[onclick]{cursor:pointer}
+:is(#s-shop-admin,#s-shop-reps) .vr-fl.is-go{--c:#e11d48}
+/* отчёты магазинов: три показателя (КМ, кг, ₽), сумма — шире */
+:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-side2{display:block;align-self:center}
+:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-mid{align-self:center}
+:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-mets.sr-mets{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.35fr)}
+:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-m.sum{--mc-a:rgba(var(--accent-rgb),.15);--mc-b:rgba(var(--accent-rgb),.32)}
+:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-m.is-l b{font-size:16px}
+:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-m.is-xl b{font-size:14px}
+:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-m b{white-space:nowrap}
+:is(#s-shop-admin,#s-shop-reps) .vr-fl-acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+:is(#s-shop-admin,#s-shop-reps) .sr-card .sr-codes{grid-column:1/-1}
+#s-shop-admin .vr2.sr-card{grid-template-columns:auto minmax(0,1fr) 250px 330px}
+#s-shop-reps .vr2.sr-card{grid-template-columns:minmax(0,1fr) 250px 330px}
+@container (max-width:1099px){
+  #s-shop-admin .vr2.sr-card{grid-template-columns:auto minmax(0,1fr) 250px}
+  #s-shop-reps .vr2.sr-card{grid-template-columns:minmax(0,1fr) 250px}
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-side2{grid-column:1/-1}
+  #s-shop-admin .sr-card .vr-side2{grid-column:2/-1}
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-flow{display:grid;grid-template-columns:1fr 1fr}
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-side2::before{display:none}
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-side2{padding-left:0}
+}
+@container (max-width:620px){
+  #s-shop-admin .vr2.sr-card{grid-template-columns:auto minmax(0,1fr)}
+  #s-shop-reps .vr2.sr-card{grid-template-columns:minmax(0,1fr)}
+  #s-shop-admin .sr-card .vr-mid{grid-column:2/-1}
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-mid,:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-side2{grid-column:1/-1}
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-flow{grid-template-columns:1fr}
+}
+
+/* — история документов (нанесение, ввод/вывод из оборота, выгрузки с весов) — */
+.hc-wrap{padding:8px 14px 12px}
+.hc-table .hc-tr td{padding:4px 0!important}
+.hc.hc2{padding:12px 16px 12px 24px;border-radius:18px;gap:12px 14px;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--acc) 9%,transparent) 0%,color-mix(in srgb,var(--acc) 3%,transparent) 40%,transparent 75%),var(--bg2)!important;
+  border-color:color-mix(in srgb,var(--acc) 30%,var(--border))!important}
+.hc.hc2:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--border))!important}
+[data-theme="light"] .hc.hc2{background:linear-gradient(105deg,color-mix(in srgb,var(--acc) 8%,#fff) 0%,#fff 60%)!important;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.hc.hc2::before{top:12px;bottom:12px;left:9px;width:4px}
+.hc.hc2 .hc-chk input{width:18px;height:18px}
+.hc.hc2 .hc-main{gap:5px}
+.hc.hc2 .hc-name{font-size:16.5px;font-weight:750;letter-spacing:-.01em}
+.hc.hc2 .hc-tags{gap:5px}
+.hc.hc2 .hc-tags>*{height:24px!important;min-height:24px!important;font-size:12px!important;padding:0 10px!important;gap:5px!important;border-radius:8px!important}
+.hc.hc2 .hc-tags>.st-pg.pg-b{padding:0 10px 0 3px!important}
+.hc.hc2 .hc-tags>.st-pg.pg-b .pg-ic{--pgs:18px;width:18px;height:18px}
+.hc.hc2 .hc-sub{font-size:12.5px;gap:2px 14px}
+.hc.hc2 .hc-mets{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px;padding:0;background:none!important;border:0!important}
+.hc.hc2 .hc-m{--mc-a:rgba(148,163,184,.12);--mc-b:var(--border);height:auto!important;min-height:0!important;padding:7px 4px!important;border-radius:12px;border:1px solid var(--mc-b);background:linear-gradient(160deg,var(--mc-a),transparent)}
+.hc.hc2 .hc-m+.hc-m::before{display:none}
+.hc.hc2 .hc-m.ok{--mc-a:rgba(34,176,125,.16);--mc-b:rgba(34,176,125,.3)}
+.hc.hc2 .hc-m.kg{--mc-a:rgba(139,108,240,.17);--mc-b:rgba(139,108,240,.32)}
+.hc.hc2 .hc-m.bad{--mc-a:rgba(225,29,72,.14);--mc-b:rgba(225,29,72,.3)}
+.hc.hc2 .hc-m b{font-size:20px;line-height:1.1}
+.hc.hc2 .hc-m.kg b{font-size:17.5px}
+.hc.hc2 .hc-m span{font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.hc.hc2 .hc-side{gap:6px}
+.hc-flow{gap:6px}
+.hc-fl{min-height:46px;padding:5px 9px 5px 6px;border-radius:13px;gap:9px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c) 17%,transparent),color-mix(in srgb,var(--c) 5%,transparent));border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+.hc-fl-ic{width:30px;height:30px;border-radius:10px}
+.hc-fl-ic .ic{width:15px;height:15px}
+.hc-fl-t{line-height:1.2}
+.hc-fl-t b{font-size:14px}
+.hc-fl-t span{font-size:12px}
+.hc-acts3 .hc-proc{height:31px;font-size:12.5px;border-radius:10px}
+@container (min-width:1100px){.hc.hc2{grid-template-columns:auto minmax(0,1fr) 170px 330px}.hc.hc2 .hc-side{padding-left:14px}}
+@container (max-width:1099px){.hc.hc2{grid-template-columns:auto minmax(0,1fr) 170px}}
+@container (max-width:620px){.hc.hc2{grid-template-columns:auto minmax(0,1fr)}.hc.hc2 .hc-mets{max-width:300px}.hc.hc2{padding:12px 12px 12px 22px}}
+/* без галочки — без первой колонки */
+@container (min-width:1100px){.hc.hc2.hc-nochk{grid-template-columns:minmax(0,1fr) 170px 330px}}
+@container (max-width:1099px){.hc.hc2.hc-nochk{grid-template-columns:minmax(0,1fr) 170px}.hc.hc2.hc-nochk .hc-side{grid-column:1/-1}}
+@container (max-width:620px){.hc.hc2.hc-nochk{grid-template-columns:minmax(0,1fr)}.hc.hc2.hc-nochk .hc-mets{grid-column:1/-1}}
+/* плитки показателей — по содержимому, а не фиксированной высоты */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets>.vr-m{height:auto!important;min-height:0!important;padding:7px 4px!important;gap:1px}
+.hc.hc2 .hc-m{gap:1px}
+/* отчёты магазинов: одна плитка статуса — на всю ширину */
+@container (max-width:1099px){:is(#s-shop-admin,#s-shop-reps) .sr-card .vr-flow{grid-template-columns:1fr}}
+/* узкий экран: плитки и кнопки сжимаются, а не вылезают за карточку */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) :is(.vr-side2,.vr-flow,.vr-fl,.vr-fl-t,.vr-mid){min-width:0}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{overflow:hidden;text-overflow:ellipsis}
+.hc.hc2 :is(.hc-side,.hc-flow,.hc-fl,.hc-fl-t){min-width:0}
+.hc-fl-t b{overflow:hidden;text-overflow:ellipsis}
+@container (max-width:420px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{white-space:normal}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{padding:6px 10px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{font-size:12px;gap:4px;padding:0 4px}
+}
+/* история: плитки статуса сверху, под ними — ряд «кто отправил» и действий */
+.hc.hc2 .hc-side{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center}
+.hc.hc2 .hc-acts.hc-acts3{width:100%}
+
+/* ══ Весь текст карточек отчётов крупнее (не только название) ══ */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag,.hc.hc2 .hc-tags>*{height:26px!important;min-height:26px!important;font-size:13px!important;padding:0 11px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tag .ic,.hc.hc2 .hc-tags>* .ic{width:14px!important;height:14px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub,.hc.hc2 .hc-sub{font-size:13.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub .ic,.hc.hc2 .hc-sub .ic{width:13px;height:13px}
+#s-hist-valrep .vr-vsdl,#s-hist-valrep .vr-vsdl-u,#s-hist-valrep .vr-vsdl-sel{font-size:13.5px}
+#s-hist-valrep .vr-vsdl-k,#s-hist-valrep .vr-vsdl-c{font-size:12.5px}
+#s-hist-valrep .vr-vsdl-sel{height:29px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m span,.hc.hc2 .hc-m span{font-size:11.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b,.hc-fl-t b{font-size:15px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t span,.hc-fl-t span{font-size:13px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-ok,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl.is-bad,.hc-fl{min-height:50px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{font-size:13.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{height:33px;font-size:13.5px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa .ic{width:14px;height:14px}
+.hc-acts3 .hc-proc{height:33px;font-size:13.5px}
+/* фильтры над списками */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,.section) .lf-seg button{font-size:14px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,.section) .lf-seg button b{font-size:12px}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,.section) .ct-all span{font-size:14px}
+/* товарная группа («Мясные изделия») — того же размера, что и остальные плашки */
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tags>.st-pg.pg-b{height:26px!important;min-height:26px!important;font-size:13px!important;padding:0 11px 0 3px!important;gap:5px!important;border-radius:8px!important}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tags>.st-pg.pg-b .pg-ic,.hc.hc2 .hc-tags>.st-pg.pg-b .pg-ic{--pgs:20px;width:20px;height:20px}
+.hc.hc2 .hc-tags>.st-pg.pg-b{padding:0 11px 0 3px!important}
+/* узкий экран: длинная плашка переносится, а не обрезается */
+@container (max-width:420px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tags>*,.hc.hc2 .hc-tags>*{white-space:normal!important;height:auto!important;min-height:26px!important;padding-top:3px!important;padding-bottom:3px!important;max-width:100%}
+}
+
+/* ══ Телефоны и узкие окна: карточкам отчётов — вся ширина ══
+   Галочка уходит в правый верхний угол, содержимое карточки занимает всю
+   ширину; внешние отступы списка и рамки меньше. */
+@media (max-width:640px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,[id^="s-hist-"])>.card{padding-left:6px!important;padding-right:6px!important}
+  #valSavedList,#shAdmList,#shReports{padding:8px 2px 12px!important;gap:10px!important}
+  .hc-wrap{padding:6px 2px 10px!important}
+}
+@container (max-width:520px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2.vr-card,:is(#s-shop-admin,#s-shop-reps) .vr2.sr-card,
+  .hc.hc2,.hc.hc2.hc-nochk{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-new,
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-wait,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2.is-done,
+  .hc.hc2,.hc.hc2.hc-nochk{padding:13px 13px 13px 19px!important;border-radius:18px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-card.vr2::before,.hc.hc2::before{left:7px;top:14px;bottom:14px;width:4px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2>*,.hc.hc2>*{grid-column:1/-1!important}
+  /* галочка — в углу, над названием места не занимает */
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2>.vr-chk,.hc.hc2>.hc-chk{position:absolute;top:12px;right:12px;margin:0;z-index:2}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2:has(>.vr-chk) .vr-name,.hc.hc2:has(>.hc-chk) .hc-name{padding-right:30px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name,.hc.hc2 .hc-name{font-size:16px;white-space:normal;line-height:1.25}
+  /* плашки — в одну-две строки, не громоздкие */
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tags>*,.hc.hc2 .hc-tags>*{height:24px!important;min-height:24px!important;font-size:12px!important;padding:0 9px!important;white-space:nowrap!important;max-width:100%}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-tags>.st-pg.pg-b,.hc.hc2 .hc-tags>.st-pg.pg-b{padding:0 9px 0 3px!important}
+  /* строка времени/пользователя/GTIN — переносится целыми кусками */
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub,.hc.hc2 .hc-sub{flex-wrap:wrap;gap:3px 12px;font-size:12.5px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-sub>*,.hc.hc2 .hc-sub>*{white-space:nowrap}
+  /* ВСД: номер и вес в одну строку, номер сокращается */
+  #s-hist-valrep .vr-vsdl{width:100%;box-sizing:border-box}
+  #s-hist-valrep .vr-vsdl-sel{width:100%;min-width:0}
+  /* показатели — ряд плиток во всю ширину */
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mid,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets{max-width:none!important;width:100%}
+  .hc.hc2 .hc-mets{max-width:none!important;width:100%}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets>.vr-m,.hc.hc2 .hc-m{flex-direction:row!important;justify-content:center;align-items:baseline;gap:6px!important;padding:8px 6px!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-m b,.hc.hc2 .hc-m b{font-size:18px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .sr-card .vr-m.is-l b,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .sr-card .vr-m.is-xl b{font-size:15px}
+  /* шаги и кнопки */
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2,.hc.hc2 .hc-side{padding-left:0!important;border-left:0!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2::before,.hc.hc2 .hc-side::before{display:none!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow,.hc-flow{display:flex!important;flex-direction:column;gap:7px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fa{height:36px;font-size:13px;padding:0 6px;white-space:nowrap;min-width:0}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl,.hc-fl{min-height:52px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-t b{white-space:nowrap}
+}
+/* совсем узко: у кнопок действий остаются значки, подписи — во всплывающей подсказке */
+@container (max-width:340px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts .vr-fa{font-size:0;gap:0}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts .vr-fa .ic{width:16px;height:16px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{padding:6px 10px;font-size:12.5px}
+}
+@container (max-width:520px){
+  /* кнопка «Отправить / Вывести» — под заголовком плитки, во всю её ширину */
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl:has(.vr-fl-go){flex-wrap:wrap;row-gap:8px;padding:7px 8px 8px 7px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl:has(.vr-fl-go) .vr-fl-t{flex:1 1 0}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-go{flex:1 1 100%;justify-content:center;margin:0!important;padding:8px 12px!important;font-size:13.5px!important}
+  /* отчёты магазинов: три показателя — число над подписью, иначе вес не влезает */
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-mets>.vr-m{flex-direction:column!important;align-items:center;gap:1px!important}
+}
+/* значки без подписей — только на очень узком списке */
+@container (max-width:340px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts .vr-fa{font-size:12.5px;gap:4px}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts .vr-fa .ic{width:13px;height:13px}
+}
+@container (max-width:250px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts .vr-fa{font-size:0;gap:0}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-fl-acts .vr-fa .ic{width:16px;height:16px}
+}
+/* фильтры-сегменты на телефоне: счётчик не обрезается */
+@media (max-width:640px){
+  .lf-seg{max-width:100%;box-sizing:border-box}
+  .lf-seg button{min-width:0;font-size:13px!important;line-height:1.2}
+  .lf-seg button b{flex:none}
+}
+@container (max-width:520px){
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2:has(>.vr-chk) .vr-name,.hc.hc2:has(>.hc-chk) .hc-name{padding-right:32px!important;box-sizing:border-box}
+}
+/* планшет и узкое окно (список 521–780 px): показатели и шаги — под описанием,
+   чтобы плашки шли в строку, а не столбиком */
+@container (min-width:521px) and (max-width:780px){
+  :is(#s-hist-valrep,#s-shop-admin) .vr2.vr-card,#s-shop-admin .vr2.sr-card,.hc.hc2{grid-template-columns:auto minmax(0,1fr)!important}
+  #s-shop-reps .vr2.sr-card,.hc.hc2.hc-nochk{grid-template-columns:minmax(0,1fr)!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2>:is(.vr-mid,.vr-mets,.vr-side,.vr-side2,.sr-codes),.hc.hc2>:is(.hc-mets,.hc-side){grid-column:2/-1!important}
+  #s-shop-reps .vr2>*,.hc.hc2.hc-nochk>*{grid-column:1/-1!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2,.hc.hc2 .hc-side{padding-left:0!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-side2::before,.hc.hc2 .hc-side::before{display:none!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mid,:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets,.hc.hc2 .hc-mets{max-width:none!important;width:100%}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps,#s-upd,#updModal) .vr2 .vr-mets>.vr-m,.hc.hc2 .hc-m{flex-direction:row!important;justify-content:center;align-items:baseline;gap:6px!important;padding:8px 6px!important}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+  :is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr-flow>.vr-fl-acts{grid-column:1/-1}
+}
+@container (min-width:521px) and (max-width:780px){
+  #s-hist-valrep .vr-flow{grid-template-columns:1fr 1fr!important}
+  :is(#s-shop-admin,#s-shop-reps) .sr-card .vr-flow{grid-template-columns:1fr!important}
+}
+:is(#s-hist-valrep,#s-shop-admin,#s-shop-reps) .vr2 .vr-name,.hc.hc2 .hc-name{hyphens:manual;-webkit-hyphens:manual}
+
+/* ══ Отчёты валидации у оператора: показатели ОК / КГ — справа, одной ровной
+   колонкой во всех карточках (без галочки и шагов отправки) ══ */
+html body #s-hist-valrep .vr-card.vr2.is-op{grid-template-columns:minmax(0,1fr) 250px!important}
+html body #s-hist-valrep .vr-card.vr2.is-op>.vr-main{grid-column:1!important;min-width:0}
+html body #s-hist-valrep .vr-card.vr2.is-op>.vr-mid{grid-column:2!important;justify-self:stretch;align-self:center;width:100%}
+html body #s-hist-valrep .vr-card.vr2.is-op .vr-mets{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px;width:100%;max-width:none!important}
+html body #s-hist-valrep .vr-card.vr2.is-op .vr-mets>.vr-m{min-width:0;flex-direction:column!important;align-items:center;justify-content:center;padding:8px 4px!important}
+html body #s-hist-valrep .vr-card.vr2.is-op .vr-m b{font-size:21px;white-space:nowrap}
+html body #s-hist-valrep .vr-card.vr2.is-op .vr-m.kg b{font-size:18px}
+html body #s-hist-valrep .vr-card.vr2.is-op .vr-name{white-space:normal}
+@container (max-width:700px){
+  html body #s-hist-valrep .vr-card.vr2.is-op{grid-template-columns:minmax(0,1fr) 200px!important}
+}
+@container (max-width:520px){
+  html body #s-hist-valrep .vr-card.vr2.is-op{grid-template-columns:minmax(0,1fr)!important}
+  html body #s-hist-valrep .vr-card.vr2.is-op>:is(.vr-main,.vr-mid){grid-column:1!important}
+  html body #s-hist-valrep .vr-card.vr2.is-op .vr-mets>.vr-m{flex-direction:row!important;align-items:baseline;gap:6px!important}
+}

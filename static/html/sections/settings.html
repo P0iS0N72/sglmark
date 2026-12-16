@@ -1,0 +1,298 @@
+<div class="section" id="s-settings">
+<!-- Настройки — плитка разделов; выбранный раздел разворачивается на всю ширину.
+     data-tab у плиток читает settingsTab(). -->
+<div class="settings-tiles" id="settingsTiles">
+  <button type="button" class="settings-tile st-hero" data-tab="sys" onclick="settingsTab('sys')">
+    <i class="ic ic-pulse st-bg"></i>
+    <span class="st-ic"><i class="ic ic-pulse"></i></span>
+    <span class="st-tx"><span class="settings-tile-name">Состояние системы</span>
+      <span class="settings-tile-sub" id="sysTileSub">Проверяю…</span>
+      <span class="st-chips" id="sysTileChips"></span></span>
+    <span class="sy-ring-w st-ring" id="sysTileRing"></span>
+    <span class="st-go"><i class="ic ic-right"></i></span></button>
+  <button type="button" class="settings-tile" data-tab="devices" onclick="settingsTab('devices')">
+    <i class="ic ic-scale st-bg"></i>
+    <span class="st-ic"><i class="ic ic-scale"></i></span>
+    <span class="st-tx"><span class="settings-tile-name">Устройства</span><span class="settings-tile-sub">Весы МАССА-К, термопринтеры и ТСД</span></span>
+    <span class="st-go"><i class="ic ic-right"></i></span></button>
+  <button type="button" class="settings-tile" data-tab="suz" onclick="settingsTab('suz')">
+    <i class="ic ic-link st-bg"></i>
+    <span class="st-ic"><i class="ic ic-link"></i></span>
+    <span class="st-tx"><span class="settings-tile-name">Подключение СУЗ</span><span class="settings-tile-sub">Токены, товарные группы, проверка связи</span></span>
+    <span class="st-go"><i class="ic ic-right"></i></span></button>
+  <button type="button" class="settings-tile" data-tab="vetis" onclick="settingsTab('vetis')">
+    <i class="ic ic-vetis st-bg"></i>
+    <span class="st-ic"><i class="ic ic-vetis"></i></span>
+    <span class="st-tx"><span class="settings-tile-name">Меркурий</span><span class="settings-tile-sub">ВетИС.API: реквизиты доступа и проверка связи</span></span>
+    <span class="st-go"><i class="ic ic-right"></i></span></button>
+  <button type="button" class="settings-tile" data-tab="users" onclick="settingsTab('users')">
+    <i class="ic ic-users st-bg"></i>
+    <span class="st-ic"><i class="ic ic-users"></i></span>
+    <span class="st-tx"><span class="settings-tile-name">Пользователи</span><span class="settings-tile-sub">Учётные записи и права доступа</span></span>
+    <span class="st-go"><i class="ic ic-right"></i></span></button>
+  <button type="button" class="settings-tile" data-tab="db" onclick="settingsTab('db')">
+    <i class="ic ic-db st-bg"></i>
+    <span class="st-ic"><i class="ic ic-db"></i></span>
+    <span class="st-tx"><span class="settings-tile-name">БД</span><span class="settings-tile-sub">Статистика, обслуживание, резервные копии</span></span>
+    <span class="st-go"><i class="ic ic-right"></i></span></button>
+  <button type="button" class="settings-tile" data-tab="log" onclick="settingsTab('log')">
+    <i class="ic ic-log st-bg"></i>
+    <span class="st-ic"><i class="ic ic-log"></i></span>
+    <span class="st-tx"><span class="settings-tile-name">Лог</span><span class="settings-tile-sub">Журнал операций пользователей</span></span>
+    <span class="st-go"><i class="ic ic-right"></i></span></button>
+</div>
+
+<div id="settingsBackBar" style="display:none;align-items:center;gap:12px;margin-bottom:16px">
+  <button type="button" class="btn btn-g btn-sm" onclick="settingsHome()"><i class="ic ic-left"></i> Все настройки</button>
+  <span id="settingsCurName" style="font-size:15px;font-weight:700;color:var(--text)"></span>
+</div>
+
+<!-- DEVICES — подвкладки Весы / Принтеры / ТСД. admin-only наследуется от #s-settings. -->
+<div class="settings-pane active" id="s-devices">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:0;overflow-x:auto">
+  <button type="button" class="dev-tab active" data-tab="scales" onclick="devTab('scales')"><i class="ic ic-scale"></i> Весы</button>
+  <button type="button" class="dev-tab" data-tab="printers" onclick="devTab('printers')"><i class="ic ic-printer"></i> Принтеры</button>
+  <button type="button" class="dev-tab" data-tab="tsd" onclick="devTab('tsd')"><i class="ic ic-tsd"></i> ТСД и смартфоны</button>
+  <button type="button" class="dev-tab" data-tab="terms" onclick="devTab('terms')"><i class="ic ic-term"></i> Терминалы «Тензо-М»</button>
+</div>
+
+<!-- SCALES -->
+<div class="dev-pane active" id="dev-scales">
+<div class="dvc-bar"><div class="dvc-sum" id="devSum"></div><button type="button" class="btn btn-p" onclick="dm(1)"><i class="ic ic-plus"></i> Добавить весы</button></div>
+<div class="dg" id="devGrid"></div>
+</div>
+
+<!-- PRINTERS -->
+<div class="dev-pane" id="dev-printers">
+<div class="dvc-bar"><div class="dvc-sum" id="lpSum"></div><button type="button" class="btn btn-p" onclick="lblPrinterModal(1)"><i class="ic ic-plus"></i> Добавить принтер</button></div>
+<div class="dg" id="lblPrinterGrid"></div>
+</div>
+
+<!-- ВЕСОВЫЕ ТЕРМИНАЛЫ «ТЕНЗО-М» серии ТВ по сети — вес для экрана «Взвешивание и печать» (weigh.js) -->
+<div class="dev-pane" id="dev-terms">
+<div class="dvc-bar"><div class="dvc-sum" id="termSum"></div><button type="button" class="btn btn-p" onclick="termModal(1)"><i class="ic ic-plus"></i> Добавить терминал</button></div>
+<div class="dg" id="termGrid"></div>
+</div>
+
+<!-- ТСД И ТЕЛЕФОНЫ с приложением SglMark: отмечаются сами при каждом выходе на связь (devices.js/lTsd) -->
+<div class="dev-pane" id="dev-tsd">
+<div class="dvc-bar"><div class="dvc-sum" id="tsdSum"></div><a class="btn btn-g" id="tsdApkLink" download="sglmark-tsd.apk"><i class="ic ic-download"></i> <span id="tsdApkTxt">Скачать приложение</span></a></div>
+<div class="dg" id="tsdGrid"></div>
+</div>
+</div>
+
+<!-- SUZ -->
+<div class="settings-pane" id="s-suz">
+<div class="card" style="max-width:100%">
+  <div class="card-h"><div class="card-t" style="font-size:15px"><i class="ic ic-gear"></i> ИСМП — Подключение к СУЗ</div></div>
+  <div class="card-b" style="padding:18px 20px">
+
+    <div class="field"><label for="sPG">Товарная группа</label><select class="inp" id="sPG"></select></div>
+
+    <div class="field"><label for="sCert">Сертификат</label>
+      <div style="display:flex;align-items:stretch;gap:8px;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px"><select class="inp" id="sCert"><option value="">— Загрузка сертификатов...</option></select></div>
+        <button type="button" class="btn btn-g" onclick="suzLoadCerts()" style="flex-shrink:0"><i class="ic ic-refresh"></i> Обновить</button>
+      </div>
+      <div id="sCertInfo" style="font-size:11px;color:var(--text-dim);margin-top:5px"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 20px">
+      <div class="field"><label for="sInn">ИНН организации</label><input class="inp" id="sInn" maxlength="12" inputmode="numeric" placeholder="10 или 12 цифр (для МЧД)" title="ИНН организации: ровно 10 или 12 цифр (обязателен при входе по МЧД)"></div>
+      <div class="field"><label for="sOms">OMS ID</label><input class="inp" id="sOms"></div>
+      <div class="field"><label for="sCon">Connection ID</label><input class="inp" id="sCon"></div>
+    </div>
+
+    <input type="hidden" id="sTok" aria-label="Токен СУЗ">
+
+    <div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:16px">
+      <button type="button" class="btn btn-p btn-lg" onclick="suzSave()"><i class="ic ic-save"></i> Сохранить</button>
+      <button type="button" class="btn btn-g btn-lg" onclick="suzTokenClear()" id="sTokClrBtn" style="margin-left:auto" title="Удалить токены СУЗ и True API — новые получаются через «Проверить подключение»"><i class="ic ic-trash"></i> Сбросить токены</button>
+      <button type="button" class="btn btn-s btn-lg" onclick="suzCheck()" id="sCheckBtn"><i class="ic ic-search"></i> Проверить подключение</button>
+    </div>
+    <div id="sTestResult" style="font-size:12px;margin-top:8px;min-height:20px;padding:6px 0"></div>
+    <div id="sTokenStatus" style="font-size:12px;padding:4px 0"></div>
+
+  </div>
+</div>
+</div>
+
+<!-- МЕРКУРИЙ (ВетИС.API) -->
+<div class="settings-pane" id="s-vetis">
+<div class="card" style="max-width:100%">
+  <div class="card-h"><div class="card-t" style="font-size:15px"><i class="ic ic-doc"></i> Меркурий — подключение к ВетИС.API</div></div>
+  <div class="card-b" style="padding:18px 20px">
+
+    <div class="field"><label>Площадки производства</label>
+      <div id="vtSites"></div>
+      <button type="button" class="btn btn-g btn-sm" onclick="vetisAddSite()"><i class="ic ic-plus"></i> Добавить площадку</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 20px">
+      <div class="field"><label for="vtLogin">Логин пользователя «Меркурия» (инициатор)</label><input class="inp" id="vtLogin"></div>
+      <div class="field"><label for="vtIssuer">Идентификатор ХС (issuerId)</label><input class="inp" id="vtIssuer"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 20px">
+      <div class="field"><label for="vtVLogin">Ветис логин</label><input class="inp" id="vtVLogin" autocomplete="off"></div>
+      <div class="field"><label for="vtVPass">Ветис пароль</label><input class="inp" id="vtVPass" type="password" autocomplete="new-password">
+        <div class="pn-pg" id="vtPassState"></div></div>
+    </div>
+
+    <div class="field"><label for="vtApiKey">Ключ API</label><input class="inp" id="vtApiKey"></div>
+
+    <div class="field"><label for="vtEndpoint">Адрес шлюза (необязательно)</label>
+      <input class="inp tm" id="vtEndpoint">
+      <div class="pn-pg" id="vtEndpointInUse"></div></div>
+
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:400;cursor:pointer;margin-top:4px">
+      <input type="checkbox" id="vtDemo"> Тестовый контур
+    </label>
+
+    <div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:16px">
+      <button type="button" class="btn btn-p btn-lg" onclick="vetisSave()"><i class="ic ic-save"></i> Сохранить</button>
+      <button type="button" class="btn btn-s btn-lg" onclick="vetisTest()" id="vtTestBtn" style="margin-left:auto"><i class="ic ic-search"></i> Проверить подключение</button>
+    </div>
+    <div id="vtTestResult" style="font-size:12px;margin-top:8px;min-height:20px;padding:6px 0"></div>
+
+  </div>
+</div>
+</div>
+
+<!-- USERS -->
+<div class="settings-pane" id="s-users">
+<div class="card">
+  <div class="card-h usr-head">
+    <div class="card-t"><i class="ic ic-users"></i> Пользователи <span id="usersInfo" class="usr-info"></span></div>
+    <div class="usr-tools flt-bar">
+      <input class="inp usr-search" id="usersSearch" placeholder="Поиск по логину…" oninput="usersRender()" aria-label="Поиск пользователей">
+      <div class="um-seg usr-flt" id="usersRoleFlt">
+        <button type="button" class="on" data-v="" onclick="usersFlt('')">Все</button>
+        <button type="button" data-v="operator" onclick="usersFlt('operator')"><i class="usr-dot role-operator"></i>Операторы</button>
+        <button type="button" data-v="shop" onclick="usersFlt('shop')"><i class="usr-dot role-shop"></i>Магазины</button>
+        <button type="button" data-v="admin" onclick="usersFlt('admin')"><i class="usr-dot role-admin"></i>Админы</button>
+      </div>
+      <button type="button" class="btn btn-p btn-sm" onclick="userAdd()"><i class="ic ic-plus"></i> Добавить</button>
+      <button type="button" class="btn btn-g btn-sm usr-ref" onclick="lUsers()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+    </div>
+  </div>
+  <div id="usersDiag" class="usr-diag"></div>
+  <div id="usersTB" class="usr-grid"></div>
+</div>
+</div>
+
+<!-- DB DIAGNOSTICS -->
+<div class="settings-pane" id="s-db">
+<div class="card">
+  <div class="card-h" style="flex-wrap:wrap;gap:8px">
+    <div class="card-t"><i class="ic ic-db"></i> Статистика и диагностика</div>
+    <button type="button" class="btn btn-g btn-sm" style="margin-left:auto" onclick="dbLoadStats()"><i class="ic ic-refresh"></i> Обновить</button>
+  </div>
+  <div class="card-b" style="padding-bottom:0">
+    <div id="dbStatsGrid" class="db-stats-grid">
+      <div class="card db-stat-card"><div class="db-stat-l"><i class="ic ic-box"></i> Размер БД</div><div id="dbSize" class="db-stat-v">—</div></div>
+      <div class="card db-stat-card"><div class="db-stat-l"><i class="ic ic-bolt"></i> Cache hit</div><div id="dbHit" class="db-stat-v">—</div></div>
+      <div class="card db-stat-card"><div class="db-stat-l"><i class="ic ic-clock"></i> Последняя активность</div><div id="dbLastActivity" class="db-stat-v">—</div></div>
+    </div>
+    <div id="dbVersion" style="font-size:12px;color:var(--text-muted);padding:8px 12px;background:var(--bg3);border-radius:var(--r);margin-bottom:16px"></div>
+
+    <div class="mt-panel" id="dbMaintInfo"><div class="mt-loading">Автообслуживание: загрузка…</div></div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;table-layout:fixed;min-width:560px">
+        <thead><tr>
+          <th style="width:38%;padding-left:16px">Таблица (стор)</th>
+          <th class="tc" style="width:14%">Строк</th>
+          <th class="tc" style="width:18%">Размер</th>
+          <th style="width:30%;text-align:right;padding-right:16px">Обновлено</th>
+        </tr></thead>
+        <tbody id="dbStoresTB"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card vrec-card" role="button" tabindex="0" title="Открыть восстановление отчётов" onclick="valRecOpen()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();valRecOpen()}">
+  <div class="vrec-card-in">
+    <span class="vrec-card-ic"><i class="ic ic-undo"></i></span>
+    <div class="vrec-card-tx">
+      <b>Восстановление отчётов валидации</b>
+      <span>Удалённые и перезаписанные отчёты лежат в корзине <b>10 дней</b> — их можно вернуть или удалить навсегда.</span>
+    </div>
+    <div class="vrec-card-st"><div class="vrec-num"><b id="vrecTrashN">—</b><span>в корзине</span></div></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-h" style="flex-wrap:wrap;gap:8px">
+    <div class="card-t"><i class="ic ic-download"></i> Резервные копии</div>
+    <div class="bk-acts">
+      <button type="button" class="btn btn-p btn-sm" id="bkMakeBtn" onclick="bkMake()"><i class="ic ic-plus"></i> Создать копию сейчас</button>
+    </div>
+  </div>
+  <div class="card-b">
+    <p class="bk-note" id="bkNote">Копия всей базы снимается автоматически каждый день. Перед восстановлением программа сама сохраняет текущее состояние.</p>
+    <div class="bk-list" id="bkList"><div class="mt-loading">Загрузка…</div></div>
+    <div class="bk-sql">
+      <span>Дамп в формате SQL (для переноса вручную):</span>
+      <!-- /api/db/... — маршруты FastAPI, не файлы -->
+      <!--suppress HtmlUnknownTarget -->
+      <a class="btn btn-s btn-sm" href="/api/db/backup-sql" download><i class="ic ic-download"></i> Скачать SQL</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-h"><div class="card-t"><i class="ic ic-upload"></i> Восстановление</div></div>
+  <div class="card-b">
+    <div style="padding:12px 14px;background:rgba(223,173,76,.1);border:1px solid rgba(223,173,76,.25);border-radius:var(--r);font-size:12px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start">
+      <i class="ic ic-warn" style="color:var(--yellow);flex:none;margin-top:2px"></i>
+      <span>Восстановление <b>перезапишет все текущие данные</b> в базе. Текущее состояние программа перед этим сохранит отдельной копией «перед восстановлением» — её можно вернуть из списка выше.</span>
+    </div>
+
+    <div class="dz" id="dbRestoreZone" onclick="$('dbRestoreFile').click()"
+         ondragover="event.preventDefault();this.classList.add('dv')"
+         ondragleave="this.classList.remove('dv')"
+         ondrop="event.preventDefault();this.classList.remove('dv');$('dbRestoreFile').files=event.dataTransfer.files;dbRestoreFileChanged()">
+      <div style="margin-bottom:4px;line-height:0"><i class="ic ic-download" style="width:30px;height:30px"></i></div>
+      <div id="dbRestoreTxt" style="font-size:12px;color:var(--text-muted)">Перетащите файл копии (.json.gz или .sql), либо нажмите чтобы выбрать</div>
+      <input type="file" id="dbRestoreFile" aria-label="Файл для восстановления базы данных" accept=".gz,.sql" style="display:none" onchange="dbRestoreFileChanged()">
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn btn-d" id="dbRestoreBtn" onclick="dbRestore()" disabled><i class="ic ic-refresh"></i> Восстановить</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- OPERATIONS LOG -->
+<!-- Состояние системы — /api/system/status (app/routers/system.py) -->
+<div class="settings-pane" id="s-sys">
+  <div class="sys-head" id="sysHead"></div>
+  <div class="sys-grid" id="sysBody"></div>
+</div>
+
+<div class="settings-pane" id="s-log">
+<!-- Шапка (название, поиск, кнопки) и полоса фильтров с названиями колонок закреплены, как в «Отчётах валидации» (.lf-stick) -->
+<div class="card lf-stick lg-card">
+  <div class="card-h lg-ch">
+    <div class="card-t"><i class="ic ic-clipboard"></i> Журнал операций <span class="pn-count" id="logCnt"></span></div>
+    <div class="flt-bar lg-tools">
+      <label class="lg-q"><i class="ic ic-search"></i><input class="inp" id="logQ" placeholder="Поиск по словам: удалён отчёт, admin…" aria-label="Поиск по журналу" oninput="logSearch()" autocomplete="off"></label>
+      <span id="logInfo" class="lg-info"></span>
+      <!--suppress HtmlUnknownTarget -->
+      <a class="btn btn-g btn-sm" href="/api/logs/export" download title="Скачать журнал в CSV"><i class="ic ic-download"></i><span>CSV</span></a>
+      <button type="button" class="btn btn-g btn-sm" onclick="lLogs()" title="Обновить"><i class="ic ic-refresh"></i><span>Обновить</span></button>
+      <button type="button" class="btn btn-d btn-sm" onclick="logClear()" title="Очистить журнал"><i class="ic ic-trash"></i><span>Очистить</span></button>
+    </div>
+  </div>
+  <div class="lf-bar lg-lf">
+    <div class="lg-chips" id="logChips"></div>
+    <div class="lg-th"><span>Время</span><span>Пользователь</span><span>Действие</span><span>Подробности</span></div>
+  </div>
+  <div class="lg-list" id="logTB"></div>
+  <div id="logPgBox"></div>
+</div>
+<div class="lg-note">Записи старше 10 дней удаляются автоматически.</div>
+</div>
+</div>

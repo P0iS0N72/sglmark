@@ -1,0 +1,12 @@
+<div class="overlay" id="lblAccessModal"><div class="modal" style="max-width:420px">
+  <div class="modal-h"><div class="modal-t"><span class="mh-ic"><i class="ic ic-lock"></i></span><span id="lblAccessT">Доступ к шаблону</span></div><button type="button" class="close" onclick="document.getElementById('lblAccessModal').classList.remove('open')"><i class="ic ic-close"></i> </button></div>
+  <div class="modal-b">
+    <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">Отметьте операторов, которым нужен этот шаблон. Пока не отмечен никто, шаблон у операторов не появится.</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <button type="button" class="btn btn-g btn-sm" onclick="lblAccessAll(true)">Все</button>
+      <button type="button" class="btn btn-g btn-sm" onclick="lblAccessAll(false)">Снять</button>
+    </div>
+    <div id="lblAccessList" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;padding:8px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border)"></div>
+  </div>
+  <div class="modal-f"><button type="button" class="btn btn-g" onclick="document.getElementById('lblAccessModal').classList.remove('open')">Отмена</button><button type="button" class="btn btn-p" onclick="lblTplAccessSave()">Сохранить</button></div>
+</div></div>

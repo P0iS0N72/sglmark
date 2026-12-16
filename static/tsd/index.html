@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>SglMark</title>
+<link rel="icon" href="/favicon.svg?v=897a4c7f95" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=897a4c7f95">
+<link rel="stylesheet" href="tsd.min.css?v=ccff6eb4dd">
+</head>
+<body>
+<!-- Клиент ТСД: валидация без сети. Вся логика — в tsd.js; хранение — localStorage.
+     Экран = шапка + прокручиваемое тело + подвал (flex-колонка): ничего не
+     перекрывает друг друга; подсказки встают в поток над подвалом. -->
+<div id="app">
+
+  <!-- Подключение к серверу -->
+  <section class="scr" id="scrSetup">
+    <header class="hd">
+      <div class="hd-logo" aria-hidden="true"></div>
+      <div class="hd-t"><b id="setupTitle">Подключение</b><span>SglMark</span></div>
+    </header>
+    <main class="body">
+      <div class="steps">
+        <div class="steps-h"><div class="steps-ic"><i class="i i-qr"></i></div><div><b id="setupPrompt">Отсканируйте QR подключения</b></div></div>
+        <button type="button" class="btn btn-g cam-go" id="btnCamSetup"><i class="i i-cam"></i><span>Сканировать камерой</span></button>
+      </div>
+      <details class="man" id="manBox">
+        <summary><i class="i i-gear"></i><span>Ввести адрес и ключ вручную</span><i class="i i-down"></i></summary>
+        <label class="fl"><span>Адрес сервера</span><input id="cfgServer" class="inp" inputmode="url" placeholder="http://192.168.0.142:8000" autocomplete="off"></label>
+        <label class="fl"><span>Ключ пользователя</span><input id="cfgKey" class="inp" autocomplete="off" placeholder="ключ автовхода"></label>
+      </details>
+      <div class="err" id="setupErr"></div>
+    </main>
+    <footer class="ft"><button class="btn btn-g btn-xl" id="btnSetupCancel" style="display:none"><span>Отмена</span></button><button class="btn btn-p btn-xl btn-grow" id="btnConnect"><i class="i i-link"></i><span id="btnConnectTxt">Подключить</span></button></footer>
+  </section>
+
+  <!-- Главный экран: отчёты на устройстве -->
+  <section class="scr" id="scrHome">
+    <header class="hd">
+      <div class="hd-logo" aria-hidden="true"></div>
+      <div class="hd-t"><b id="homeUser">—</b><span class="net"><span id="homeDev"></span><span id="homeNet" class="pill"><i class="dot"></i><em>нет связи</em></span></span></div>
+      <button class="ib" id="btnMenu" aria-label="Меню"><i class="i i-menu"></i></button>
+    </header>
+    <main class="body">
+      <div class="warn" id="homeWarn" style="display:none"></div>
+      <div class="upd" id="homeUpd" style="display:none"></div>
+      <div class="tiles" id="tiles"></div>
+    </main>
+  </section>
+
+  <!-- Мои отчёты: передача на сервер (синхронизация), сегодня, список отчётов на устройстве -->
+  <section class="scr" id="scrMine">
+    <header class="hd">
+      <button class="ib" id="btnMineBack" aria-label="Назад"><i class="i i-back"></i></button>
+      <div class="hd-t"><b>Мои отчёты</b><span id="mineSub">на устройстве</span></div>
+    </header>
+    <main class="body">
+      <div class="sync" id="syncCard">
+        <div class="sync-ic"><i class="i i-cloud"></i></div>
+        <div class="sync-t"><b id="syncTitle">Все отчёты переданы</b><span id="syncSub">—</span></div>
+        <button class="btn btn-s" id="btnSync"><i class="i i-sync"></i><span>Передать</span></button>
+      </div>
+      <div class="today" id="today"></div>
+      <div class="srch" id="homeQw" style="display:none"><i class="i i-search"></i><input id="homeQ" type="search" autocomplete="off" placeholder="Поиск: товар, время, скан" aria-label="Поиск по отчётам" title="Поиск по отчётам"><button type="button" id="homeQx" aria-label="Очистить">×</button></div>
+      <div class="seg" id="homeSeg"></div>
+      <div class="list" id="homeList"></div>
+    </main>
+  </section>
+
+  <!-- Сканирование -->
+  <section class="scr" id="scrScan">
+    <header class="hd">
+      <button class="ib" id="btnScanBack" aria-label="Назад"><i class="i i-back"></i></button>
+      <div class="hd-t"><b id="scanTitle">Сканируйте код</b><span id="scanSub">Валидация</span></div>
+      <button type="button" class="qchip" id="scanQ" style="display:none" aria-label="Ждут передачи"><i class="i i-upload"></i><b>0</b></button>
+      <button class="ib cam-btn" id="btnCamScan" aria-label="Камера"><i class="i i-cam"></i></button>
+    </header>
+    <div class="wdctx" id="wdCtx" style="display:none">
+      <button type="button" class="wdbar wd-shop" id="wdShop" style="display:none"><span class="wd-ic"><i class="i i-box"></i></span><span><small id="wdShopK">Магазин</small><b id="wdShopT">—</b></span><i class="i i-down"></i></button>
+      <button type="button" class="wdbar" id="wdBar"><span class="wd-ic"><i class="i i-tag"></i></span><span><small id="wdBarK">Причина вывода</small><b id="wdBarT">—</b></span><i class="i i-down"></i></button>
+    </div>
+    <div class="scan">
+      <div class="scan-top">
+        <div class="res" id="scanLast">
+          <div class="res-ic"><i class="i i-scan"></i></div>
+          <div class="res-t"><b>Готов к сканированию</b><span>Наведите сканер на код маркировки</span></div>
+        </div>
+        <div class="mets">
+          <div class="met ok"><b id="mKm">0</b><span>КМ</span></div>
+          <div class="met kg"><b id="mKg">0</b><span id="mKgU">кг</span></div>
+        </div>
+      </div>
+      <div class="codes-w">
+        <div class="codes-h"><span>Последние коды</span><em id="codesCnt"></em></div>
+        <div class="codes" id="scanList"></div>
+      </div>
+    </div>
+    <footer class="ft">
+      <button class="btn btn-g" id="btnDel"><i class="i i-trash"></i><span>Удалить</span></button>
+      <button class="btn btn-p btn-grow" id="btnFinish"><i class="i i-check"></i><span>Завершить</span></button>
+    </footer>
+  </section>
+
+  <!-- Проверка КМ (магазин, администратор): статус кода в ГИС МТ, нужна сеть -->
+  <section class="scr" id="scrCheck">
+    <header class="hd">
+      <button class="ib" id="btnChkBack" aria-label="Назад"><i class="i i-back"></i></button>
+      <div class="hd-t"><b>Проверка КМ</b><span id="chkSub">статус в ГИС МТ</span></div>
+      <button class="ib cam-btn" id="btnCamChk" aria-label="Камера"><i class="i i-cam"></i></button>
+    </header>
+    <div class="scan">
+      <div class="scan-top">
+        <div class="res" id="chkLast">
+          <div class="res-ic"><i class="i i-search"></i></div>
+          <div class="res-t"><b>Сканируйте код</b><span>Покажем статус в ГИС МТ: в обороте, выбыл, не найден</span></div>
+        </div>
+        <div class="mets">
+          <div class="met ok"><b id="cOk">0</b><span>в обороте</span></div>
+          <div class="met out"><b id="cOut">0</b><span>выбыли</span></div>
+          <div class="met bad"><b id="cBad">0</b><span>другие</span></div>
+        </div>
+      </div>
+      <div class="codes-w">
+        <div class="codes-h"><span>Проверенные коды</span><em id="chkCnt"></em></div>
+        <div class="codes" id="chkList"></div>
+      </div>
+    </div>
+    <footer class="ft">
+      <button class="btn btn-g" id="btnChkClear"><i class="i i-trash"></i><span>Очистить</span></button>
+      <button class="btn btn-p btn-grow" id="btnChkDone"><i class="i i-check"></i><span>Готово</span></button>
+    </footer>
+  </section>
+
+  <!-- Панель администратора: сводка, отчёты валидации, отчёты магазинов, поиск по коду, устройства, остаток КМ (нужна сеть) -->
+  <section class="scr" id="scrAdmin">
+    <header class="hd">
+      <button class="ib" id="btnAdmBack" aria-label="Назад"><i class="i i-back"></i></button>
+      <div class="hd-t"><b id="admTitle">Панель</b><span id="admSub">администратор</span></div>
+      <button class="ib" id="btnAdmRef" aria-label="Обновить"><i class="i i-sync"></i></button>
+    </header>
+    <main class="body" id="admBody"></main>
+    <footer class="ft adm-ft" id="admFt" style="display:none"></footer>
+  </section>
+
+  <!-- Агрегация коробок (КИТУ): сборка коробок и печать этикетки (оператор и администратор) -->
+  <section class="scr" id="scrAgg">
+    <header class="hd">
+      <button class="ib" id="btnAggBack" aria-label="Назад"><i class="i i-back"></i></button>
+      <div class="hd-t"><b id="aggTitle">Агрегация (КИТУ)</b><span id="aggSub">сборка коробок</span></div>
+      <button class="ib" id="btnAggRef" aria-label="Обновить"><i class="i i-sync"></i></button>
+      <button class="ib cam-btn" id="btnCamAgg" style="display:none" aria-label="Камера"><i class="i i-cam"></i></button>
+    </header>
+    <div class="agg-cfg" id="aggCfg">
+      <button type="button" class="wdbar" id="aggPrnBtn"><span class="wd-ic"><i class="i i-printer"></i></span><span><small>Принтер</small><b id="aggPrnT">— выберите —</b></span><i class="i i-down"></i></button>
+      <button type="button" class="wdbar" id="aggTplBtn"><span class="wd-ic"><i class="i i-tag"></i></span><span><small>Шаблон КИТУ</small><b id="aggTplT">— выберите —</b></span><i class="i i-down"></i></button>
+    </div>
+    <div class="agg-body" id="aggListView"></div>
+    <div class="scan" id="aggBoxView" style="display:none">
+      <div class="scan-top" id="aggScanTop">
+        <div class="agg-kitu-card">
+          <div class="agg-kitu-hd"><b id="aggKituTxt">—</b><span class="agg-st" id="aggBoxSt">открыта</span></div>
+          <span class="agg-bar"><i id="aggBoxBar" style="width:0%"></i></span>
+        </div>
+        <div class="res" id="aggLast">
+          <div class="res-ic"><i class="i i-scan"></i></div>
+          <div class="res-t"><b>Сканируйте КМ в коробку</b><span>Наведите сканер на код маркировки</span></div>
+        </div>
+        <div class="mets">
+          <div class="met ok"><b id="aKm">0</b><span id="aCap">/ 10</span></div>
+          <div class="met kg"><b id="aKg">0</b><span>кг</span></div>
+        </div>
+      </div>
+      <div class="codes-w">
+        <div class="codes-h"><span>Коды в коробке</span><em id="aCnt"></em></div>
+        <div class="codes" id="aggCodes"></div>
+      </div>
+    </div>
+    <footer class="ft" id="aggFt"></footer>
+  </section>
+
+  <!-- Отчёт на устройстве -->
+  <section class="scr" id="scrView">
+    <header class="hd">
+      <button class="ib" id="btnViewBack" aria-label="Назад"><i class="i i-back"></i></button>
+      <div class="hd-t"><b id="viewTitle">Отчёт</b><span id="viewSub"></span></div>
+    </header>
+    <main class="body" id="viewBody"></main>
+    <footer class="ft" id="viewFt"></footer>
+  </section>
+</div>
+
+<!-- Камера телефона (без встроенного сканера): встаёт на экран сканирования, проверки или подключения -->
+<div class="cam" id="cam" style="display:none">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="cam-frame"><i></i><i></i><i></i><i></i></div>
+  <div class="cam-msg" id="camMsg">Включаю камеру…</div>
+  <div class="cam-ctl" id="camCtl">
+    <div class="cam-g"><button type="button" data-c="f-" aria-label="Рамка меньше">−</button><span>Рамка<b id="camFv"></b></span><button type="button" data-c="f+" aria-label="Рамка больше">+</button></div>
+    <div class="cam-g" id="camZoomG" style="display:none"><button type="button" data-c="z-" aria-label="Отдалить">−</button><span>Зум<b id="camZv"></b></span><button type="button" data-c="z+" aria-label="Приблизить">+</button></div>
+  </div>
+  <button type="button" class="cam-b cam-torch" id="camTorch" style="display:none" aria-label="Фонарик"><i class="i i-flash"></i></button>
+  <button type="button" class="cam-b cam-off" id="camOff" aria-label="Выключить камеру"><i class="i i-x"></i></button>
+</div>
+
+<input id="scanInput" class="scan-in" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Поле сканера">
+
+<!-- Подсказка: встаёт в поток текущего экрана над подвалом (tsd.js/toast) -->
+<div class="toast" id="toast"><i class="i"></i><span></span></div>
+
+<!-- Окно: дата производства / подтверждения -->
+<div class="dlg" id="dlg"><div class="dlg-b">
+  <div class="dlg-t" id="dlgT"></div>
+  <div class="dlg-x" id="dlgX"></div>
+  <div class="dlg-f" id="dlgF"></div>
+</div></div>
+
+<!-- Меню -->
+<div class="dlg" id="menu"><div class="dlg-b">
+  <div class="dlg-t">Меню</div>
+  <div class="me" id="menuMe"></div>
+  <button class="mi" id="miSettings"><i class="i i-swap"></i><b>Сменить пользователя</b><span>ключ входа или сервер</span></button>
+  <button class="mi" id="miCatalog"><i class="i i-sync"></i><b>Обновить каталог</b><span id="miCatalogSub"></span></button>
+  <button class="mi" id="miTheme"><i class="i i-moon"></i><b>Тема оформления</b><span id="miThemeSub"></span></button>
+  <button class="mi" id="miSound"><i class="i i-sound"></i><b>Громкость сигналов</b><span id="miSoundSub"></span></button>
+  <button class="mi" id="miVoice"><i class="i i-voice"></i><b>Голосовой счётчик</b><span id="miVoiceSub"></span></button>
+  <button class="mi" id="miTest"><i class="i i-play"></i><b>Проверить звуки</b><span>принят · повтор · другой · ошибка</span></button>
+  <button class="mi" id="miUpd"><i class="i i-dl"></i><b>Обновление приложения</b><span id="miUpdSub"></span></button>
+  <button class="mi" id="miClean"><i class="i i-trash"></i><b>Удалить переданные отчёты</b></button>
+  <div class="dlg-f"><button class="btn btn-g" id="menuClose"><span>Закрыть</span></button></div>
+</div></div>
+
+<script src="tsd.min.js?v=a62bf7f82e"></script>
+</body>
+</html>

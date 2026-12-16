@@ -1,0 +1,49 @@
+<div class="section" id="s-dash">
+  <div class="db-hero">
+    <div class="db-hero-bg" aria-hidden="true"></div>
+    <div class="db-hero-l">
+      <div class="db-hi" id="dbHello">Добрый день</div>
+      <div class="db-date" id="dbDate"></div>
+      <div class="db-today" id="dbToday"></div>
+    </div>
+    <form class="db-trace ck-form" onsubmit="event.preventDefault();ckGo($('dbCheckQ').value)">
+      <div class="ck-form-h">
+        <span class="ck-form-ic"><i class="ic ic-km-check"></i></span>
+        <div class="ck-form-tt"><b>Проверка кода маркировки</b><span>Статус в ГИС МТ и карточка товара «Честного ЗНАКа»</span></div>
+      </div>
+      <div class="db-trace-row ck-form-row">
+        <span class="ck-form-field"><i class="ic ic-barcode"></i><input class="inp" id="dbCheckQ" placeholder="Отсканируйте DataMatrix — проверка запустится сама" autocomplete="off" aria-label="Код маркировки"></span>
+      </div>
+    </form>
+  </div>
+  <div class="db-trace-out" id="ckOut" style="display:none"></div>
+  <div class="db-tiles" id="dbTiles"></div>
+  <div class="db-period-row">
+    <div class="db-period-t"><i class="ic ic-calendar"></i> Период графиков <span class="db-period-lbl" id="dbPeriodLbl"></span></div>
+    <div class="db-period" id="dbPeriod"></div>
+  </div>
+  <div class="db-grid">
+    <div class="card db-chart-card">
+      <div class="card-h"><div class="card-t"><i class="ic ic-chart"></i> Движение кодов</div><div class="db-legend" id="dbLegend"></div></div>
+      <div class="card-b"><div class="db-chart" id="dbChart"></div></div>
+    </div>
+    <div class="card db-att-card">
+      <div class="card-h"><div class="card-t"><i class="ic ic-bell"></i> Требует внимания</div><span class="db-att-n" id="dbAttN"></span></div>
+      <div class="card-b db-att" id="dbAtt"></div>
+    </div>
+    <div class="card db-mix-card">
+      <div class="card-h"><div class="card-t"><i class="ic ic-grid"></i> Статистика</div></div>
+      <div class="card-b">
+        <div class="db-mix-ctl">
+          <div class="db-seg db-seg-wide" id="dbMixWhat"><button type="button" class="on" data-w="issued" onclick="dbMixWhat('issued')">Выдано</button><button type="button" data-w="checked" onclick="dbMixWhat('checked')">Проверено</button><button type="button" data-w="kg" onclick="dbMixWhat('kg')">Масса</button></div>
+          <div class="db-seg" id="dbMixBy"><button type="button" class="on" data-by="goods" onclick="dbMixBy('goods')">Товары</button><button type="button" data-by="group" onclick="dbMixBy('group')">Группы</button></div>
+        </div>
+        <div class="db-mix" id="dbMix"></div>
+      </div>
+    </div>
+    <div class="card db-kg-card">
+      <div class="card-h"><div class="card-t"><i class="ic ic-scale"></i> Масса по отчётам валидации</div><div class="db-kg-tot" id="dbKgTot"></div></div>
+      <div class="card-b"><div class="db-kg-legend" id="dbKgLeg"></div><div class="db-kg-sub">Кг в день: общая масса — сумма товаров с фиксированным и переменным весом</div><div class="db-chart db-chart-sm" id="dbKg"></div></div>
+    </div>
+  </div>
+</div>

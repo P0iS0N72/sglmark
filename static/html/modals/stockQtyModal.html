@@ -1,0 +1,38 @@
+<!-- КАЛЬКУЛЯТОР «ОТПРАВКА КОДОВ» из «Остатка КМ» (orders.js: stockToScale, sq*).
+     Слева — товар, табло и действия; справа — клавиатура. На узком или
+     невысоком экране раскладка меняется (см. 11-admin-sections.css). -->
+<div class="overlay" id="stockQtyModal"><div class="modal sq-modal">
+  <div class="sq-head">
+    <span class="sq-hic" id="sqIc"><i class="ic ic-box"></i></span>
+    <div class="sq-ht"><span class="sq-k">Отправка кодов</span><b id="sqName"></b><span class="sq-meta"><span class="sq-g" id="sqGtin"></span><span class="sq-kind" id="sqKind"></span></span></div>
+    <button type="button" class="sq-x" onclick="sqClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="sq-side">
+    <div class="sq-step sq-s1"><b>1</b>Сколько кодов отправить</div>
+    <div class="sq-disp" id="sqDispBox">
+      <div class="sq-hint" id="sqHint">Наберите количество</div>
+      <div class="sq-dv"><span id="sqDisplay">0</span><span class="sq-unit">шт</span></div>
+      <div class="sq-meter"><i id="sqBar"></i></div>
+      <div id="sqAvail"></div>
+    </div>
+    <div class="sq-quick">
+      <button type="button" class="sq-key sq-chip" onclick="sqAdd(10)">+10</button>
+      <button type="button" class="sq-key sq-chip" onclick="sqAdd(50)">+50</button>
+      <button type="button" class="sq-key sq-chip" onclick="sqAdd(100)">+100</button>
+      <button type="button" class="sq-key sq-chip sq-all" onclick="sqAll()">Все</button>
+    </div>
+    <div class="sq-step sq-s2"><b>2</b>Куда отправить</div>
+    <div class="sq-actions">
+      <button type="button" class="sq-key sq-act sq-prn" id="sqPrintBtn" onclick="sqSendToPrinter()"><span class="sq-ai"><i class="ic ic-printer"></i></span><span class="sq-at"><b>На принтер</b><small>печать этикеток</small></span></button>
+      <button type="button" class="sq-key sq-act sq-send" id="sqSendBtn" onclick="sqSend()"><span class="sq-ai"><i class="ic ic-scale"></i></span><span class="sq-at"><b>На весы</b><small>загрузить коды</small></span></button>
+    </div>
+  </div>
+  <div class="sq-pad">
+    <div class="sq-grid">
+      <button type="button" class="sq-key sq-num" onclick="sqKey('1')">1</button><button type="button" class="sq-key sq-num" onclick="sqKey('2')">2</button><button type="button" class="sq-key sq-num" onclick="sqKey('3')">3</button><button type="button" class="sq-key sq-num" onclick="sqKey('4')">4</button><button type="button" class="sq-key sq-num" onclick="sqKey('5')">5</button><button type="button" class="sq-key sq-num" onclick="sqKey('6')">6</button><button type="button" class="sq-key sq-num" onclick="sqKey('7')">7</button><button type="button" class="sq-key sq-num" onclick="sqKey('8')">8</button><button type="button" class="sq-key sq-num" onclick="sqKey('9')">9</button>
+      <button type="button" class="sq-key sq-fn sq-clr" onclick="sqClear()" aria-label="Сбросить">Сброс</button>
+      <button type="button" class="sq-key sq-num" onclick="sqKey('0')">0</button>
+      <button type="button" class="sq-key sq-fn" onclick="sqBack()" aria-label="Стереть цифру"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg></button>
+    </div>
+  </div>
+</div></div>

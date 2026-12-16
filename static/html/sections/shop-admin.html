@@ -1,0 +1,20 @@
+<!-- АДМИНИСТРАТОР: отчёты магазинов о выводе из оборота (shop.js, shopAdm*).
+     «Вывести из оборота» открывает «Вывод из оборота» с подставленными кодами,
+     причиной, датой, КПП, ФИАС ID и ценами; после отправки отчёт помечается
+     отправленным. -->
+<div class="section" id="s-shop-admin">
+  <div class="card sh-card lf-stick">
+    <div class="card-h">
+      <div class="card-t"><i class="ic ic-clipboard-check"></i> Отчёты магазинов</div>
+      <div class="sh-tools">
+        <span class="sr-cnt" id="shAdmCnt"></span>
+        <button type="button" class="btn btn-s btn-sm sr-out-btn" id="shAdmOutBtn" style="display:none" onclick="shopBatchOpen()" title="Вывести из оборота отмеченные отчёты одним действием"><i class="ic ic-upload"></i> Вывести из оборота</button>
+        <div class="sh-search"><i class="ic ic-search"></i><input class="inp" id="shAdmQ" placeholder="Магазин, логин, КПП…" oninput="shopAdmRender()" aria-label="Поиск"></div>
+        <button type="button" class="btn btn-g btn-sm" onclick="shopAdmLoad()" title="Обновить" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+        <button type="button" class="btn btn-d btn-sm" id="shAdmDelBtn" style="display:none" onclick="shopAdmDelSelected()"><i class="ic ic-trash"></i> <span id="shAdmSelN">Удалить</span></button>
+      </div>
+    </div>
+    <div class="ct-bar lf-bar" id="shAdmLfb" style="display:none"></div>
+    <div class="card-b" style="padding:0"><div id="shAdmList" class="sr-list"></div><div id="shAdmPg"></div></div>
+  </div>
+</div>

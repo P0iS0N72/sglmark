@@ -1,0 +1,85 @@
+<!-- ВЫВОД ИЗ ОБОРОТА (LK_RECEIPT) — рабочий экран: слева параметры документа
+     по правилам True API (withdraw-rules.js), справа сканирование кодов и
+     отправка. Поля показываются/скрываются в coActionChanged (withdrawal.js). -->
+<div class="section" id="s-circ-out">
+<div class="cw">
+  <div id="coShopBanner" class="co-shop-banner" style="display:none"></div>
+  <input type="hidden" id="coInn">
+  <div class="cw-grid">
+    <!-- Параметры документа -->
+    <div class="card cw-params">
+      <div class="cw-hero">
+        <span class="cw-hero-ic"><i class="ic ic-circ-out"></i></span>
+        <div class="cw-hero-t"><b>Вывод из оборота</b><span>Документ ГИС МТ «Вывод из оборота» — поля по причине выбытия</span></div>
+      </div>
+      <div class="cw-body">
+        <div class="cw-step"><b>1</b>Товар и причина</div>
+  <div class="cw-row3">
+    <div class="field cw-f-pg"><label for="coPG">Товарная группа</label><select class="inp" id="coPG" onchange="coActionChanged()"></select></div>
+    <div class="field"><label for="coAction">Причина выбытия</label><select class="inp" id="coAction" onchange="coActionChanged()" title="Причины выбытия по справочнику True API; недоступные для выбранной товарной группы отключены"></select></div><div class="field"><label for="coActionDate">Дата вывода из оборота</label><input class="inp" id="coActionDate" type="date"></div>
+  </div>
+  <div class="co-avail" id="coAvailMsg" style="display:none"></div>
+  <div class="field" id="coOtherDiv" style="display:none"><label for="coOther">Описание причины (при «Другое») <b class="um-req">*</b></label><input class="inp" id="coOther" maxlength="1024"></div>
+  <!-- Поля, которые True API требует только для отдельных причин -->
+  <div class="field" id="coBuyerDiv" style="display:none"><label for="coBuyerInn">ИНН покупателя <span id="coBuyerReq"></span></label><input class="inp tm" id="coBuyerInn" maxlength="12" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');coActionChanged()"></div>
+  <div class="field" id="coStateDiv" style="display:none"><label for="coStateId">Идентификатор государственного контракта <b class="um-req">*</b></label><input class="inp tm" id="coStateId" maxlength="255"><div class="co-hint" id="coStateHint"></div></div>
+  <div class="row" id="coEasDiv" style="display:none">
+    <div class="col field"><label for="coCountry">Страна назначения <b class="um-req">*</b></label><select class="inp" id="coCountry"></select></div>
+    <div class="col field"><label for="coImporter">ИНН (или аналог) импортёра <span class="um-hint">— по желанию</span></label><input class="inp tm" id="coImporter" maxlength="14" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+  </div>
+  <div class="row" id="coModDiv" style="display:none">
+    <div class="col field"><label for="coKpp" title="КПП места деятельности">КПП <span class="co-mod-req"></span></label><input class="inp" id="coKpp" maxlength="9"></div>
+    <div class="col field"><label for="coFiasId" title="ФИАС ID места деятельности">ФИАС ID <span class="co-mod-req"></span></label><input class="inp" id="coFiasId"></div>
+  </div>
+        <div class="cw-step"><b>2</b>Первичный документ</div>
+  <!-- Первичный документ: обязательность и допустимые типы — по причине выбытия -->
+  <div class="co-doc" id="coDocBlock">
+    <div class="co-doc-h"><i class="ic ic-doc"></i> Первичный документ <span class="co-doc-mode" id="coDocMode"></span></div>
+    <div class="co-doc-g">
+      <select id="coDocType" hidden aria-hidden="true" tabindex="-1" aria-label="Тип первичного документа"></select><!-- тип всегда «Прочее» -->
+      <div class="field"><label for="coDocNum">Номер</label><input class="inp" id="coDocNum" maxlength="255"></div>
+      <div class="field"><label for="coDocDate">Дата</label><input class="inp" id="coDocDate" type="date"></div>
+    </div>
+    <div class="field" id="coDocNameDiv"><label for="coDocName">Наименование документа <span id="coDocNameReq"></span></label><input class="inp" id="coDocName" maxlength="255"></div>
+  </div>
+  <div class="co-doc-none" id="coDocNone" style="display:none"><i class="ic ic-check"></i> Для этой причины первичный документ в ГИС МТ не передаётся</div>
+
+      </div>
+    </div>
+
+    <!-- Сканирование и отправка -->
+    <div class="card cw-scan" id="coScanArea">
+      <div class="cw-scan-h">
+        <div class="cw-scan-t"><i class="ic ic-qr"></i> Коды маркировки</div>
+        <span class="cw-pill" id="coScanCount">0 кодов</span>
+      </div>
+      <div class="cw-scan-b">
+        <div class="cw-scanbar">
+          <span class="cw-scanbar-ic"><i class="ic ic-qr"></i></span>
+          <textarea class="inp" id="coInput" placeholder="Сканируйте код маркировки…" rows="1" spellcheck="false" aria-label="Код маркировки"></textarea>
+          <span class="cw-live"><i></i>готов</span>
+        </div>
+        <div class="cw-hint">Весовые КМ (с AI 3103) и штучные; у штучного товара с переменным весом вес вводится в таблице или подтягивается из выгрузки с весов</div>
+        <div class="cw-hint cw-price-note" id="coPriceNote" style="display:none"><i class="ic ic-coins"></i> Цена у каждого кода — из карточки товара (за кг × вес или за штуку); нет цены в карточке — впишите её в строке</div>
+        <div id="coScanResult" class="cw-res"></div>
+        <div id="coScanTableWrap" class="cw-list" style="display:none">
+          <table class="tbl cw-tbl no-rt"><thead><tr><th class="tc" style="width:50px">№</th><th>Товар</th><th class="cw-col-code" style="width:230px">Код</th><th class="tc" style="width:120px">Вес, кг</th><th class="tc cw-col-price" style="width:130px">Цена, ₽</th><th style="width:50px"></th></tr></thead><tbody id="coScanTB"></tbody></table>
+        </div>
+        <div class="cw-empty" id="coScanEmpty"><span class="cw-empty-ic"><i class="ic ic-qr"></i></span><b>Кодов пока нет</b><span>Наведите сканер на код маркировки — он появится в списке</span></div>
+      </div>
+      <!-- Итог и отправка — закреплены внизу -->
+      <div class="cw-bar">
+        <div class="cw-stats">
+          <div class="cw-stat"><b id="coStN">0</b><span>кодов</span></div>
+          <div class="cw-stat"><b id="coStG">0</b><span>товаров</span></div>
+          <div class="cw-stat"><b id="coStKg">—</b><span>кг</span></div>
+          <div class="cw-stat cw-stat-sum cw-col-price"><b id="coStSum">—</b><span>сумма, ₽</span></div>
+        </div>
+        <button type="button" class="btn btn-g cw-clear" onclick="coClearScan()" title="Очистить список кодов"><i class="ic ic-broom"></i><span>Очистить</span></button>
+        <button type="button" class="btn btn-rd cw-send" onclick="coSend()"><i class="ic ic-undo"></i> Вывести из оборота</button>
+      </div>
+      <div id="coRes" class="cw-send-res"></div>
+    </div>
+  </div>
+</div>
+</div>

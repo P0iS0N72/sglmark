@@ -1,0 +1,22 @@
+<div class="section" id="s-vsd">
+  <!-- Ветеринарные документы: сводка; шапка с фильтрами и поиском закреплена, как в «Отчётах валидации» (.lf-stick); таблица ВСД (vetis.js) -->
+  <div class="vd-stats" id="vsdStats"></div>
+  <div class="vd-sync"><span id="vsdSync"></span></div>
+  <div class="card lf-stick vd-card">
+    <div class="card-h vd-ch">
+      <div class="card-t"><i class="ic ic-doc"></i> Ветеринарные документы <span class="pn-count" id="vsdCnt"></span></div>
+      <div class="flt-bar vd-tools">
+        <label class="vd-f vd-ent"><i class="ic ic-scale"></i><select class="inp" id="vsdEnt" aria-label="Площадка производства" onchange="vsdLoad()"></select></label>
+        <div class="vd-f vd-per"><i class="ic ic-calendar"></i>
+          <input class="inp" id="vsdFrom" type="date" aria-label="Дата выработки: с" onchange="vsdLoad()" title="Дата выработки с">
+          <span>—</span>
+          <input class="inp" id="vsdTo" type="date" aria-label="Дата выработки: по" onchange="vsdLoad()" title="Дата выработки по">
+        </div>
+        <label class="vd-f vd-q"><i class="ic ic-search"></i><input class="inp" id="vsdFilter" placeholder="GTIN, продукция или номер ВСД" aria-label="Поиск по ветеринарным документам" oninput="vsdFilterChanged()" autocomplete="off"></label>
+        <button type="button" class="btn btn-p vd-ref" id="vsdRefreshBtn" onclick="vsdLoad(true)" title="Запросить свежие ВСД в «Меркурии»"><i class="ic ic-refresh"></i><span>Обновить из «Меркурия»</span></button>
+      </div>
+    </div>
+    <div class="vd-list" id="vsdBody"></div>
+    <div id="vsdPagination"></div>
+  </div>
+</div>

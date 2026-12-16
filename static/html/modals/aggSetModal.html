@@ -1,0 +1,32 @@
+<div class="overlay" id="aggSetModal"><div class="modal pm-modal ag-set">
+  <div class="pm-head">
+    <span class="pm-head-ic"><i class="ic ic-gear"></i></span>
+    <div class="pm-head-t"><div class="modal-t">Настройки агрегации</div><div class="pm-head-s">Код транспортной упаковки (КИТУ), ёмкость и этикетка коробки</div></div>
+    <button type="button" class="close" onclick="agSettings(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="pm-body">
+    <div class="tm-sec">
+      <div class="tm-sec-t"><i class="ic ic-barcode"></i> Формат КИТУ</div>
+      <label class="ag-opt"><input type="radio" name="agFmt" value="own" onchange="agSetVis()">
+        <span><b>Свой формат</b><small>ИНН + дата + порядковый номер — 34 цифры. Префикс GS1 не нужен; уникальность — по ИНН.</small></span></label>
+      <label class="ag-opt"><input type="radio" name="agFmt" value="sscc" onchange="agSetVis()">
+        <span><b>SSCC (GS1)</b><small>00 + 18 цифр. Нужен префикс компании GS1 (членство в ГС1 РУС). Печатается штрихкодом EAN-128.</small></span></label>
+      <div class="pm-row" id="agSsccW">
+        <div class="field" style="flex:1"><label for="agPrefix">Префикс компании GS1</label><input class="inp pm-mono" id="agPrefix" maxlength="12" placeholder="4650000"></div>
+        <div class="field" style="width:150px"><label for="agExt">Цифра расширения</label><input class="inp pm-mono" id="agExt" maxlength="1" value="1"></div>
+      </div>
+      <div class="tm-hint" id="agKituEx"></div>
+    </div>
+    <div class="tm-sec">
+      <div class="tm-sec-t"><i class="ic ic-layers"></i> Коробка</div>
+      <div class="field"><label for="agCap">Ёмкость по умолчанию, шт</label><input class="inp pm-mono" id="agCap" type="number" min="1" max="10000" value="10"></div>
+      <div class="tm-hint">При сборке на экране «Взвешивание» коробка закрывается сама, когда в ней столько пачек.</div>
+      <div class="field"><label for="agTplSel">Шаблон этикетки коробки</label><select class="inp" id="agTplSel"></select></div>
+      <div class="tm-hint">Один шаблон для всех рабочих мест. Печатается на принтер того места, где собрана коробка: на взвешивании — на принтер взвешивания, в «Агрегации» — на принтер, выбранный в коробке.</div>
+    </div>
+  </div>
+  <div class="modal-f pm-foot"><span class="ag-sp"></span>
+    <button type="button" class="btn btn-g" onclick="agSettings(0)">Отмена</button>
+    <button type="button" class="btn btn-p" onclick="agSettingsSave()"><i class="ic ic-save"></i> Сохранить</button>
+  </div>
+</div></div>

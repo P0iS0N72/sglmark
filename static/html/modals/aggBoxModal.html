@@ -1,0 +1,37 @@
+<div class="overlay" id="aggBoxModal"><div class="modal pm-modal ag-modal">
+  <div class="pm-head">
+    <span class="pm-head-ic"><i class="ic ic-layers"></i></span>
+    <div class="pm-head-t"><div class="modal-t">Коробка <span id="abSt"></span></div><div class="pm-head-s ag-kitu" id="abKitu"></div></div>
+    <button type="button" class="close" onclick="agBoxClose()" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="pm-body">
+    <div class="ag-prog">
+      <div class="ag-prog-n"><b id="abN">0</b><span id="abCap"></span></div>
+      <div class="ag-prog-bar"><i id="abBar"></i></div>
+      <div class="ag-prog-w" id="abW"></div>
+    </div>
+    <div class="ag-errs" id="abErrs" hidden></div>
+    <div class="ag-edit-note" id="abEditNote" hidden>Коробка сформирована в ГИС МТ. Изменить состав: отсканируйте код — он добавится, нажмите «×» у кода — он будет изъят. Изменения уйдут документом «Трансформация упаковки».</div>
+    <div class="field" id="abScanW"><label for="abScan" id="abScanL">Сканируйте коды пачек</label>
+      <input class="inp pm-mono" id="abScan" placeholder="Отсканируйте код маркировки — он сразу ляжет в коробку" autocomplete="off"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();agScanAdd()}">
+      <div class="ag-scan-msg" id="abMsg"></div></div>
+    <div class="ag-codes" id="abCodes"></div>
+    <div class="tm-sec ag-print">
+      <div class="tm-sec-t"><i class="ic ic-printer"></i> Этикетка коробки</div>
+      <div class="field"><label for="abPrn">Принтер этого рабочего места</label><select class="inp" id="abPrn" onchange="agPrintPrefs()"></select></div>
+      <div class="tm-hint" id="abTplN"></div>
+    </div>
+  </div>
+  <div class="modal-f pm-foot ag-foot">
+    <button type="button" class="btn btn-g" id="abDel" onclick="agBoxDelete()"><i class="ic ic-trash"></i> Удалить</button>
+    <button type="button" class="btn btn-g" id="abUnpack" onclick="agSend('unpack',[_ag.box.id])" title="Документ «Расформирование упаковки» в ГИС МТ"><i class="ic ic-undo"></i> Расформировать</button>
+    <span class="ag-sp"></span>
+    <button type="button" class="btn btn-g" id="abClone" onclick="agBoxClone()" title="Новая коробка с новым КИТУ и теми же кодами"><i class="ic ic-layers"></i> Пересобрать в новую коробку</button>
+    <button type="button" class="btn btn-g" id="abEditCancel" onclick="agBoxEdit('cancel')"><i class="ic ic-close"></i> Сбросить изменения</button>
+    <button type="button" class="btn btn-p" id="abEditSend" onclick="agSend('reagg',[_ag.box.id])"><i class="ic ic-send-off"></i> Отправить изменения</button>
+    <button type="button" class="btn btn-g" onclick="agBoxPrint()"><i class="ic ic-printer"></i> Печать</button>
+    <button type="button" class="btn btn-g" id="abReopen" onclick="agBoxStatus('open')"><i class="ic ic-redo"></i> Открыть снова</button>
+    <button type="button" class="btn btn-p" id="abCloseBox" onclick="agBoxStatus('closed')"><i class="ic ic-check"></i> Коробка собрана</button>
+  </div>
+</div></div>

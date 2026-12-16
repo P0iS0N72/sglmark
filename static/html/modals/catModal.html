@@ -1,0 +1,152 @@
+<!-- КАРТОЧКА ТОВАРА (catalog.js: cm, cmTab, cmHeadUpd, cSave).
+     Шапка — живая сводка (группа, вид товара, масса, цена); у вкладок точки —
+     чего не хватает; GTIN проверяется по контрольной цифре; Ctrl+S — сохранить.
+     Пустые поля — без подсказок-заполнителей. -->
+<div class="overlay" id="catModal"><div class="modal cm-modal">
+  <div class="cm-head">
+    <span class="cm-head-ic"><i class="ic ic-box"></i></span>
+    <div class="cm-head-t">
+      <div class="cm-head-k" id="cmT">Добавить товар</div>
+      <div class="cm-head-n" id="cmHeadName">Новый товар</div>
+      <div class="cm-head-tags">
+        <span class="cm-tag cm-mono" id="cmHeadGtin">GTIN —</span>
+        <span class="cm-tag" id="cmHeadPg" style="display:none"></span>
+        <span class="cm-tag cm-tag-kind" id="cmHeadKind"></span>
+        <span class="cm-tag cm-tag-w" id="cmHeadW" style="display:none"></span>
+        <span class="cm-tag cm-tag-p" id="cmHeadPrice"></span>
+      </div>
+    </div>
+    <button type="button" class="close" onclick="cm(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="cm-wrap">
+    <nav class="cm-nav" role="tablist">
+      <button type="button" class="on" data-t="main" onclick="cmTab('main')"><i class="ic ic-box"></i><span>Основное</span><em class="cm-dot" id="cmDotMain"></em></button>
+      <button type="button" data-t="weight" onclick="cmTab('weight')"><i class="ic ic-scale"></i><span>Вес и цена</span><em class="cm-dot" id="cmDotWeight"></em></button>
+      <button type="button" data-t="shelf" onclick="cmTab('shelf')"><i class="ic ic-clock"></i><span>Срок и хранение</span><em class="cm-dot" id="cmDotShelf"></em></button>
+      <button type="button" data-t="comp" onclick="cmTab('comp')"><i class="ic ic-doc"></i><span>Состав</span><em class="cm-dot" id="cmDotComp"></em></button>
+      <button type="button" data-t="docs" onclick="cmTab('docs')"><i class="ic ic-file"></i><span>Документы</span><em class="cm-dot" id="cmDotDocs"></em></button>
+    </nav>
+    <div class="cm-body">
+      <!-- ОСНОВНОЕ -->
+      <div class="cm-pane" data-p="main">
+        <section class="cm-sec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-tag"></i></span> Товар</div>
+          <div class="field"><label for="cNm">Наименование товара <b class="um-req">*</b></label><textarea class="inp cm-name" id="cNm" rows="2" oninput="this.value=this.value.replace(/\n/g,' ');cmHeadUpd()" onkeydown="if(event.key==='Enter')event.preventDefault()"></textarea></div>
+          <div class="cm-grid">
+            <div class="field"><label for="cG">GTIN <b class="um-req">*</b> <span class="cm-hint-i">14 цифр</span></label><input class="inp cm-mono" id="cG" maxlength="14" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');cmHeadUpd()"><div class="cm-chk" id="cGChk"></div></div>
+            <div class="field"><label for="cInternalEan13">Внутренний GTIN (EAN-13)</label><input class="inp cm-mono" id="cInternalEan13" inputmode="numeric" aria-describedby="cInternalEan13Chk" oninput="cmInternalEan13Error()"><div class="cm-chk" id="cInternalEan13Chk" aria-live="polite"></div></div>
+            <div class="field"><label for="cPG">Товарная группа</label><select class="inp" id="cPG" onchange="cmHeadUpd()"></select></div>
+            <div class="field"><label for="cCategory">Категория <span class="cm-hint-i">из Нац. каталога</span></label><input class="inp" id="cCategory"></div>
+          </div>
+        </section>
+        <section class="cm-sec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-box"></i></span> Бренд и упаковка</div>
+          <div class="cm-grid">
+            <div class="field"><label for="cBr">Бренд</label><input class="inp" id="cBr"></div>
+            <div class="field"><label for="cSubBr">Суббренд</label><input class="inp" id="cSubBr"></div>
+            <div class="field"><label for="cArt">Артикул / модель</label><input class="inp" id="cArt"></div>
+            <div class="field"><label for="cPkgType">Тип упаковки</label><select class="inp" id="cPkgType"><option value="">—</option><option value="BOTTLE">Бутылка</option><option value="BOX">Коробка</option><option value="PACK">Пачка</option><option value="BAG">Пакет</option><option value="CAN">Банка</option><option value="PIECE">Штучная</option><option value="BUNDLE">Набор</option><option value="OTHER">Другое</option></select></div>
+            <div class="field"><label for="cInner">Кол-во в упаковке</label><input class="inp" id="cInner" type="number" value="1" min="1"></div>
+          </div>
+        </section>
+        <section class="cm-sec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-stack"></i></span> Учёт</div>
+          <div class="cm-grid">
+            <div class="field"><label for="cTn">ТН ВЭД <span class="cm-hint-i">10 цифр</span></label><input class="inp cm-mono" id="cTn" maxlength="10" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');cmHeadUpd()"><div class="cm-chk" id="cTnChk"></div></div>
+            <div class="field"><label for="cInn">ИНН владельца</label><input class="inp cm-mono" id="cInn" maxlength="12" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+            <div class="field cm-span2"><label for="cMinStock">Порог остатка КМ, шт</label><input class="inp" id="cMinStock" type="number" min="0" step="1">
+              <div class="cm-note">Ниже порога позиция подсветится в «Остатке КМ» — пора заказывать коды. Пусто — 500 шт.</div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ВЕС И ЦЕНА -->
+      <div class="cm-pane" data-p="weight" style="display:none">
+        <section class="cm-sec cm-wsec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-scale"></i></span> Вес, объём или длина <span class="cm-sec-h">как в Честном знаке</span></div>
+          <!-- Источник правды — скрытые поля; ниже — понятные кнопки поверх них -->
+          <select class="inp" id="cVarWeight" onchange="cVarWeightChanged()" style="display:none" aria-label="Переменный вес"><option value="false">Нет</option><option value="true">Да</option></select>
+          <select class="inp" id="cU" onchange="cmHeadUpd()" style="display:none" aria-label="Единица"><optgroup label="Вес"><option value="г">г</option><option value="кг">кг</option></optgroup><optgroup label="Объём"><option value="мл">мл</option><option value="л">л</option></optgroup><optgroup label="Длина"><option value="мм">мм</option><option value="м">м</option></optgroup><optgroup label="Количество"><option value="шт">шт</option></optgroup></select>
+          <select class="inp" id="cWRU" onchange="cmRangeUnit()" style="display:none" aria-label="Единица диапазона"><optgroup label="Вес"><option value="г">г</option><option value="кг">кг</option></optgroup><optgroup label="Объём"><option value="мл">мл</option><option value="л">л</option></optgroup><optgroup label="Длина"><option value="мм">мм</option><option value="м">м</option></optgroup><optgroup label="Количество"><option value="шт">шт</option></optgroup></select>
+          <div class="field" id="cVarWeightDiv" style="display:none"></div>
+
+          <div class="cm-step"><span class="cm-step-n">1</span>Единица измерения</div>
+          <div class="cm-kind" id="cmKind" role="radiogroup" aria-label="Характеристика товара">
+            <button type="button" data-k="wt" onclick="cmSetKind('wt')"><span class="cm-kind-ic"><i class="ic ic-scale"></i></span><b>Вес</b><em>г · кг</em></button>
+            <button type="button" data-k="vol" onclick="cmSetKind('vol')"><span class="cm-kind-ic"><i class="ic ic-drop"></i></span><b>Объём</b><em>мл · л</em></button>
+            <button type="button" data-k="len" onclick="cmSetKind('len')"><span class="cm-kind-ic"><i class="ic ic-ruler"></i></span><b>Длина</b><em>мм · м</em></button>
+            <button type="button" data-k="unit" onclick="cmSetKind('unit')"><span class="cm-kind-ic"><i class="ic ic-hash"></i></span><b>Количество</b><em>шт</em></button>
+          </div>
+
+          <div class="cm-step"><span class="cm-step-n">2</span><span id="cmStep2T">Тип товара</span></div>
+          <div class="cm-opts" id="cVarWeightOpts">
+            <button type="button" data-v="false" onclick="cmSetVar('false')"><span class="cm-opt-ic gt-unit"><i class="ic ic-box"></i></span><b id="cmOptFixT">Фиксированный вес</b><span id="cmOptFixS">У всех единиц одинаковый — указан на упаковке</span></button>
+            <button type="button" data-v="true" onclick="cmSetVar('true')"><span class="cm-opt-ic gt-weight"><i class="ic ic-scale"></i></span><b id="cmOptVarT">Переменный вес</b><span id="cmOptVarS">У каждой единицы свой — берётся с весов</span></button>
+          </div>
+
+          <div class="cm-step"><span class="cm-step-n">3</span><span id="cmStep3T">Значение</span></div>
+          <div class="cm-wrow" id="cmWGrid">
+            <div class="field" id="cWDiv"><label for="cW" id="cWLbl">Вес нетто</label><div class="cm-suf cm-suf-l"><input class="inp" id="cW" inputmode="decimal" placeholder="0" oninput="cmHeadUpd()"><em id="cWSuf">г</em></div></div>
+            <div class="field" id="cWeightMinDiv" style="display:none"><label for="cWeightMin">От</label><div class="cm-suf cm-suf-l"><input class="inp" id="cWeightMin" type="number" min="0" step="any" placeholder="0" oninput="cmHeadUpd()"><em class="cm-ru-suf">г</em></div></div>
+            <div class="field" id="cWeightMaxDiv" style="display:none"><label for="cWeightMax">До</label><div class="cm-suf cm-suf-l"><input class="inp" id="cWeightMax" type="number" min="0" step="any" placeholder="0" oninput="cmHeadUpd()"><em class="cm-ru-suf">г</em></div></div>
+            <div class="field cm-useg-f"><label>Единица</label><div class="cm-useg" id="cmUSeg"></div></div>
+          </div>
+          <div class="cm-wsum" id="cmWSum"></div>
+          <div id="cUDiv" style="display:none"></div><div id="cWRUDiv" style="display:none"></div>
+        </section>
+        <section class="cm-sec cm-sec-price">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-coins"></i></span> Розничная цена <span class="cm-sec-h">нужна для продажи и фасовки при выводе из оборота</span></div>
+          <div class="field" id="cPricePerKgDiv"><label for="cPricePerKg">Цена за кг</label><div class="cm-suf cm-suf-l"><input class="inp" id="cPricePerKg" type="number" step="0.01" min="0" oninput="cmHeadUpd()"><em>₽/кг</em></div></div>
+          <div class="field" id="cPricePerUnitDiv" style="display:none"><label for="cPricePerUnit">Цена за штуку</label><div class="cm-suf cm-suf-l"><input class="inp" id="cPricePerUnit" type="number" step="0.01" min="0" oninput="cmHeadUpd()"><em>₽/шт</em></div></div>
+        </section>
+      </div>
+
+      <!-- СРОК И ХРАНЕНИЕ -->
+      <div class="cm-pane" data-p="shelf" style="display:none">
+        <section class="cm-sec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-clock"></i></span> Срок годности</div>
+          <div class="cm-grid">
+            <div class="field"><label for="cShelfLife">Срок годности</label><div class="cm-suf"><input class="inp" id="cShelfLife" type="number" min="0" step="1" oninput="cmShelfInput()"><em>суток</em></div></div>
+            <div class="field"><label for="cShelfLifeLabel">Информация для этикетки</label><input class="inp" id="cShelfLifeLabel" oninput="this._user=true"></div>
+          </div>
+          <div class="cm-note">Число суток нужно для расчёта «Годен до» от даты производства. Текст справа печатается на этикетке как есть.</div>
+          <div id="cShelfLifeExtra" class="cm-note cm-note-b"></div>
+        </section>
+        <section class="cm-sec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-layers"></i></span> Хранение</div>
+          <div class="field"><label for="cStorageConditions">Условия хранения <span class="cm-hint-i">из Нац. каталога</span></label><textarea class="inp" id="cStorageConditions" rows="4"></textarea></div>
+        </section>
+      </div>
+
+      <!-- СОСТАВ -->
+      <div class="cm-pane" data-p="comp" style="display:none">
+        <section class="cm-sec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-doc"></i></span> Состав и пищевая ценность</div>
+          <div class="field"><label for="cComposition">Состав <span class="cm-hint-i">из Нац. каталога</span></label><textarea class="inp" id="cComposition" rows="4" oninput="cmHeadUpd()"></textarea></div>
+          <div class="cm-grid">
+            <div class="field"><label for="cEnergyValue">Энергетическая ценность</label><input class="inp" id="cEnergyValue"></div>
+            <div class="field"><label for="cCalories">Калорийность</label><input class="inp" id="cCalories"></div>
+            <div class="field cm-span2"><label for="cGostTu">ГОСТ, ТУ</label><input class="inp" id="cGostTu"></div>
+          </div>
+          <div class="field"><label for="cAdditionalInfo">Дополнительная информация <span class="cm-hint-i">вручную</span></label><textarea class="inp" id="cAdditionalInfo" rows="3"></textarea></div>
+        </section>
+      </div>
+
+      <!-- ДОКУМЕНТЫ -->
+      <div class="cm-pane" data-p="docs" style="display:none">
+        <section class="cm-sec">
+          <div class="cm-sec-t"><span class="cm-sec-i"><i class="ic ic-file"></i></span> Декларация о соответствии</div>
+          <div class="cm-grid cm-grid-doc">
+            <div class="field"><label for="cDecl">Номер</label><input class="inp cm-mono" id="cDecl" oninput="cmHeadUpd()"></div>
+            <div class="field"><label for="cDeclDate">Дата</label><input class="inp" id="cDeclDate" type="date"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <div class="modal-f cm-foot">
+    <span class="cm-keys"><kbd>Ctrl</kbd>+<kbd>S</kbd> сохранить · <kbd>Esc</kbd> закрыть</span>
+    <button type="button" class="btn btn-g" onclick="cm(0)">Отмена</button>
+    <button type="button" class="btn btn-p" onclick="cSave()"><i class="ic ic-save"></i> Сохранить</button>
+  </div>
+</div></div>

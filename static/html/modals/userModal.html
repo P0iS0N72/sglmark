@@ -1,0 +1,91 @@
+<div class="overlay" id="userModal"><div class="modal um-modal">
+  <div class="modal-h"><div class="modal-t"><span class="mh-ic"><i class="ic ic-users" id="umHeadIc"></i></span><span id="userModalT">Пользователь</span></div><button type="button" class="close" onclick="um(0)"><i class="ic ic-close"></i> </button></div>
+  <div class="modal-b um-body">
+    <!-- Слева — учётная запись, справа — доступ (вкладки Весы / Принтеры). -->
+    <div class="um-col um-acc">
+      <div class="um-sec-t">Учётная запись</div>
+      <div class="field"><label for="umLogin">Логин</label><input class="inp" id="umLogin" autocomplete="off"></div>
+      <input type="hidden" id="umName" aria-label="Отображаемое имя пользователя">
+      <div class="field"><label for="umPwd">Пароль <span id="umPwdHint" class="um-hint">— пусто, чтобы не менять</span></label><input class="inp" id="umPwd" type="password" autocomplete="new-password"></div>
+      <div class="field"><label>Роль</label>
+        <select class="inp" id="umRole" onchange="umRoleChange()" style="display:none" aria-label="Роль">
+          <option value="admin">Администратор</option>
+          <option value="operator">Оператор</option>
+          <option value="shop">Магазин</option>
+        </select>
+        <div class="um-seg" id="umRoleSeg">
+          <button type="button" class="um-role role-operator" data-v="operator" onclick="umSetRole('operator')"><span class="um-role-ic"><i class="ic ic-users"></i></span><span class="um-role-t"><b>Оператор</b><span>весы, валидация, печать</span></span><span class="um-role-ck"><i class="ic ic-check"></i></span></button>
+          <button type="button" class="um-role role-shop" data-v="shop" onclick="umSetRole('shop')"><span class="um-role-ic"><i class="ic ic-box"></i></span><span class="um-role-t"><b>Магазин</b><span>отчёты о выводе из оборота</span></span><span class="um-role-ck"><i class="ic ic-check"></i></span></button>
+          <button type="button" class="um-role role-admin" data-v="admin" onclick="umSetRole('admin')"><span class="um-role-ic"><i class="ic ic-user-shield"></i></span><span class="um-role-t"><b>Администратор</b><span>все разделы и настройки</span></span><span class="um-role-ck"><i class="ic ic-check"></i></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="um-col um-access" id="umAccessCol">
+      <div class="um-sec-t">Доступ оператора</div>
+      <div class="um-tabs">
+        <button type="button" class="on" data-t="devs" onclick="umTab('devs')"><i class="ic ic-scale"></i> Весы <span class="um-cnt" id="umDevsCnt">0</span></button>
+        <button type="button" data-t="prn" onclick="umTab('prn')"><i class="ic ic-printer"></i> Принтеры <span class="um-cnt" id="umPrintersCnt">0</span></button>
+        <button type="button" data-t="terms" onclick="umTab('terms')"><i class="ic ic-term"></i> Тензо-М <span class="um-cnt" id="umTermsCnt">0</span></button>
+      </div>
+      <div id="umDevsBlock" class="um-pane">
+        <div class="um-tools flt-bar">
+          <input class="inp" oninput="umFilter('umDevsList',this.value)" placeholder="Поиск весов…" aria-label="Поиск весов">
+          <button type="button" class="btn btn-g btn-sm" onclick="umDevsAll(true)">Все</button>
+          <button type="button" class="btn btn-g btn-sm" onclick="umDevsAll(false)">Снять</button>
+        </div>
+        <div id="umDevsList" class="um-list"><span class="um-empty">Нет весов</span></div>
+      </div>
+      <div id="umPrintersBlock" class="um-pane" style="display:none">
+        <div class="um-tools flt-bar">
+          <input class="inp" oninput="umFilter('umPrintersList',this.value)" placeholder="Поиск принтеров…" aria-label="Поиск принтеров">
+          <button type="button" class="btn btn-g btn-sm" onclick="umPrintersAll(true)">Все</button>
+          <button type="button" class="btn btn-g btn-sm" onclick="umPrintersAll(false)">Снять</button>
+        </div>
+        <div id="umPrintersList" class="um-list"><span class="um-empty">Нет принтеров</span></div>
+      </div>
+      <div id="umTermsBlock" class="um-pane" style="display:none">
+        <div class="um-tools flt-bar">
+          <input class="inp" oninput="umFilter('umTermsList',this.value)" placeholder="Поиск терминалов…" aria-label="Поиск терминалов">
+          <button type="button" class="btn btn-g btn-sm" onclick="umTermsAll(true)">Все</button>
+          <button type="button" class="btn btn-g btn-sm" onclick="umTermsAll(false)">Снять</button>
+        </div>
+        <div id="umTermsList" class="um-list"><span class="um-empty">Нет терминалов</span></div>
+        <div class="um-hint-row">Без терминала у оператора нет экрана «Взвешивание и печать».</div>
+      </div>
+    </div>
+    <!-- Магазин: только отчёты о выводе из оборота. КПП и ФИАС ID места
+         деятельности подставляются в документ вывода из оборота. -->
+    <div class="um-col um-shop" id="umShopCol" style="display:none">
+      <div class="um-sec-t">Место деятельности магазина</div>
+      <div class="field"><label for="umShopName">Название торговой точки <span class="um-hint">— по желанию</span></label><input class="inp" id="umShopName" maxlength="200"></div>
+      <div class="field"><label for="umKpp">КПП места деятельности <b class="um-req">*</b></label><input class="inp tm" id="umKpp" maxlength="9" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,9)"></div>
+      <div class="field"><label for="umFias">ФИАС ID места деятельности <b class="um-req">*</b></label><input class="inp tm" id="umFias" maxlength="36"></div>
+      <div class="um-admin-box um-shop-box"><i class="ic ic-undo"></i> Магазину доступны только отчёты о выводе из оборота: сканирование кодов и сохранение отчёта. Отправляет отчёт в ГИС МТ администратор — КПП и ФИАС ID подставятся автоматически.</div>
+    </div>
+    <div class="um-col um-admin-note" id="umAdminNote" style="display:none">
+      <div class="um-sec-t">Доступ</div>
+      <div class="um-admin-box"><i class="ic ic-check"></i> Администратору доступны все весы, принтеры и разделы — настраивать ничего не нужно.</div>
+    </div>
+    <!-- Ярлык с автовходом — во всю ширину под панелями (слева кнопки, справа ссылки) -->
+      <div id="umKeyBlock" class="um-key" style="display:none">
+        <div class="um-key-h"><i class="ic ic-key"></i> Ярлык с автовходом
+          <span class="um-q" title="Вход без пароля. Держите ссылку только на рабочем месте; при утечке выдайте новую — старая перестанет работать.&#10;&#10;Оператору ярлык Яндекс Браузера открывает программу сразу на весь экран, отдельным окном со своим профилем — срабатывает, даже если браузер уже открыт. Выйти из полного экрана — F11, закрыть — Alt+F4.&#10;&#10;Магазину — не на весь экран: отдельное окно-приложение в своём новом профиле, без адресной строки и меню браузера, инструменты разработчика (F12, Ctrl+Shift+I, «Просмотреть код») отключены.&#10;&#10;Строку вставьте в поле «Объект» ярлыка.">?</span>
+          <span id="umKeySt" class="um-key-st">не выдан</span></div>
+        <div class="um-key-btns">
+          <button type="button" class="btn btn-g btn-sm" id="umKeyGenBtn" onclick="umKeyGen()"><i class="ic ic-key"></i> Выдать ссылку</button>
+          <button type="button" class="btn btn-d btn-sm" id="umKeyDelBtn" onclick="umKeyDel()" style="display:none"><i class="ic ic-close"></i> Отозвать</button>
+          <button type="button" class="btn btn-g btn-sm" id="umKeyQrBtn" onclick="umKeyQr()" style="display:none" title="QR-коды для устройства (ТСД или телефон): установка приложения и подключение"><i class="ic ic-qr"></i> QR для устройства</button>
+        </div>
+        <input class="inp inp-sm um-copy" id="umKeyUrl" readonly onclick="umKeyCopy(this)" title="Ссылка автовхода — нажмите, чтобы скопировать" style="display:none" aria-label="Ссылка автовхода">
+        <div class="um-hint um-key-sub" id="umKeyCmdHint" style="display:none">Объект ярлыка (полный экран) — нажмите, чтобы скопировать</div>
+        <div class="um-br-row" id="umBrWhereRow" style="display:none">
+          <select class="inp inp-sm" id="umBrWhere" onchange="umBrWhere(this.value)" aria-label="Где установлен браузер" title="Где установлен Яндекс Браузер">
+            <option value="user">Браузер в AppData (обычно)</option>
+            <option value="all">C:\Program Files</option>
+            <option value="all86">C:\Program Files (x86)</option>
+          </select></div>
+        <input class="inp inp-sm um-copy" id="umKeyCmd" readonly onclick="umKeyCopy(this)" title="Нажмите, чтобы скопировать" style="display:none" aria-label="Команда ярлыка">
+      </div>
+  </div>
+  <div class="modal-f"><button class="btn btn-g" onclick="um(0)">Отмена</button><button class="btn btn-p" onclick="umSave()">Сохранить</button></div>
+</div></div>

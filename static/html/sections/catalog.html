@@ -1,0 +1,27 @@
+<!-- КАТАЛОГ ТОВАРОВ — список карточек (rCat в catalog.js): значок товарной
+     группы, название, метки (GTIN, группа, бренд, ТНВЭД, декларация), плашки
+     «масса» и «цена», кнопки «изменить» / «удалить». Фильтр по виду товара и
+     наличию цены — переключатель над списком. -->
+<div class="section" id="s-catalog">
+<div class="card ct-card lf-stick">
+<div class="card-h"><div class="card-t"><i class="ic ic-box"></i> Каталог товаров</div>
+  <div class="u-tools ct-tools">
+    <label class="ct-search"><i class="ic ic-search"></i><input class="inp" id="cSrch" placeholder="Название, GTIN или бренд" aria-label="Поиск по каталогу" oninput="rCat()"></label>
+    <select class="inp ct-grp" id="cFlt" aria-label="Фильтр по товарной группе" onchange="rCat()"><option value="">Все группы</option></select>
+    <button type="button" class="btn ct-btn ct-btn-nk" onclick="nkLoad()" title="Загрузить карточки из Национального каталога"><i class="ic ic-download"></i><span>Из Нац. каталога</span></button>
+    <button type="button" class="btn btn-p ct-btn ct-btn-add" onclick="cm(1)"><i class="ic ic-plus"></i><span>Добавить</span></button>
+  </div>
+</div>
+<div class="ct-bar">
+  <label class="ct-all ct-all-ic" title="Выбрать все на странице"><input type="checkbox" id="cSelAll" aria-label="Выбрать все карточки на странице" onchange="cToggleAll(this.checked)"></label>
+  <div class="um-seg ct-seg" id="cKind">
+    <button type="button" class="on" data-v="" onclick="cKindSet(this)">Все <b id="cKnAll">0</b></button>
+    <button type="button" data-v="var" onclick="cKindSet(this)">С переменным весом <b id="cKnVar">0</b></button>
+    <button type="button" data-v="pcs" onclick="cKindSet(this)">С фиксированным весом <b id="cKnPcs">0</b></button>
+    <button type="button" data-v="noprice" onclick="cKindSet(this)">Без цены <b id="cKnNoPrice">0</b></button>
+  </div>
+  <button type="button" class="btn btn-d ct-btn ct-del-sel" onclick="cDelSel()" id="cDelSelBtn" style="display:none"><i class="ic ic-trash"></i> Удалить</button>
+</div>
+<div class="ct-list" id="catTB"></div>
+<div id="catPagination"></div>
+</div></div>

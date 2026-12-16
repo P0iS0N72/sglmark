@@ -1,0 +1,5 @@
+<div class="overlay" id="balanceModal"><div class="modal" style="max-width:520px">
+  <div class="modal-h" style="display:flex;justify-content:space-between;align-items:center"><div class="modal-t"><i class="ic ic-coins"></i> Баланс по товарным группам</div><button type="button" class="close" onclick="$('balanceModal').classList.remove('open')"><i class="ic ic-close"></i> </button></div>
+  <div class="modal-b" style="max-height:60vh;overflow-y:auto"><div style="border:1px solid var(--border);border-radius:var(--r2);overflow:hidden"><table><thead><tr><th>Товарная группа</th><th style="text-align:right">Баланс</th></tr></thead><tbody id="balanceModalTB"><tr><td colspan="2" style="text-align:center;color:var(--text-dim)">Загрузка...</td></tr></tbody></table></div></div>
+  <div class="modal-f"><button type="button" class="btn btn-g btn-sm" onclick="lBalanceModal()"><i class="ic ic-refresh"></i> Обновить</button></div>
+</div></div>

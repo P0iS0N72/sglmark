@@ -1,0 +1,164 @@
+<div class="section" id="s-labels">
+<!-- Видимых вкладок нет: «Печать партии» открывается из «Остатка КМ»
+     (sqSendToPrinter → lblTab('print')), редактор — при открытии шаблона. -->
+
+<!-- TEMPLATES LIST -->
+<div class="lbl-pane active" id="lbl-templates">
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+  <!-- Скрытый input[type=file]: штатный вид выбивается из интерфейса, клик делает кнопка рядом. -->
+  <input type="file" id="lblTplImportFile" aria-label="Файлы шаблонов для импорта" accept="application/json,.json" multiple style="display:none" onchange="lblTplImportFiles(this.files);this.value=''">
+  <button type="button" class="btn btn-g" onclick="lblTplExportAll()"><i class="ic ic-download"></i> Экспорт всех</button>
+  <button type="button" class="btn btn-g" onclick="document.getElementById('lblTplImportFile').click()"><i class="ic ic-upload"></i> Импорт</button>
+  <button type="button" class="btn btn-p" onclick="lblTplNew()"><i class="ic ic-plus"></i> Новый шаблон</button>
+</div>
+<div class="dg" id="lblTplGrid"></div>
+</div>
+
+<!-- PRINT BATCH -->
+<!-- Слева — что печатаем, справа — настройки печати; id читает static/js/labels-print.js. -->
+<div class="lbl-pane" id="lbl-print">
+<div class="card lp-card">
+  <!-- Что печатаем -->
+  <div class="lp-hero" id="lpHero">
+    <div id="lblPendingPrintSummary" class="lp-prod">Не выбрано</div>
+  </div>
+  <!-- Сводка по партии: что окажется на этикетке и готов ли принтер -->
+  <div class="lp-facts">
+    <div class="lp-fact"><span class="lp-fact-ic c-blue"><i class="ic ic-calendar"></i></span><div><div class="lp-fact-k">Произведено</div><div class="lp-fact-v" id="lpFProd">—</div></div></div>
+    <div class="lp-fact"><span class="lp-fact-ic c-rose"><i class="ic ic-clock"></i></span><div><div class="lp-fact-k">Годен до</div><div class="lp-fact-v" id="lpFExp">—</div></div></div>
+    <div class="lp-fact"><span class="lp-fact-ic c-violet"><i class="ic ic-tag"></i></span><div><div class="lp-fact-k">Этикетка</div><div class="lp-fact-v" id="lpFSize">—</div></div></div>
+    <div class="lp-fact"><span class="lp-fact-ic c-green"><i class="ic ic-printer"></i></span><div><div class="lp-fact-k">Принтер</div><div class="lp-fact-v" id="lpFPrn">—</div></div></div>
+  </div>
+  <div class="lp-body">
+    <div class="lp-grid">
+      <!-- Принтер — отдельной строкой; ниже шаблон и размер этикетки поровну
+           (размер подставляется под шаблон, _lblMediaForTpl). -->
+      <div class="field lp-span2" id="lblPrintPrinterWrap"><label for="lblPrintPrinter">Принтер</label>
+        <div class="lp-party">
+          <select class="inp" id="lblPrintPrinter" onchange="lblPrintMediaRefresh();_lblPrintTotal()"></select>
+          <button type="button" class="btn btn-g lp-ibtn" onclick="lblPrintCalibrate()" title="Автокалибровка датчика выбранного принтера: прогонит 2–3 этикетки и найдёт их начало" aria-label="Калибровать принтер"><i class="ic ic-fit"></i></button>
+        </div></div>
+      <div class="field" id="lblPrintTplWrap"><label for="lblPrintTpl">Шаблон</label><select class="inp" id="lblPrintTpl" onchange="_lblToggleProdDt()"></select></div>
+      <div class="field" id="lblPrintMediaWrap" style="display:none"><label for="lblPrintMedia">Размер этикетки</label><select class="inp" id="lblPrintMedia"></select></div>
+    </div>
+    <div id="lblPendingPrintWrap" style="display:none"></div>
+    <div id="lblProdDtWrap">
+      <div class="lp-grid">
+        <div class="field"><label for="lblProdDate">Дата производства</label><input class="inp" type="date" id="lblProdDate" onchange="lblPartyRefresh()"></div>
+        <div class="field"><label for="lblProdHour">Время производства</label><div class="lp-time"><select class="inp" id="lblProdHour"></select><span>:</span><label for="lblProdMin" class="sr-only">Минуты</label><select class="inp" id="lblProdMin"></select></div></div>
+      </div>
+      <div class="lp-hint">«Годен до» считается автоматически по сроку годности из карточки товара.</div>
+    </div>
+    <div class="field" id="lblPartyWrap" style="display:none">
+      <label for="lblPartyNum">Номер партии</label>
+      <div class="lp-party">
+        <select class="inp" id="lblPartyNum"></select>
+        <button type="button" class="btn btn-g lp-ibtn" onclick="lblPartyRefresh(true)" title="Обновить резерв из ГИС МТ" aria-label="Обновить"><i class="ic ic-refresh"></i></button>
+      </div>
+      <div id="lblPartyNote" class="lp-hint"></div>
+    </div>
+    <label class="lp-chk" for="lblMakeVal">
+      <input type="checkbox" id="lblMakeVal" onchange="lblMakeValChanged()">
+      <span class="lp-chk-b"><b>Сформировать отчёт валидации</b><span>Напечатанные коды сохранятся проверенным отчётом — его сразу можно отправить в нанесение и ввод в оборот</span></span>
+    </label>
+  </div>
+  <div class="lp-foot">
+    <div class="lp-sum"><b id="lpSumN">0</b><div><div id="lpSumW" class="lp-sum-w">этикеток</div><div id="lpSumD" class="lp-sum-d">Выберите товар в «Остатке КМ»</div></div></div>
+    <div class="lp-actions">
+      <div class="lp-step" title="Копий каждой этикетки">
+        <button type="button" onclick="lblCopiesStep(-1)" aria-label="Меньше"><i class="ic ic-minus"></i></button>
+        <label for="lblPrintCopies" class="sr-only">Копий каждой этикетки</label>
+        <input type="number" id="lblPrintCopies" value="1" min="1" oninput="_lblPrintTotal()">
+        <button type="button" onclick="lblCopiesStep(1)" aria-label="Больше"><i class="ic ic-plus"></i></button>
+      </div>
+      <button type="button" class="btn btn-p lp-go" id="lblPrintBtn" onclick="lblPrintRun()"><i class="ic ic-printer"></i><span id="lblPrintBtnT">Печать</span></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- EDITOR -->
+<div class="lbl-pane" id="lbl-editor">
+<!-- Конструктор: инструменты | холст | свойства поля; id читает static/js/labels-editor*.js. -->
+<div class="led">
+  <div class="led-top">
+    <button type="button" class="btn btn-g btn-sm led-back" onclick="lblTplBack()" title="К списку шаблонов"><i class="ic ic-left"></i> Шаблоны</button>
+    <div class="led-title">
+      <span class="led-title-ic"><i class="ic ic-tag"></i></span>
+      <label for="lblEName" class="sr-only">Название шаблона</label>
+      <input class="led-name" id="lblEName" oninput="lblEditorMetaChanged()">
+    </div>
+    <div class="led-top-acts">
+      <button type="button" class="btn btn-g" id="lblTplSaveAsBtn" title="Сохранить текущую разметку отдельным шаблоном, не изменяя исходный" onclick="lblTplSaveAsCopy()"><i class="ic ic-copy"></i> Сохранить копию</button>
+      <button type="button" class="btn btn-p" id="lblTplSaveBtn" onclick="lblTplSave()"><i class="ic ic-save"></i> Сохранить</button>
+    </div>
+  </div>
+  <div class="led-body">
+    <!-- Инструменты -->
+    <aside class="led-rail">
+      <div class="led-sec">
+        <div class="led-sec-t"><i class="ic ic-plus"></i> Добавить поле</div>
+        <div class="led-tools">
+          <button type="button" class="led-tool" onclick="lblAddField('text')"><i class="ic ic-text"></i><span>Текст</span></button>
+          <button type="button" class="led-tool" onclick="lblAddField('datamatrix')"><i class="ic ic-dm"></i><span>DataMatrix</span></button>
+          <button type="button" class="led-tool" onclick="lblAddField('barcode')"><i class="ic ic-barcode"></i><span>Штрихкод</span></button>
+          <button type="button" class="led-tool" onclick="lblAddField('qr')"><i class="ic ic-qr"></i><span>QR-код</span></button>
+          <button type="button" class="led-tool" onclick="lblAddImageField()"><i class="ic ic-image"></i><span>Рисунок</span></button>
+          <button type="button" class="led-tool" onclick="lblAddField('line')"><i class="ic ic-line"></i><span>Линия</span></button>
+        </div>
+        <input type="file" id="lblImageInput" aria-label="Изображение для этикетки" accept="image/*" style="display:none" onchange="lblImagePicked(this)">
+      </div>
+      <div class="led-sec">
+        <div class="led-sec-t"><i class="ic ic-ruler"></i> Размер этикетки, мм</div>
+        <div class="field"><label for="lblESize">Формат</label><select class="inp" id="lblESize" onchange="lblEditorSizePicked(this.value)"></select></div>
+        <div class="led-pair">
+          <div class="field"><label for="lblEW">Ширина</label><input class="inp" type="number" id="lblEW" oninput="lblEditorMetaChanged()"></div>
+          <div class="field"><label for="lblEH">Высота</label><input class="inp" type="number" id="lblEH" oninput="lblEditorMetaChanged()"></div>
+        </div>
+        <div class="field"><label for="lblEDpi">Разрешение принтера</label><select class="inp" id="lblEDpi" onchange="lblEditorMetaChanged()">
+          <option value="203">203 dpi</option><option value="300">300 dpi</option></select></div>
+        <label class="led-chk" title="Если этикетка выходит из принтера «вверх ногами» относительно макета"><input type="checkbox" id="lblERot" onchange="lblEditorMetaChanged()"> Перевернуть на 180° при печати</label>
+      </div>
+    </aside>
+    <!-- Холст -->
+    <main class="led-stage">
+      <div class="led-bar">
+        <div class="led-grp">
+          <button type="button" class="led-ib" onclick="lblUndo()" title="Отменить (Ctrl+Z)"><i class="ic ic-undo"></i></button>
+          <button type="button" class="led-ib" onclick="lblRedo()" title="Повторить (Ctrl+Shift+Z)"><i class="ic ic-redo"></i></button>
+        </div>
+        <div class="led-grp">
+          <button type="button" class="led-ib led-ib-t" id="lblGridBtn" onclick="lblToggleGrid()" title="Показать/скрыть сетку"><i class="ic ic-lattice"></i> Сетка</button>
+        </div>
+        <div class="led-grp">
+          <button type="button" class="led-ib" onclick="lblZoomBy(-0.25)" title="Уменьшить"><i class="ic ic-minus"></i></button>
+          <span id="lblZoomLabel" class="led-zoom">100%</span>
+          <button type="button" class="led-ib" onclick="lblZoomBy(0.25)" title="Увеличить"><i class="ic ic-plus"></i></button>
+          <button type="button" class="led-ib led-ib-t on" id="lblFitBtn" onclick="lblFitToggle()" title="Вписать в окно (вкл/выкл). Включено — этикетка всегда целиком в окне, масштаб подстраивается сам. Нажмите ещё раз, чтобы выключить"><i class="ic ic-fit"></i> Вписать</button>
+          <button type="button" class="led-ib led-ib-t" onclick="lblSetZoom(1)" title="Реальный размер (100%)">1:1</button>
+        </div>
+        <span class="led-size" id="lblSizeBadge"></span>
+      </div>
+      <div id="lblOverflowNotice" class="led-warn" style="display:none"></div>
+      <div id="lblCanvasWrap" class="led-canvas-wrap">
+        <div class="led-canvas-in">
+          <div style="display:flex">
+            <div class="lbl-ruler-corner"></div>
+            <div class="lbl-ruler-h" id="lblRulerH"></div>
+          </div>
+          <div style="display:flex">
+            <div class="lbl-ruler-v" id="lblRulerV"></div>
+            <div class="lbl-canvas" id="lblCanvas" onmousedown="lblSelectField(null)"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- Свойства -->
+    <aside class="led-props">
+      <div class="led-sec-t led-props-t"><i class="ic ic-layers"></i> Свойства поля</div>
+      <div id="lblFieldProps" class="led-props-b"></div>
+    </aside>
+  </div>
+</div>
+</div>
+</div>

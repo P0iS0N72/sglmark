@@ -1,0 +1,104 @@
+<div class="section" id="s-weigh">
+  <!-- Взвешивание и печать: вес с терминала «Тензо-М» → КМ из остатка с весом (AI 3103) → этикетка на термопринтер (weigh.js) -->
+  <div class="wg-grid">
+    <div class="card wg-scale" id="wgScale">
+      <div class="wg-head">
+        <span class="wg-hic"><i class="ic ic-term"></i></span>
+        <div class="wg-hsel">
+          <label for="wgTerm">Весы</label>
+          <select class="inp" id="wgTerm" onchange="wgTermChanged()"></select>
+        </div>
+        <span class="wg-link" id="wgLink"><i></i><span>нет связи</span></span>
+      </div>
+      <div class="wg-disp" id="wgDisp">
+        <div class="wg-disp-top">
+          <span class="wg-kind" id="wgKind">НЕТТО</span><span class="wg-tare-on" id="wgTareOn" hidden></span>
+          <span class="wg-st" id="wgSt"><i></i><span>ожидание терминала</span></span>
+        </div>
+        <div class="wg-num"><b id="wgKg">—</b><span>кг</span></div>
+        <div class="wg-gauge" id="wgGauge" hidden>
+          <div class="wg-gauge-track"><div class="wg-gauge-zone" id="wgZone"></div><div class="wg-gauge-mark" id="wgMark"></div></div>
+          <div class="wg-gauge-lbl"><span id="wgGMin"></span><span id="wgGMax"></span></div>
+        </div>
+      </div>
+      <div class="wg-tares" id="wgTares"></div>
+      <button type="button" class="wg-print" id="wgPrintBtn" onclick="wgPrint(false)" disabled>
+        <i class="ic ic-printer"></i><span id="wgPrintT">Печать этикетки</span><kbd>Пробел</kbd>
+      </button>
+      <!-- Режимы: автопечать и сборка коробок (агрегация, agg.js) -->
+      <div class="wg-opts">
+        <div class="wg-opt wg-auto">
+          <label class="wg-auto-l" title="Одна этикетка на товар: вес успокоился и продержался выдержку — печать; следующая — когда товар сняли с весов">
+            <input type="checkbox" id="wgAuto" onchange="wgAutoChanged()"><span class="wg-sw"></span><b>Автопечать</b></label>
+          <label class="wg-hold" title="Сколько вес должен простоять неизменным перед печатью"><span>выдержка</span>
+            <select class="inp" id="wgHold" onchange="wgSave()"><option value="0.5">0,5 с</option><option value="1" selected>1 с</option><option value="1.5">1,5 с</option><option value="2">2 с</option><option value="3">3 с</option></select></label>
+          <div class="wg-auto-st" id="wgAutoSt" hidden></div>
+        </div>
+        <div class="wg-opt wg-box" id="wgBox">
+          <label class="wg-auto-l" title="Каждая напечатанная этикетка ложится в текущую коробку; заполнилась — коробка закрывается и печатается её этикетка">
+            <input type="checkbox" id="wgBoxOn" onchange="wgBoxChanged()"><span class="wg-sw"></span><b>Коробки</b></label>
+          <span class="wg-box-f" id="wgBoxF">по <input class="inp wg-box-cap" id="wgBoxCap" type="number" min="1" max="10000" aria-label="Ёмкость коробки, шт" onchange="wgBoxChanged()"> шт</span>
+          <div class="wg-box-cur" id="wgBoxCur"></div>
+          <button type="button" class="btn btn-g btn-sm" id="wgBoxCloseBtn" onclick="wgBoxCloseNow()" title="Закрыть коробку сейчас и напечатать её этикетку"><i class="ic ic-check"></i> Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card wg-set">
+      <!-- Сканер: один на экране, режим выбирается явно -->
+      <div class="wg-sec wg-scan" id="wgScan">
+        <div class="wg-scan-top">
+          <span class="wg-scan-ic"><i class="ic ic-barcode"></i></span>
+          <div class="wg-seg" role="radiogroup" aria-label="Что делает сканер">
+            <button type="button" role="radio" id="wgModeP" onclick="wgScanMode('prod')"><i class="ic ic-box"></i><span>Выбор товара</span></button>
+            <button type="button" role="radio" id="wgModeV" onclick="wgScanMode('val')"><i class="ic ic-check"></i><span>Проверка этикеток</span></button>
+          </div>
+        </div>
+        <div class="wg-scan-t" id="wgScanT"></div>
+        <div class="wg-valmsg" id="wgValMsg" hidden></div>
+      </div>
+      <div class="wg-sec">
+        <div class="wg-sec-t"><i class="ic ic-box"></i> Товар</div>
+        <select class="inp wg-gtin" id="wgGtin" aria-label="Товар" onchange="wgGtinChanged()"></select>
+        <div class="wg-prod" id="wgProd"></div>
+      </div>
+      <div class="wg-sec">
+        <div class="wg-sec-t"><i class="ic ic-tag"></i> Этикетка<span class="wg-info" title="На каждую этикетку берётся один код из «Остатка КМ», вес вписывается в код (AI 3103) и в поле «Вес» шаблона"><i class="ic ic-dm"></i> код + вес</span></div>
+        <button type="button" class="wg-lsum" id="wgLSum" onclick="wgLblCfg()" aria-expanded="false" aria-controls="wgLCfg" title="Шаблон, принтер и размер этикетки"></button>
+        <div class="wg-fields wg-lcfg" id="wgLCfg" hidden>
+          <div class="field"><label for="wgTpl">Шаблон</label><select class="inp" id="wgTpl" onchange="wgMediaAuto()"></select></div>
+          <div class="field"><label for="wgPrn">Принтер</label><select class="inp" id="wgPrn" onchange="wgMediaAuto()"></select></div>
+          <div class="field wg-f2"><label for="wgMedia">Размер этикетки</label><select class="inp" id="wgMedia" onchange="wgSave()"></select></div>
+        </div>
+        <div class="wg-fields">
+          <div class="field"><label for="wgDate">Дата производства</label><input class="inp" id="wgDate" type="date" onchange="wgSave();wgPartyRefresh()"></div>
+          <div class="field" id="wgTimeWrap" hidden><label for="wgTimeH">Время производства</label><div class="lp-time"><select class="inp" id="wgTimeH" onchange="wgSave()"></select><span>:</span><label for="wgTimeM" class="sr-only">Минуты</label><select class="inp" id="wgTimeM" onchange="wgSave()"></select></div></div>
+          <div class="field wg-f2" id="wgPartyWrap" hidden><label for="wgParty">Номер партии</label>
+            <div class="wg-party"><select class="inp" id="wgParty" onchange="wgSave();if(this.value)$('wgPartyNote').textContent=''"></select>
+              <button type="button" class="btn btn-g lp-ibtn" onclick="wgPartyRefresh(true)" title="Обновить резерв из ГИС МТ" aria-label="Обновить"><i class="ic ic-refresh"></i></button></div>
+            <div id="wgPartyNote" class="lp-hint"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card wg-log">
+    <div class="card-h">
+      <div class="card-t"><i class="ic ic-clipboard"></i> Напечатано <span class="pn-count" id="wgCnt"></span></div>
+      <div class="flt-bar">
+        <span class="wg-valprog" id="wgValProg" hidden></span>
+        <span class="wg-tot" id="wgTot" hidden></span>
+        <button type="button" class="btn btn-g btn-sm" onclick="wgClear()"><i class="ic ic-trash"></i><span>Очистить список</span></button>
+        <button type="button" class="btn btn-p btn-sm" id="wgValBtn" onclick="wgValReport()" disabled><i class="ic ic-check"></i><span>Сформировать отчёт валидации</span></button>
+      </div>
+    </div>
+    <div class="wg-stats" id="wgKpis">
+      <span><small>Этикеток</small><b id="wgKCnt">0</b></span>
+      <span><small>Общий вес, кг</small><b id="wgKSum">0,000</b></span>
+      <span><small>Средний вес, кг</small><b id="wgKAvg">—</b></span>
+      <span><small>Последняя</small><span class="wg-st-val"><b id="wgKLast">—</b><em id="wgKLastT"></em></span></span>
+    </div>
+    <div class="wg-list" id="wgList"></div>
+  </div>
+
+</div>

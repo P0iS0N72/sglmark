@@ -1,0 +1,67 @@
+<div class="section" id="s-party">
+
+  <!-- Для каких товарных групп ЦРПТ поддерживает партионный учёт. -->
+  <div class="pn-groups" id="pnGroups"></div>
+
+  <!-- Две формы одной высоты и с одинаковыми рядами: Товар → Дата + (кол-во / серия)
+       → кнопка внизу. Пояснения — короткой строкой рядом с кнопкой. -->
+  <div class="row pn-forms">
+    <div class="col"><div class="card pn-card pn-gen">
+      <div class="card-h"><div class="card-t" title="Номер партии составит система маркировки и сразу положит его в резерв"><i class="ic ic-batch"></i> Сгенерировать в ГИС МТ</div></div>
+      <div class="card-b">
+        <div class="field"><label for="pnGtin">Товар</label>
+          <input class="inp" id="pnGtin" placeholder="GTIN или название" list="pnGtinList" oninput="partyGtinChanged()" autocomplete="off">
+          <datalist id="pnGtinList"></datalist>
+          <div id="pnPg" class="pn-pg"></div>
+        </div>
+        <div class="pn-row2">
+          <div class="field"><label for="pnProdDate">Дата производства</label><input class="inp" id="pnProdDate" type="date"><div class="pn-pg"></div></div>
+          <div class="field"><label for="pnCount">Количество партий</label><input class="inp" id="pnCount" type="number" min="1" max="50"><div class="pn-pg"></div></div>
+        </div>
+        <div class="pn-foot">
+          <span class="pn-fmt-note">Номер = GTIN + дата + серия от ГИС МТ · до 50 за раз</span>
+          <button type="button" class="btn btn-v" id="pnGenBtn" onclick="partyGenerate()"><i class="ic ic-plus"></i> Сгенерировать</button>
+        </div>
+        <div id="pnGenRes" class="pn-res"></div>
+      </div>
+    </div></div>
+
+    <div class="col"><div class="card pn-card">
+      <div class="card-h"><div class="card-t" title="Выберите товар, дату и введите серию — номер сразу появится в списке. Enter в поле серии — следующий номер (до 50 за раз)"><i class="ic ic-clipboard-check"></i> Зарезервировать свои</div></div>
+      <div class="card-b">
+        <div class="field"><label for="pnOwnGtin">Товар</label>
+          <input class="inp" id="pnOwnGtin" placeholder="GTIN или название" list="pnGtinList" oninput="partyOwnBuild()" autocomplete="off">
+          <div id="pnOwnPg" class="pn-pg"></div>
+        </div>
+        <div class="pn-row2">
+          <div class="field"><label for="pnOwnDate">Дата производства</label><input class="inp" id="pnOwnDate" type="date" oninput="partyOwnBuild()"><div class="pn-pg"></div></div>
+          <div class="field"><label for="pnOwnSer">Серия (1–12) · Enter — ещё номер</label><input class="inp tm" id="pnOwnSer" maxlength="12" oninput="partyOwnBuild()" onkeydown="if(event.key==='Enter'){event.preventDefault();partyOwnAdd()}"><div id="pnOwnSerErr" class="pn-pg"></div></div>
+        </div>
+        <div class="field pn-own-list"><label for="pnOwn">Номера к резервированию</label>
+          <textarea class="inp tm" id="pnOwn" rows="2" oninput="partyOwnManual()"></textarea>
+          <div id="pnOwnCheck" class="pn-pg"></div>
+        </div>
+        <div class="pn-foot">
+          <span class="pn-fmt-note" title="Без пробелов. В серии — цифры, латинские буквы и «/», «.», «,», «-»">Формат: 14 цифр GTIN + ГГММДД + серия 1–12 (цифры, лат. буквы, / . , -)</span>
+          <button type="button" class="btn btn-v" id="pnResBtn" onclick="partyReserve()"><i class="ic ic-check"></i> Зарезервировать</button>
+        </div>
+        <div id="pnResRes" class="pn-res"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card"><div class="card-h pn-card-h">
+    <div class="card-t"><i class="ic ic-stack"></i> Резерв номеров партий <span class="pn-count" id="pnCnt"></span></div>
+    <span id="pnSync" class="pn-sync"></span>
+    <div class="flt-bar pn-tools">
+      <input class="inp inp-sm" id="pnFilter" placeholder="Поиск по номеру, GTIN или товару" aria-label="Поиск по резерву номеров партий" oninput="_partyPg.page=1;partyRender()">
+      <button type="button" class="btn btn-g btn-sm" onclick="partyLoad(true)" title="Обновить из ГИС МТ"><i class="ic ic-refresh"></i></button>
+    </div>
+  </div><div class="card-b" style="padding:0">
+    <div class="tw"><table class="tbl pn-tbl"><thead><tr>
+      <th class="tc" style="width:40px">#</th><th>Номер партии</th><th>Товар</th>
+      <th style="width:110px">Дата произв.</th><th style="width:120px" title="Срок годности партии: дата производства + срок годности из карточки товара (или срок из ГИС МТ, если он передан)">Действителен до</th><th style="width:110px">Зарезервирован</th>
+    </tr></thead><tbody id="pnBody"></tbody></table></div>
+    <div id="pnPagination"></div>
+  </div></div>
+</div>

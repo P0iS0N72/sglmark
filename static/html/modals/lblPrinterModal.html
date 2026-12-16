@@ -1,0 +1,99 @@
+<div class="overlay" id="lblPrinterModal"><div class="modal pm-modal">
+  <div class="pm-head">
+    <span class="pm-head-ic"><i class="ic ic-printer"></i></span>
+    <div class="pm-head-t"><div class="modal-t" id="lpmT">Добавить принтер</div><div class="pm-head-s" id="lpmS">Принтер этикеток</div></div>
+    <button type="button" class="close" onclick="lblPrinterModal(0)" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="pm-tabs" role="tablist">
+    <button type="button" class="on" data-t="conn" onclick="lpTab('conn')"><i class="ic ic-link"></i> Подключение</button>
+    <button type="button" data-t="media" onclick="lpTab('media')"><i class="ic ic-tag"></i> Размеры этикеток <span class="pm-cnt" id="lpMediaCnt">0</span></button>
+    <button type="button" data-t="cal" onclick="lpTab('cal')"><i class="ic ic-fit"></i> Калибровка <span class="pm-dot" id="lpCalDot" style="display:none"></span></button>
+  </div>
+  <div class="pm-body">
+    <!-- ПОДКЛЮЧЕНИЕ -->
+    <div class="pm-pane" id="lpPaneConn">
+      <div class="field"><label for="lpN">Название</label><input class="inp" id="lpN" oninput="lpHeadUpd()"></div>
+      <div class="pm-row">
+        <div class="field" style="flex:1"><label for="lpI">IP-адрес</label><input class="inp pm-mono" id="lpI" oninput="lpHeadUpd()"></div>
+        <div class="field" style="width:120px"><label for="lpP">Порт</label><input class="inp pm-mono" id="lpP" type="number" value="9100"></div>
+      </div>
+      <div class="field"><label>Язык принтера</label>
+        <select class="inp" id="lpLang" style="display:none" aria-label="Язык принтера"><option value="tspl">TSPL (TSC и совместимые)</option><option value="zpl">ZPL (Zebra и совместимые)</option></select>
+        <div class="pm-opts" id="lpLangOpts">
+          <button type="button" data-v="tspl" onclick="lpPick('lpLang','tspl')"><b>TSPL</b><span>TSC, Xprinter, Gprinter и совместимые</span></button>
+          <button type="button" data-v="zpl" onclick="lpPick('lpLang','zpl')"><b>ZPL</b><span>Zebra и совместимые</span></button>
+        </div>
+        <div class="pm-hint">Указан в паспорте принтера. Если выбрать неверно — этикетки выйдут пустыми или с текстом команд.</div>
+      </div>
+      <div class="field"><label>Разрешение печати</label>
+        <select class="inp" id="lpDpi" style="display:none" aria-label="DPI"><option value="203">203</option><option value="300">300</option></select>
+        <div class="pm-seg" id="lpDpiOpts">
+          <button type="button" data-v="203" onclick="lpPick('lpDpi','203')">203 dpi <span>8 точек/мм</span></button>
+          <button type="button" data-v="300" onclick="lpPick('lpDpi','300')">300 dpi <span>12 точек/мм</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- РАЗМЕРЫ ЭТИКЕТОК -->
+    <div class="pm-pane" id="lpPaneMedia" style="display:none">
+      <div class="pm-info"><i class="ic ic-tag"></i><span>Рулоны, которые заправляют в этот принтер. При печати размер подставляется под шаблон, а если такого нет — берётся размер <b>по умолчанию</b> (кнопка со стрелкой вверх ставит размер первым).</span></div>
+      <div id="lpMediaList" class="pm-media"></div>
+      <div class="pm-add-row">
+        <button type="button" class="pm-add" onclick="lblMediaAdd()"><i class="ic ic-plus"></i> Добавить размер</button>
+        <button type="button" class="pm-add" onclick="lblMediaAddPresets()" title="58×74 (поля 1,3 мм) и 21×21 (поля 1 мм)"><i class="ic ic-tag"></i> Стандартные размеры</button>
+      </div>
+    </div>
+
+    <!-- КАЛИБРОВКА -->
+    <div class="pm-pane" id="lpPaneCal" style="display:none">
+      <div class="pm-info"><i class="ic ic-fit"></i><span>Скорость и плотность печати берутся из настроек самого принтера. Смещение — ручная поправка под конкретный аппарат, на макет этикетки не влияет.</span></div>
+      <div class="pm-block">
+        <div class="pm-block-t">Смещение отпечатка</div>
+        <div class="pm-block-s">Если отпечаток стабильно уезжает — напечатайте пробную этикетку и подвиньте стрелками. Шаг 0,25 мм.</div>
+        <div class="pm-off">
+          <div class="pm-pad">
+            <button type="button" class="pm-pad-u" onclick="lpOffStep('Y',-0.25)" title="Выше на 0,25 мм"><i class="ic ic-up"></i></button>
+            <button type="button" class="pm-pad-l" onclick="lpOffStep('X',-0.25)" title="Левее на 0,25 мм"><i class="ic ic-left"></i></button>
+            <div class="pm-pad-c"><div class="pm-lbl"><div class="pm-lbl-print" id="lpOffVis"></div></div></div>
+            <button type="button" class="pm-pad-r" onclick="lpOffStep('X',0.25)" title="Правее на 0,25 мм"><i class="ic ic-right"></i></button>
+            <button type="button" class="pm-pad-d" onclick="lpOffStep('Y',0.25)" title="Ниже на 0,25 мм"><i class="ic ic-down"></i></button>
+          </div>
+          <div class="pm-off-vals">
+            <div class="pm-off-v"><span>По ширине</span><output id="lpOffXOut">0,00 мм</output></div>
+            <div class="pm-off-v"><span>По высоте</span><output id="lpOffYOut">0,00 мм</output></div>
+            <button type="button" class="btn btn-g btn-sm" onclick="lpOffReset()"><i class="ic ic-undo"></i> Сбросить</button>
+          </div>
+        </div>
+        <input type="hidden" id="lpOffX" value="0"><input type="hidden" id="lpOffY" value="0">
+      </div>
+      <div class="pm-block">
+        <label class="pm-switch">
+          <input type="checkbox" id="lpAutoCal">
+          <span class="pm-switch-ui"></span>
+          <span><b>Автокалибровка датчика</b>
+            <span class="pm-hint" style="display:block;margin-top:4px">Перед первой печатью после включения принтера (или простоя дольше 2 часов, или если принтер был недоступен) он прогонит 2–3 этикетки и сам найдёт начало этикетки.</span>
+          </span>
+        </label>
+      </div>
+      <div class="pm-block">
+        <div class="pm-block-t">Печать начинается со сдвигом?</div>
+        <div class="pm-hint" style="margin-bottom:8px">1) Нажмите «Калибровать датчик» — принтер прогонит 2–3 этикетки и заново найдёт их начало (после смены рулона). 2) Напечатайте пробную этикетку: рамка должна идти ровно по краю, риски — через 1 мм. Если рамка сдвинута — подвиньте отпечаток стрелками выше на столько же мм и напечатайте ещё раз.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-g btn-sm" onclick="lblPrinterCalibrate(ePrinter)"><i class="ic ic-refresh"></i> Калибровать датчик</button>
+          <button type="button" class="btn btn-g btn-sm" onclick="lblPrinterTestPrint(ePrinter)"><i class="ic ic-printer"></i> Пробная этикетка</button>
+        </div>
+      </div>
+      <!-- Неизменная графика в памяти принтера: TSPL DOWNLOAD/PUTBMP (tspl.py), ZPL ~DG/^XG (zpl.py) -->
+      <div class="pm-block" id="lpCacheBlock">
+        <label class="pm-switch">
+          <input type="checkbox" id="lpCacheGfx" onchange="_lpCalDot()">
+          <span class="pm-switch-ui"></span>
+          <span><b>Ускорение: держать неизменную графику в памяти принтера</b>
+            <span class="pm-hint" style="display:block;margin-top:4px">Состав, реквизиты, картинки отправляются в принтер один раз, дальше — по имени: на большой этикетке данных в 10 раз меньше, принтер не «задумывается» между этикетками. Включайте, если печать большой партии идёт с паузами. Если на этикетках появились пустые места — выключите.</span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="modal-f pm-foot"><button type="button" class="btn btn-g" onclick="lblPrinterModal(0)">Отмена</button><button type="button" class="btn btn-p" onclick="lblPrinterSave()"><i class="ic ic-save"></i> Сохранить</button></div>
+</div></div>

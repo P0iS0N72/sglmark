@@ -1,0 +1,713 @@
+/* Меню, таблицы, типографика, адаптивность, боковое меню и его группы. Порядок файлов важен — см. BUNDLES в tools/build_static.py */
+/* ══ Меню: оформление ══ */
+
+/* ══ МЕНЮ САЙДБАРА ══
+   Группы пунктов — карточки (.nav-group) со своим фоном и границей,
+   сайдбар — более тёмная подложка под ними.  */
+
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+
+/* Карточка группы. */
+.nav-group{border-radius:16px;padding:6px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.1);background:var(--surface);border:1px solid var(--border)}
+[data-theme="light"] .logo,
+[data-theme="light"] .nav-group{box-shadow:0 1px 2px rgba(30,24,16,.04)}
+
+/* Заголовок группы — мелкая подпись внутри карточки; перенос на две строки безопасен. */
+.nav-section{text-transform:uppercase;line-height:1.45;align-items:center;gap:8px;border:none;font-weight:700;cursor:pointer;user-select:none;text-align:left;transition:background .16s var(--ease),color .16s var(--ease);position:relative;font-size:var(--fs-xs);background:#2f3238;color:#dfe2e6;box-shadow:none;padding:9px 13px;letter-spacing:.05em;width:auto;display:flex;margin:-6px -6px 6px;border-radius:15px 15px 0 0}
+.nav-section:first-of-type{margin-top:0}
+
+/* Направляющая-отрезок не нужна — её роль выполняет карточка. */
+.nav-item::before{display:none}
+/* Наведение: подсветка и сдвиг вправо; увеличивается только значок —
+   пункт во всю ширину карточки вылез бы за её край. */
+
+.nav-item:hover{background:var(--surface2);color:var(--text);transform:translateX(4px)}
+.nav-item:hover .ni{background:var(--accent-bg)}
+.nav-item.active:hover{background:var(--accent-bg);color:var(--accent2)}
+
+/* Активный пункт: акцентная таблетка. */
+.nav-item.active{background:var(--accent-bg);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.22);color:var(--accent2);font-weight:700;background-image:linear-gradient(90deg,var(--accent-bg),transparent 85%)}
+.nav-item.active .ni{background:rgba(var(--accent-rgb),.22);opacity:1;color:var(--accent2)}
+
+/* Иконки в одинаковых «лунках». */
+
+[data-theme="light"] .sidebar{box-shadow:1px 0 0 var(--border), 4px 0 18px rgba(30,24,16,.05)}
+
+/* ══ Отделка ══ */
+
+/* Горизонтальная прокрутка таблиц: тонкий скроллбар и подсказка, что
+   справа есть ещё колонки. */
+.card-b,div[style*="overflow-x"]{scrollbar-width:thin;overscroll-behavior-x:contain}
+.card>div[style*="overflow-x"]{
+  background:linear-gradient(to right,transparent 92%,var(--glass));
+  background-attachment:local;
+}
+
+/* Поля: аккуратнее фокус, спокойнее фон. */
+.inp{transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.inp:focus{background:var(--surface)}
+
+/* Карточка: мягкая тень, «поднимается» только при наведении. */
+[data-theme="light"] .card{box-shadow:0 1px 2px rgba(30,24,16,.05),0 2px 10px rgba(30,24,16,.05)}
+[data-theme="light"] .card:hover{box-shadow:0 1px 2px rgba(30,24,16,.06),0 8px 24px rgba(30,24,16,.08)}
+
+/* Пустые состояния и подписи под полями — единый спокойный тон. */
+.field>div[style*="font-size:1"]{line-height:1.5}
+
+/* Телефон: заголовок раздела и кнопки в шапке не наезжают друг на друга. */
+@media(max-width:520px){
+  .topbar{flex-wrap:wrap;row-gap:8px}
+  .topbar>div:last-child{width:100%;justify-content:flex-end}
+  .card-h{align-items:flex-start}
+  .card-h>div:last-child{width:100%;justify-content:flex-start}
+  .btn{padding:9px 12px}
+}
+
+/* ══ Таблицы вписываются в экран ══
+   table-layout:fixed — колонки делят доступную ширину по заданным долям;
+   служебным — по содержимому, остаток — наименованию (усекается .trunc).  */
+
+/* Каталог товаров (9 колонок) */
+/* Минимальная ширина: ниже неё таблица прокручивается внутри .tw,
+   иначе наименованию остаётся 70-90px. */
+#s-catalog table{table-layout:fixed;width:100%;min-width:920px}
+#s-catalog th:nth-child(1),#s-catalog td:nth-child(1){width:38px}    /* чекбокс */
+#s-catalog th:nth-child(2),#s-catalog td:nth-child(2){width:150px}   /* GTIN */
+#s-catalog th:nth-child(3),#s-catalog td:nth-child(3){width:auto}    /* НАИМЕНОВАНИЕ — весь остаток */   /* товарная группа */
+#s-catalog th:nth-child(5),#s-catalog td:nth-child(5){width:96px}    /* бренд */
+#s-catalog th:nth-child(6),#s-catalog td:nth-child(6){width:104px}   /* масса */
+#s-catalog th:nth-child(7),#s-catalog td:nth-child(7){width:104px}   /* ТНВЭД */
+#s-catalog th:nth-child(8),#s-catalog td:nth-child(8){width:126px}   /* декларация */
+#s-catalog th:nth-child(9),#s-catalog td:nth-child(9){width:56px}    /* удалить */
+
+/* Остаток КМ (4 колонки + шестерёнка у администратора) */
+#s-stock table{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0 8px}
+#s-stock th:nth-child(1),#s-stock td:nth-child(1){width:auto}        /* наименование */
+
+/* Текст в служебных колонках переносится, а не обрезается; обрезаются
+   только коды (.tm). */
+#s-catalog td.tm,#s-stock td.tm{overflow:hidden;text-overflow:ellipsis}
+#s-catalog td:not(.tm),#s-stock td:not(.tm){white-space:normal;overflow-wrap:break-word}
+
+/* Узкие окна: часть колонок скрыта — данные доступны в карточке по клику. */
+@media(max-width:1250px){
+  #s-catalog th:nth-child(7),#s-catalog td:nth-child(7)    /* ТНВЭД */
+  {display:none}
+}
+@media(max-width:1050px){
+  #s-catalog th:nth-child(5),#s-catalog td:nth-child(5),   /* бренд */
+  #s-catalog th:nth-child(8),#s-catalog td:nth-child(8)    /* декларация */
+  {display:none}
+}
+@media(max-width:760px){
+  #s-catalog th:nth-child(4),#s-catalog td:nth-child(4),   /* товарная группа */
+  #s-catalog th:nth-child(6),#s-catalog td:nth-child(6)    /* масса */
+  {display:none}
+  #s-catalog th:nth-child(2),#s-catalog td:nth-child(2){width:120px}
+}
+
+/* ── Узкие служебные колонки ──
+   Компактный отступ и достаточная ширина для кнопок ⚙/✕, чекбокса и №,
+   иначе общий отступ до 20px съедает колонку и кнопка обрезается.  */
+#s-catalog td:first-child,#s-catalog th:first-child,
+#s-catalog td:last-child,#s-catalog th:last-child,
+#s-stock td:last-child,#s-stock th:last-child{
+  padding-left:8px!important;padding-right:8px!important;
+}
+#s-catalog td:last-child,#s-stock td:last-child{overflow:visible;text-align:center}
+
+/* Кнопка обновления рядом с фильтром — на всю высоту строки, вровень с полем. */
+.btn-refresh{align-self:stretch;padding:0 16px;font-size:16px;line-height:1}
+
+/* Короткие заголовки с запятой («Вес, кг», «Доступно, шт.») не переносим. */
+#s-stock th:nth-child(2),#s-hist-dl th:nth-child(7),#s-hist-dl th:nth-child(8){white-space:nowrap}
+
+/* ══ Полировка ══ */
+
+/* Без max-width: таблицы в десяток колонок тянутся на всю доступную ширину. */
+@media(min-width:1700px){
+  .content{max-width:none;width:100%}
+}
+
+/* Выделение текста — в цвете темы, а не системным синим. */
+::selection{background:var(--accent-bg);color:var(--text)}
+
+/* Плавная прокрутка при переходах по якорям. */
+html{accent-color:var(--accent);scroll-behavior:smooth}
+
+/* Недоступные элементы приглушены и не ловят курсор. */
+.btn:disabled,.btn[disabled],.inp:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;filter:saturate(.7)}
+.btn:disabled:hover,.btn[disabled]:hover{transform:none;box-shadow:none}
+
+/* Скроллбар в тон теме (на Windows иначе — широкая светлая полоса). */
+
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:8px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--text-dim);background-clip:content-box}
+
+/* Единый ритм скругления карточек и таблиц; активная строка не меняет высоту. */
+.card,.modal{border-radius:var(--r2)}
+
+/* ══ Уведомления (колокольчик) ══
+   Панель под кнопкой, закрывается кликом мимо.  */
+.nt-wrap{position:relative;display:inline-flex}
+.nt-dot{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;
+  border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;
+  line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bg2);pointer-events:none}
+.nt-panel{position:absolute;top:calc(100% + 8px);right:0;width:min(380px,calc(100vw - 24px));
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);
+  box-shadow:0 10px 40px rgba(0,0,0,.28);z-index:60;overflow:hidden;
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.nt-panel.open{opacity:1;visibility:visible;transform:none}
+.nt-head{padding:10px 10px 10px 14px;border-bottom:1px solid var(--border);background:var(--glass);
+  font-family:var(--head);font-weight:700;font-size:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nt-head .btn{font-size:11px;padding:5px 10px;font-family:var(--body,inherit);font-weight:600}
+.nt-list{max-height:min(60vh,420px);overflow-y:auto}
+.nt-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+  padding:11px 14px;background:none;border:none;border-bottom:1px solid var(--border);
+  color:var(--text);font-size:12px;line-height:1.45;cursor:pointer;transition:background .14s ease}
+.nt-item:last-child{border-bottom:none}
+.nt-item:hover{background:var(--accent-bg)}
+.nt-item .ic{width:16px;height:16px;margin-top:1px;transition:transform .18s ease}
+.nt-text{color:var(--text-muted)}
+.nt-body{flex:1;min-width:0}
+/* Время события — справа, приглушённо, в одну строку. */
+.nt-when{flex:none;font-size:10px;color:var(--text-dim);white-space:nowrap;
+  font-variant-numeric:tabular-nums;margin-top:1px}
+/* Непрочитанное — полоса слева: цвет уже занят уровнем важности значка. */
+.nt-new{box-shadow:inset 3px 0 0 var(--accent)}
+
+/* На телефоне панель почти на всю ширину. */
+@media(max-width:600px){
+  .nt-panel{position:fixed;left:8px;right:8px;width:auto;top:60px}
+}
+
+/* ══ Оживление меню, кнопок и значков ══
+   Служебное движение: значок подсказывает, что произойдёт по нажатию.
+   Коротко (0,3-0,7 с) и мелко (2-3 px, 8-10°); prefers-reduced-motion
+   намеренно не учитывается (см. выше).  */
+/* Значку в кнопке нужен свой переход: у кнопки он задан на все свойства. */
+.btn .ic,.nav-item .ni .ic{transition:transform .28s cubic-bezier(.4,0,.2,1)}
+
+/* ── Микродвижения значков ──
+   Короткое движение с возвратом по плавной кривой, без пружины и перелётов.  */
+@keyframes icDrop{0%{transform:none}45%{transform:translateY(2.5px)}100%{transform:none}}
+@keyframes icLift{0%{transform:none}45%{transform:translateY(-2.5px)}100%{transform:none}}
+@keyframes icSpin{0%{transform:none}100%{transform:rotate(360deg)}}
+@keyframes icPop{0%{transform:none}45%{transform:scale(1.14)}100%{transform:none}}
+@keyframes icShake{0%,100%{transform:none}30%{transform:rotate(-8deg)}65%{transform:rotate(5deg)}}
+@keyframes icScan{0%{transform:none}35%{transform:translate(-1.2px,-1.2px) scale(1.07)}70%{transform:translate(1.2px,1.2px) scale(1.07)}100%{transform:none}}
+@keyframes icNudge{0%{transform:none}50%{transform:translateX(2.5px)}100%{transform:none}}
+@keyframes icNudgeBack{0%{transform:none}50%{transform:translateX(-2.5px)}100%{transform:none}}
+@keyframes icLean{0%{transform:none}50%{transform:rotate(-10deg)}100%{transform:none}}
+@keyframes icPress{0%{transform:none}45%{transform:translateY(-2px)}100%{transform:none}}
+
+/* Одна кривая на всё — плавный вход и выход. */
+.btn:hover .ic-download{animation:icDrop .6s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-upload,.btn:hover .ic-save{animation:icLift .6s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-refresh,.btn:hover .ic-cycle{animation:icSpin .7s cubic-bezier(.45,.05,.2,1)}
+/* Шестерня вращается из центра (общая точка 50% 55% даёт перекос)
+   и только на четверть оборота. */
+.btn .ic-gear{transform-origin:50% 50%}
+@keyframes icQuarter{0%{transform:none}100%{transform:rotate(90deg)}}
+.btn:hover .ic-gear{animation:icQuarter .9s cubic-bezier(.4,0,.2,1) forwards}
+.btn:hover .ic-check{animation:icPop .55s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-trash,.btn:hover .ic-broom{animation:icShake .65s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-pencil,.btn:hover .ic-key,.btn:hover .ic-link{animation:icLean .6s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-search{animation:icScan .7s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-play,.btn:hover .ic-right{animation:icNudge .6s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-left{animation:icNudgeBack .6s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-close,.btn:hover .ic-plus{animation:icSpin .6s cubic-bezier(.4,0,.2,1)}
+.btn:hover .ic-printer,.btn:hover .ic-copy{animation:icPress .6s cubic-bezier(.4,0,.2,1)}
+/* При нажатии значок «садится» вместе с кнопкой; анимация на это время снята. */
+.btn:active .ic{animation:none;transform:scale(.94)}
+
+/* Меню: значок подрастает, у выбранного пункта полоска слева вытягивается. */
+.nav-item:hover .ni .ic{transform:scale(1.08)}
+
+@keyframes navMark{from{height:0;opacity:0}to{height:60%;opacity:1}}
+
+/* Плитка настроек: значок приподнимается вместе с карточкой. */
+.settings-tile .ic-tile{transition:transform .2s cubic-bezier(.34,1.4,.64,1),color .2s ease}
+.settings-tile:hover .ic-tile{transform:translateY(-2px) scale(1.05)}
+
+/* .ic, а не .ic-bell: при непрочитанном значок заменяется на .ic-bell-solid. */
+.nt-has-unread #ntBtn .ic{animation:bellRing 10s ease-in-out infinite;transform-origin:50% 15%}
+@keyframes bellRing{
+  0%,88%,100%{transform:rotate(0)}
+  90%{transform:rotate(11deg)}92%{transform:rotate(-9deg)}
+  94%{transform:rotate(6deg)}96%{transform:rotate(-4deg)}98%{transform:rotate(0)}
+}
+
+.nt-item:hover .ic{transform:scale(1.12)}
+
+/* Кнопка темы: без анимаций и поворотов — мгновенное переключение темы. */
+.ic-swap-in{animation:none}
+#themeBtn,#themeBtn:hover,#themeBtn:active{transition:none;transform:none;scale:1}
+
+/* Звонок по нажатию — размах больше, чем у фонового покачивания. */
+@keyframes bellSwing{
+  0%{transform:rotate(0)}
+  14%{transform:rotate(14deg)}34%{transform:rotate(-11deg)}
+  54%{transform:rotate(7deg)}74%{transform:rotate(-4deg)}
+  88%{transform:rotate(2deg)}
+  100%{transform:rotate(0)}
+}
+.nt-ring{animation:bellSwing .75s cubic-bezier(.4,0,.2,1);transform-origin:50% 12%}
+
+/* Звенит и при наведении: затухающее качание, один проход. */
+@keyframes bellHover{
+  0%{transform:rotate(0)}
+  14%{transform:rotate(10deg)}32%{transform:rotate(-8deg)}
+  50%{transform:rotate(6deg)}68%{transform:rotate(-4deg)}
+  84%{transform:rotate(2deg)}
+  100%{transform:rotate(0)}
+}
+#ntBtn:hover .ic{animation:bellHover .9s cubic-bezier(.4,0,.2,1);transform-origin:50% 12%}
+/* Качание по нажатию перебивает качание при наведении. */
+#ntBtn .nt-ring{animation:bellSwing .75s cubic-bezier(.4,0,.2,1)}
+
+/* Появление счётчика: выкатывается из точки с лёгким перелётом. */
+@keyframes dotPop{
+  0%{transform:scale(0)}
+  65%{transform:scale(1.25)}
+  100%{transform:scale(1)}
+}
+.nt-pop{animation:dotPop .32s cubic-bezier(.34,1.4,.64,1)}
+
+/* Метка разделителя групп в коде маркировки (см. _codeHtml в app.js):
+   мелкая, приподнятая, в цвете акцента. */
+.gs-mark{
+  font-family:var(--body,system-ui,sans-serif)}
+
+/* ══ Пустая таблица ══
+   Пока в теле только служебная строка («Ничего не найдено», «Загрузка...»),
+   шапка скрыта, и сообщение встаёт по центру карточки.  */
+table:has(tbody > tr.tbl-empty:only-child) thead{display:none}
+tr.tbl-empty td{padding:28px 16px;color:var(--text-dim);font-size:13px}
+tr.tbl-empty:hover{background:none;box-shadow:none;cursor:default}
+
+/* ТИПОГРАФИКА, ПЛАСТИКА И АДАПТИВНОСТЬ
+   Блок идёт последним намеренно: уточняет описанные выше элементы. */
+
+/* ── Заголовки ──
+   Плотная посадка и отрицательный трекинг: на крупном кегле Inter Tight расходится.  */
+h1,h2,h3{font-family:var(--head);letter-spacing:-.018em;line-height:1.2}
+/* Заголовок раздела и подпись под ним живут в топбаре (#tT/#tS). */
+
+.topbar p{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.5;margin-top:2px}
+.card-t{font-family:var(--head);display:flex;align-items:center;font-size:15.5px;font-weight:800;gap:10px;letter-spacing:0}
+
+/* Мелкие подписи — положительный трекинг, иначе знаки слипаются. */
+.hint,small{font-size:var(--fs-2xs);letter-spacing:.005em;line-height:1.45}
+
+/* Моноширинные ячейки (коды, GTIN, id документов): трекинг и запрет
+   лигатур — в коде маркировки важно различать 0/O и 1/l/I. */
+.tm,code,kbd,pre{font-family:var(--mono);font-variant-ligatures:none;letter-spacing:.01em}
+
+/* Заголовки таблиц читаются как ярлык, а не как текст. */
+th{text-transform:uppercase;font-weight:700;color:var(--text-muted);font-size:var(--fs-xs);letter-spacing:.045em}
+
+/* ── Пластика ──
+   Переходы по одной кривой.  */
+.btn,.nav-item,.card,.badge,input,select,textarea{transition:background .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease),transform .18s var(--ease)}
+.card:hover{box-shadow:var(--sh-sm)}
+
+/* Поля ввода: заметная подсветка активного поля — тонкая рамка теряется
+   на ярком цеховом свете. */
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:var(--ring);outline:none}
+/* Подсказки-заполнители — только в поиске, полях сканирования и дат */
+input::placeholder,textarea::placeholder{color:var(--text-dim);opacity:1}
+
+/* ── Адаптивность ──
+   Дополняет точки перелома выше.  */
+
+/* ВНИМАНИЕ на границы диапазона: блок последний и при равной специфичности
+   перебивает правила выше, в т.ч. рельсу на 860px — поэтому ступень
+   ограничена и min-width. */
+@media(max-width:1100px) and (min-width:861px){
+  /* Меню сжимается, но подписи пунктов остаются. */
+  .sidebar{width:206px}
+  .sidebar .nav-item{padding:10px 12px;font-size:var(--fs-sm)}
+}
+
+@media(max-width:600px){
+  /* На узком экране кегль текста НЕ уменьшается: показания часто смотрят
+     с телефона у весов. */
+  body{font-size:var(--fs-base)}
+  .card{padding:14px 12px}
+  /* Пальцем по цели в 24px не попасть — поднимаем до 40px. */
+  .btn{min-height:40px}
+  .sidebar .nav-item{min-height:42px}
+  /* Верхняя панель переносится на две строки, иначе блок пользователя
+     (margin-left:auto) уезжает влево за край экрана. */
+  .topbar{flex-wrap:wrap;row-gap:8px;padding:10px 12px}
+  .topbar h2{font-size:1.05rem;line-height:1.25}
+  /* Блок с именем и кнопками занимает вторую строку целиком (flex-basis 100%). */
+  .topbar>div:last-child{flex:1 0 100%;margin-left:0;justify-content:flex-end;flex-wrap:nowrap;gap:6px}
+  /* Имя усекается многоточием; без min-width:0 флекс-элемент не сужается
+     и вылезает за левый край. */
+  #topUserName{font-size:var(--fs-sm);flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+  .topbar .btn{padding:7px 9px;font-size:var(--fs-2xs);min-height:36px}
+  /* «Баланс» сжимается до значка. font-size:0 на кнопке: подпись — голый
+     текстовый узел, селектором её не достать. */
+  #topBalanceBtn{font-size:0;gap:0;padding:7px 10px}
+  #topBalanceBtn i{font-size:15px}
+}
+
+/* Сенсорный ввод без мыши: состояние показывается нажатием, а не наведением. */
+@media (hover:none){
+  .nav-item:hover{transform:none}
+  .btn:active,.nav-item:active{background:var(--surface2)}
+}
+
+/* Экран высокой плотности: границы чуть контрастнее. */
+@media (min-resolution:1.5dppx){
+  :root{--border:rgba(255,255,255,.1)}
+  [data-theme="light"]{--border:rgba(30,24,16,.12)}
+}
+
+/* Глушителя анимаций по prefers-reduced-motion здесь нет намеренно
+   (см. «Доступность движения» выше). */
+
+/* Печать: интерфейс не нужен, нужны данные. */
+@media print{
+  .sidebar,.topbar,.btn,.toast,.nt-panel,.nt-wrap{display:none}
+  body{background:#fff;color:#000;font-size:11pt}
+  .card{break-inside:avoid}
+}
+
+/* На самых узких экранах имя пользователя из верхней панели убирается —
+   для него остаётся пара десятков пикселей. */
+@media(max-width:480px){
+  #topUserName{display:none}
+}
+
+/* ОТДЕЛКА */
+
+/* Карточка: едва заметный световой градиент сверху. */
+.card{
+  background-image:linear-gradient(180deg,var(--glass),transparent 120px);
+  border:1px solid var(--border);
+}
+.card:hover{border-color:var(--border2)}
+
+/* Значок в заголовке карточки — крупнее и цветом акцента.
+   Фон задавать нельзя: контур значка рисует background-color (маска, см. .ic). */
+.card-t>.ic:first-child{font-size:1.15em;color:var(--accent);flex-shrink:0}
+
+/* Главная кнопка — свечение цветом акцента: серая тень на тёмном фоне не видна. */
+
+.btn-p:hover{box-shadow:0 5px 18px -3px rgba(var(--accent-rgb),.65);transform:translateY(-1px)}
+.btn-s:hover,.btn-d:hover,.btn-g:hover{transform:translateY(-1px)}
+.btn:disabled,.btn[disabled]{opacity:.5;transform:none;box-shadow:none;cursor:not-allowed}
+
+/* Бейджи статусов: подложка плюс кант того же цвета (для светлой темы). */
+
+.badge.b-g{background:var(--green-bg);color:var(--green)}
+.badge.b-r{background:var(--red-bg);color:var(--red)}
+
+/* Поля ввода: фон чуть глубже подложки карточки. */
+.inp,input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{
+  border-radius:calc(var(--r) - 1px);
+  background-color:var(--bg3)
+}
+[data-theme="light"] .inp,[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea{background-color:var(--surface2)}
+.inp:hover,select:hover{border-color:var(--border2)}
+
+/* Заголовок таблицы прилипает к верху при прокрутке. */
+
+tbody tr:last-child td{border-bottom:none}
+
+/* Пустое состояние — не просто серый текст посреди белого поля. */
+.empty{color:var(--text-muted);text-align:center;padding:38px 16px;font-size:var(--fs-sm)}
+
+/* Всплывающие сообщения — с цветной полосой слева по виду сообщения. */
+.toast{border-left:3px solid currentColor;box-shadow:var(--sh)}
+
+/* ЧЁТКОСТЬ ЗНАЧКОВ, СВЕТЛОЕ ПОЛЕ И ВЫДЕЛЕННАЯ ШАПКА */
+
+/* ── Значки ──
+   Значки гасим цветом, а не прозрачностью — контур остаётся чётким.  */
+
+.nav-item:hover .ni{opacity:1;color:var(--text)}
+
+/* ── Поле под содержимым ──
+   Рабочая область на ступень светлее меню.  */
+/* Меню чуть отступает назад — контраст с обеих сторон. */
+:root .sidebar{background:#1a1b1e}
+[data-theme="light"] .sidebar{background:#f2efea}
+
+/* ── Шапка ──
+   Своя подложка, нижняя граница и тень: видно, что строки уходят под шапку.  */
+
+[data-theme="light"] .topbar{box-shadow:0 1px 0 var(--border),0 6px 16px -12px rgba(30,24,16,.35);background:#fff}
+/* Акцентная нить по нижнему краю шапки, сходит на нет к правому краю. */
+.topbar::after{
+  content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,var(--accent),rgba(var(--accent-rgb),.22) 55%,transparent);
+  pointer-events:none
+}
+
+/* ГРУППЫ БОКОВОГО МЕНЮ: ЗАГОЛОВОК-ПЛАШКА И СВОРАЧИВАНИЕ */
+
+/* В светлой теме — основной оттенок акцента, иначе подпись «плывёт». */
+.nav-section:not(:first-of-type){border-top:none;margin-top:0}
+/* Длинные заголовки групп переносятся на вторую строку, а не обрезаются. */
+.nav-section-t{flex:1;min-width:0;white-space:normal;line-height:1.3;
+  overflow-wrap:break-word;hyphens:auto}
+
+/* Шеврон показывает, что группу можно свернуть, и куда она сложится. */
+.nav-section::after{content:'';width:7px;height:7px;flex-shrink:0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);transition:transform .2s var(--ease);opacity:.5;color:currentColor}
+.nav-group.collapsed .nav-section::after{transform:rotate(-45deg) translate(1px,1px)}
+
+/* Фон групп светлее полотна меню. */
+
+[data-theme="light"] .nav-group{background:#fff}
+
+/* ── Сворачивание всего меню ──
+   Кнопка в логотипе складывает меню в рельсу из значков.  */
+.sidebar-toggle{
+  margin-left:auto;width:28px;height:28px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);border-radius:9px;background:var(--glass);
+  color:var(--text-muted);cursor:pointer;padding:0;
+  transition:background .16s var(--ease),color .16s var(--ease)
+}
+.sidebar-toggle:hover{background:var(--accent-bg);color:var(--accent2)}
+.sidebar-toggle .ic{width:15px;height:15px;transition:transform .26s var(--ease)}
+
+/* Свёрнутое меню повторяет рельсу из @media(max-width:860px), но включается вручную. */
+.app.nav-collapsed .sidebar{width:64px;padding:0 8px 14px}
+.app.nav-collapsed .sidebar .nav-group{margin-bottom:8px}
+.app.nav-collapsed .sidebar .nav-section{padding:0;height:0;font-size:0;overflow:hidden}
+.app.nav-collapsed .sidebar .nav-section::after{display:none}
+.app.nav-collapsed .sidebar .logo{font-size:0;border-radius:14px}
+.app.nav-collapsed .sidebar .logo span:not(.logo-icon){display:none}
+.app.nav-collapsed .sidebar .logo-icon{font-size:14px}
+.app.nav-collapsed .sidebar .nav-item{padding:8px 0;justify-content:center;width:100%;font-size:0;gap:0;border-radius:11px}
+.app.nav-collapsed .sidebar .nav-item .ni{font-size:19px;width:34px;height:34px;border-radius:10px}
+.app.nav-collapsed .sidebar .nav-item::before{display:none}
+/* В рельсе свёрнутые группы показывают значки, иначе карточки пустые. */
+.app.nav-collapsed .sidebar .nav-group.collapsed .nav-item{display:flex}
+
+/* Кнопка разворота на рельсе — поверх логотипа. */
+.app.nav-collapsed .sidebar .logo{position:relative;cursor:pointer}
+
+/* ДВИЖЕНИЕ НОВЫХ ЭЛЕМЕНТОВ
+   Сворачивание меню и групп анимировано, чтобы было видно, что куда делось. */
+
+/* Меню и содержимое едут одновременно и по одной кривой, иначе между
+   ними на миг появляется щель. */
+
+.sidebar .logo,.sidebar .nav-group{transition:padding .26s var(--ease),margin .26s var(--ease),border-radius .26s var(--ease)}
+.sidebar .nav-item{transition:padding .26s var(--ease),margin .26s var(--ease),background .16s var(--ease),color .16s var(--ease)}
+
+/* Запрет переноса — только на время сворачивания; в обычном состоянии
+   длинные пункты переносятся на две строки. */
+.app.nav-collapsed .sidebar .nav-item,.app.nav-collapsed .sidebar .logo{overflow:hidden;white-space:nowrap}
+
+/* Группа складывается по высоте через grid-template-rows: в отличие от
+   max-height, не нужно знать конечную высоту. */
+.nav-group .nav-item{opacity:1;transition:opacity .18s var(--ease) .06s}
+.nav-group.collapsed .nav-item{display:flex;opacity:0;pointer-events:none;
+  height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;
+  border-width:0;transition:opacity .12s var(--ease),height .22s var(--ease),
+  padding .22s var(--ease),margin .22s var(--ease)}
+/* В свёрнутой рельсе значки остаются видимыми — там прятать нечего. */
+.app.nav-collapsed .sidebar .nav-group.collapsed .nav-item{opacity:1;pointer-events:auto;height:auto;padding:8px 0;margin:2px 0}
+
+/* Кнопка сворачивания: стрелка разворачивается вместе с меню. */
+
+.app.nav-collapsed .sidebar-toggle .ic{transform:rotate(180deg)}
+
+/* Появление раздела — короткий подъём. */
+@keyframes sectionIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.content>section.active,.content>div.active{animation:sectionIn .22s var(--ease)}
+
+/* Строки списков появляются лесенкой — только первые несколько,
+   чтобы длинная таблица не «собиралась» долго. */
+@keyframes rowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+tbody tr:nth-child(-n+8){animation:rowIn .22s var(--ease) both}
+tbody tr:nth-child(2){animation-delay:.03s}
+tbody tr:nth-child(3){animation-delay:.06s}
+tbody tr:nth-child(4){animation-delay:.09s}
+tbody tr:nth-child(5){animation-delay:.12s}
+tbody tr:nth-child(6){animation-delay:.14s}
+tbody tr:nth-child(7){animation-delay:.16s}
+tbody tr:nth-child(8){animation-delay:.18s}
+
+/* Кнопка сворачивания скрыта и в рельсе по ширине экрана (без nav-collapsed):
+   в 64px она не помещается. */
+@media(max-width:860px){
+  .sidebar-toggle{display:none}
+}
+
+/* ── Заголовок группы: плашка с подсветкой сверху и медной чертой снизу ── */
+.nav-section:hover{
+  box-shadow:inset 0 -1px 0 var(--accent)
+}
+
+/* ЗАГОЛОВОК ГРУППЫ — БЕЗ ПОДЛОЖКИ
+   Только подпись: медная засечка слева и линия под ней, уходящая в прозрачность. */
+
+/* Засечка: короткий медный штрих у самого начала подписи. */
+.nav-section .nav-section-t{position:relative;padding-left:0}
+.nav-section .nav-section-t::before{content:'';position:absolute;left:0;top:.28em;width:3px;height:.85em;border-radius:2px;background:var(--accent);display:none}
+/* Линия под подписью начинается от текста и растворяется вправо. */
+.nav-section::before{content:'';position:absolute;left:12px;right:12px;bottom:0;height:1px;background:linear-gradient(90deg,
+    rgba(var(--accent-rgb),.45),
+    var(--border) 45%,transparent);pointer-events:none;display:none}
+.nav-section:hover .nav-section-t::before{background:var(--accent2)}
+[data-theme="light"] .nav-section,
+[data-theme="light"] .nav-section:hover{background:none}
+
+/* Свёрнутая группа: линию под подписью убираем. */
+.nav-group.collapsed .nav-section::before{opacity:0}
+
+/* РЕЛЬСА: РОВНЫЙ РЯД ЗНАЧКОВ
+   В рельсе карточки групп не нужны: граница раздела — тонкая черта,
+   значки идут с одинаковым шагом. */
+.app.nav-collapsed .sidebar .nav-group{
+  background:none;border:none;box-shadow:none;
+  padding:0;margin:0 0 6px;border-radius:0;
+  position:relative
+}
+/* Разделитель между группами — вместо карточки. */
+.app.nav-collapsed .sidebar .nav-group + .nav-group::before{
+  content:'';position:absolute;left:14px;right:14px;top:-4px;height:1px;
+  background:var(--border)
+}
+.app.nav-collapsed .sidebar .nav-item{margin:4px 0}
+/* Логотип в рельсе — размером со значки и по той же оси. */
+.app.nav-collapsed .sidebar .logo{background:none;border:none;box-shadow:none;margin:8px 0 10px;justify-content:center}
+
+/* То же для рельсы по ширине экрана (без nav-collapsed) — селекторы повторены. */
+@media(max-width:860px){
+
+  .sidebar .nav-group + .nav-group::before{
+    content:'';position:absolute;left:14px;right:14px;top:-4px;height:1px;
+    background:var(--border)
+  }
+
+}
+
+/* КНОПКА РАЗВОРОТА В РЕЛЬСЕ
+   При ручном сворачивании кнопка остаётся под логотипом, со стрелкой обратно. */
+.app.nav-collapsed .sidebar-toggle{
+  display:inline-flex;
+  width:auto;margin:0 4px 8px;padding:7px 0;
+  align-self:stretch;border-radius:10px
+}
+/* В рельсе по ширине экрана кнопка не нужна — разворачивать некуда. */
+@media(max-width:860px){
+  .sidebar-toggle,.app.nav-collapsed .sidebar-toggle{display:none}
+}
+/* Кнопка лежит внутри логотипа — в рельсе логотип становится колонкой. */
+.app.nav-collapsed .sidebar .logo{flex-direction:column;gap:6px;align-items:stretch}
+.app.nav-collapsed .sidebar .logo .logo-icon{align-self:center}
+
+/* ── Шапка: нейтральная подложка — цвет работает на заголовке и кнопках ── */
+:root:not([data-theme="light"]) .topbar{background:color-mix(in srgb,#2a2c31 95%,transparent)}
+
+/* ЧИТАЕМОСТЬ МЕЛКОГО ТЕКСТА
+   GTIN, коды, декларации, товарные группы — на ступень крупнее и разреженнее:
+   в 11px сливаются 0/O и 1/l. */
+
+/* Моноширинные ячейки — GTIN, коды, идентификаторы. */
+.tm{font-size:var(--fs-sm);letter-spacing:.02em}
+
+/* Подпись под наименованием (товарная группа, дата, устройство). */
+td small,.sub{font-size:var(--fs-xs);line-height:1.45}
+
+/* НИЧЕГО В МЕНЮ НЕ СЖИМАЕТСЯ
+   Иначе флекс-колонка схлопывает логотип вместе с кнопкой разворота;
+   не помещается — прокручивается (overflow-y:auto у .sidebar). */
+.sidebar>*{flex-shrink:0}
+.sidebar .logo,.sidebar .nav-group,.sidebar .nav-item,.sidebar .nav-section{flex-shrink:0}
+.sidebar .logo{min-height:auto}
+.app.nav-collapsed .sidebar .logo{padding:4px 0 0}
+
+/* ЗАГОЛОВОК ГРУППЫ — СПЛОШНАЯ ЗАЛИВКА, НЕЙТРАЛЬНО-СЕРАЯ
+   Плашка скруглена сверху и садится на карточку группы как шапка.
+   Контраст: тёмная тема ≈ 10:1, светлая ≈ 9:1. */
+
+.nav-section:hover{background:#3a3e45;color:#f2f4f6}
+
+/* Шеврон — цветом подписи, без акцента при наведении. */
+
+.nav-section:hover::after{opacity:.9;color:currentColor}
+
+[data-theme="light"] .nav-section{background:#e6e4e0;color:#3b3f45}
+[data-theme="light"] .nav-section:hover{background:#dcdad6;color:#24272c}
+
+/* ПОДПИСИ НЕ «РАЗЪЕЗЖАЮТСЯ» ВО ВРЕМЯ АНИМАЦИИ
+   Сворачивание — текст пропадает сразу; разворачивание — появляется
+   после хода ширины. Колонка едет пустой, и текст не рвётся по слогам. */
+.sidebar .nav-item,.sidebar .logo,.sidebar .nav-section{
+  /* Задержка на появление — на время хода ширины. */
+  transition-property:padding,margin,background,color,font-size,opacity,border-radius;
+  transition-duration:.26s,.26s,.16s,.16s,0s,.16s,.26s;
+  transition-delay:0s,0s,0s,0s,.26s,.1s,0s;
+  transition-timing-function:var(--ease)
+}
+.app.nav-collapsed .sidebar .nav-item,
+.app.nav-collapsed .sidebar .logo,
+.app.nav-collapsed .sidebar .nav-section{
+  /* Обратный ход: гасим мгновенно, без задержки. */
+  transition-delay:0s,0s,0s,0s,0s,0s,0s
+}
+
+/* Ничего не вылезает за край колонки, пока она едет. */
+
+.sidebar .nav-item,.sidebar .logo{overflow:hidden}
+
+/* То же для рельсы по ширине экрана. */
+@media(max-width:860px){
+  .sidebar .nav-item,.sidebar .logo{overflow:hidden;white-space:nowrap}
+}
+
+/* ПЛАШКА ЗАГОЛОВКА — РОВНО ПО ШИРИНЕ КАРТОЧКИ
+   Без фиксированной width: при width:100% отрицательное поле справа
+   только сдвигает блок. Скругление на 1px меньше, чем у карточки. */
+
+.nav-group.collapsed .nav-section{border-radius:15px;margin-bottom:-6px}
+
+/* В рельсе плашки нет — отрицательные поля не нужны. */
+.app.nav-collapsed .sidebar .nav-section{background:none;opacity:0;margin:0;width:auto}
+
+/* Верхний край плашки: правило .nav-section:not(:first-of-type){margin-top:0}
+   сильнее по специфичности — повторяем с той же. */
+.nav-section,
+.nav-section:not(:first-of-type){margin-top:-6px}
+.nav-group.collapsed .nav-section,
+.nav-group.collapsed .nav-section:not(:first-of-type){margin-top:-6px;margin-bottom:-6px}
+
+/* ── Бейджи товарных групп ──
+   Бейдж не шире ячейки, лишнее — многоточием: рамка (внутренняя тень)
+   остаётся замкнутой.  */
+
+/* Товарная группа в остатке КМ переносится на две строки, а не обрезается. */
+#s-stock td .badge{white-space:normal;overflow-wrap:break-word}
+
+/* ── Верх плашки: без отрицательного отступа ──
+   У карточки нет верхнего поля — её верх образует заголовок; отступ первого
+   пункта задан плашке снизу. Отрицательный отступ остаётся только по бокам.  */
+.sidebar .nav-group{padding-top:0}
+.sidebar .nav-section,
+.sidebar .nav-section:not(:first-of-type){margin:0 -6px 6px}
+.sidebar .nav-group.collapsed .nav-section,
+.sidebar .nav-group.collapsed .nav-section:not(:first-of-type){margin:0 -6px -6px}
+/* В рельсе плашки нет — карточка снова получает поле сверху. */
+.app.nav-collapsed .sidebar .nav-group{padding-top:0}
+.app.nav-collapsed .sidebar .nav-section,
+.app.nav-collapsed .sidebar .nav-section:not(:first-of-type){margin:0}
+@media(max-width:860px){
+
+  .sidebar .nav-section,
+  .sidebar .nav-section:not(:first-of-type){margin:0}
+}

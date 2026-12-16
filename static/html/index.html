@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--suppress HtmlUnknownTarget -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<!-- Запрет кэширования страницы — заголовками сервера (no_cache_middleware в main.py). -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>SglMark</title>
+<!-- Иконка вкладки: SVG — основная, PNG/ICO — для браузеров без поддержки SVG-иконок. -->
+<link rel="icon" href="favicon.svg?v=0000000000" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=0000000000" sizes="32x32" type="image/png">
+<link rel="shortcut icon" href="favicon.ico?v=0000000000" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0000000000">
+<meta name="theme-color" content="#0f172a">
+<!-- Шрифты локальные (static/fonts, css/fonts.css → icons.min.css): без внешних запросов. -->
+<!-- *.min.css / *.min.js собирает tools/build_static.py из css/*.css и js/*.js;
+     ?v=… — хэш содержимого, проставляется сборкой. -->
+<!-- Пути относительные: страница отдаётся из корня, css/… = /css/…, и IDE находит файлы. -->
+<!-- Значки подключаются ПЕРЕД оформлением: базовое .ic (1em) и размеры .ic-tile/.ic-xs
+     из css/app/*.css имеют одинаковый вес селекторов, решает порядок файлов. -->
+<link rel="stylesheet" href="css/icons.min.css?v=0911120fa7">
+<link rel="stylesheet" href="css/app.min.css?v=a2d98dfb08">
+</head>
+<body>
+<div id="toastArea"></div>
+<!-- Сеанс хранится в localStorage (ярлык с ключом входит поверх чужого сеанса, см. auth.js).
+     Скрипт нужен, чтобы при обновлении страницы не мелькал экран входа. -->
+<script>var _usr=null;try{_usr=JSON.parse(localStorage.getItem('sglmark_user')||sessionStorage.getItem('sglmark_user')||localStorage.getItem('massak_user')||'null')}catch{}try{var _th=(_usr&&_usr.uiTheme)||localStorage.getItem('ui.theme')||'light';if(_th!=='dark')document.documentElement.setAttribute('data-theme','light');var _st=(_usr&&_usr.role!=='admin')?'strict':((_usr&&_usr.uiStyle)||localStorage.getItem('ui.style')||'strict');if(['light-blue','emerald','ocean','warm','indigo'].indexOf(_st)>=0)document.documentElement.setAttribute('data-style',_st)}catch{}if(_usr&&_usr.role){document.documentElement.setAttribute('data-role',_usr.role);if(_usr.role==='operator'||_usr.role==='shop'){document.documentElement.className+=' op-kiosk op-on-home op-boot'}document.write('<style>#loginScreen{display:none!important}#mainApp{display:flex!important}</style>')}</script>
+
+<!--#include modals/stockCfgModal.html-->
+<!--#include modals/stockQtyModal.html-->
+<!--#include modals/devModal.html-->
+<!--#include modals/tsdNameModal.html-->
+
+<!--#include modals/lblPrinterModal.html-->
+<!--#include modals/termModal.html-->
+<!--#include modals/aggBoxModal.html-->
+<!--#include modals/aggSetModal.html-->
+
+<!--#include modals/catModal.html-->
+
+<!--#include modals/nkModal.html-->
+<!--#include modals/ordModal.html-->
+<!--#include modals/ordDetailModal.html-->
+
+<!--#include modals/certSelModal.html-->
+<!--#include modals/lblPrintConfirmModal.html-->
+<div id="loginScreen"><div class="lg-bg" id="lgBg" aria-hidden="true"></div><div class="lb">
+  <div class="ll"><div class="lli"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#fff"><path d="M7.325 6.625h1.35a0.7 0.7 0 0 1 0.7 0.7V22.625000000000004H24.675000000000004a0.7 0.7 0 0 1 0.7 0.7v1.35a0.7 0.7 0 0 1 -0.7 0.7H7.325a0.7 0.7 0 0 1 -0.7 -0.7V7.325a0.7 0.7 0 0 1 0.7 -0.7z"/><rect x="13.03" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="19.43" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="19.43" width="2.75" height="2.75" rx="0.7"/></g><g fill="#fff" fill-opacity=".45"><rect x="19.43" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="19.43" width="2.75" height="2.75" rx="0.7"/></g></svg></div><span class="logo-w">Sgl<b>Mark</b></span></div>
+  <div class="lg-hi"><b id="lgHi">Добрый день</b><span>Войдите, чтобы продолжить работу</span></div>
+  <div class="lf"><label for="lU">Пользователь</label><input class="li" id="lU" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <div class="lf"><label for="lP">Пароль</label><input class="li" id="lP" type="password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <div class="le" id="lE"></div>
+  <button type="button" class="lbtn" onclick="doLogin()">Войти</button>
+</div></div>
+
+<!--#include modals/confirmModal.html-->
+
+<!--#include modals/prodDateModal.html-->
+
+<!--#include modals/userModal.html-->
+<!--#include modals/tsdQrModal.html-->
+
+<!--#include modals/lblAccessModal.html-->
+
+<!-- Фон рабочих экранов — как у экрана входа: мягкое свечение и «плавающие» модули DataMatrix -->
+<div class="lg-bg app-bg" id="appBg" aria-hidden="true"></div>
+<div class="app" id="mainApp" style="display:none">
+<nav class="sidebar">
+  <div class="logo" onclick="logoHome(event)" title="На главную" role="link"><div class="logo-icon"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#fff"><path d="M7.325 6.625h1.35a0.7 0.7 0 0 1 0.7 0.7V22.625000000000004H24.675000000000004a0.7 0.7 0 0 1 0.7 0.7v1.35a0.7 0.7 0 0 1 -0.7 0.7H7.325a0.7 0.7 0 0 1 -0.7 -0.7V7.325a0.7 0.7 0 0 1 0.7 -0.7z"/><rect x="13.03" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="6.62" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="22.62" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="19.43" width="2.75" height="2.75" rx="0.7"/><rect x="19.43" y="19.43" width="2.75" height="2.75" rx="0.7"/></g><g fill="#fff" fill-opacity=".45"><rect x="19.43" y="9.83" width="2.75" height="2.75" rx="0.7"/><rect x="13.03" y="13.03" width="2.75" height="2.75" rx="0.7"/><rect x="16.23" y="16.23" width="2.75" height="2.75" rx="0.7"/><rect x="9.83" y="19.43" width="2.75" height="2.75" rx="0.7"/></g></svg></div><span class="logo-w">Sgl<b>Mark</b></span><button type="button" class="sidebar-toggle" onclick="toggleSidebar(event)" title="Свернуть меню" aria-label="Свернуть меню"><i class="ic ic-left"></i></button></div>
+  <!-- Пункты сгруппированы в карточки (.nav-group). admin-only на обёртке — только если
+       admin-only всё её содержимое, иначе скрываются отдельные пункты внутри. -->
+  <div class="nav-group">
+    <div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Честный знак</span></div>
+    <button type="button" class="nav-item admin-only" onclick="nav('catalog')" id="n-catalog"><span class="ni"><i class="ic ic-catalog"></i></span>Каталог товаров</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('orders')" id="n-orders"><span class="ni"><i class="ic ic-order-km"></i></span>Заказы КМ</button>
+    <button type="button" class="nav-item" onclick="nav('stock')" id="n-stock"><span class="ni"><i class="ic ic-stack"></i></span>Остаток КМ</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('party')" id="n-party"><span class="ni"><i class="ic ic-batch"></i></span>Партионный учёт</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('report')" id="n-report"><span class="ni"><i class="ic ic-apply"></i></span>Отчёт о нанесении</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('vsd')" id="n-vsd"><span class="ni"><i class="ic ic-vetis"></i></span>Ветеринарные документы</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('circ')" id="n-circ"><span class="ni"><i class="ic ic-circ-in"></i></span>Ввод в оборот</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('circ-out')" id="n-circ-out"><span class="ni"><i class="ic ic-circ-out"></i></span>Вывод из оборота</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('agg')" id="n-agg"><span class="ni"><i class="ic ic-layers"></i></span>Агрегация</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Операции с весами</span></div>
+    <button type="button" class="nav-item" onclick="nav('upload')" id="n-upload" title="Загрузка КМ в весы МАССА-К"><span class="ni"><i class="ic ic-upload"></i></span><span class="nav-l">Загрузка КМ в весы<small class="nav-src nav-src-mk">МАССА-К</small></span></button>
+    <button type="button" class="nav-item" onclick="nav('download')" id="n-download" title="Выгрузка с весов МАССА-К"><span class="ni"><i class="ic ic-download"></i></span><span class="nav-l">Выгрузка с весов<small class="nav-src nav-src-mk">МАССА-К</small></span></button>
+    <button type="button" class="nav-item" onclick="nav('weigh')" id="n-weigh" title="Взвешивание и печать — терминалы Тензо-М"><span class="ni"><i class="ic ic-term"></i></span><span class="nav-l">Взвешивание и печать<small class="nav-src nav-src-tm">Тензо-М</small></span></button>
+  </div>
+  <div class="nav-group admin-only">
+    <div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Шаблоны этикеток на термопринтер</span></div>
+    <button type="button" class="nav-item" onclick="nav('labels')" id="n-labels"><span class="ni"><i class="ic ic-tag"></i></span>Шаблоны</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">Проверка КМ</span></div>
+    <button type="button" class="nav-item" onclick="nav('validation')" id="n-validation"><span class="ni"><i class="ic ic-km-check"></i></span>Валидация</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-section" onclick="toggleNavGroup(this)"><span class="nav-section-t">История операций</span></div>
+    <button type="button" class="nav-item" onclick="nav('hist-dl')" id="n-hist-dl"><span class="ni"><i class="ic ic-hist-dl"></i></span>Последние выгрузки с весов</button>
+    <button type="button" class="nav-item" onclick="nav('hist-valrep')" id="n-hist-valrep"><span class="ni"><i class="ic ic-clipboard-check"></i></span>Отчёты валидации</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('upd')" id="n-upd"><span class="ni"><i class="ic ic-upd"></i></span>Сборка для УПД</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('shop-admin')" id="n-shop-admin"><span class="ni"><i class="ic ic-shop"></i></span>Отчёты магазинов</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('hist-util')" id="n-hist-util"><span class="ni"><i class="ic ic-apply"></i></span>Отчёты о нанесении</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('hist-circ')" id="n-hist-circ"><span class="ni"><i class="ic ic-circ-in"></i></span>Отчёты о вводе в оборот</button>
+    <button type="button" class="nav-item admin-only" onclick="nav('hist-withdraw')" id="n-hist-withdraw"><span class="ni"><i class="ic ic-circ-out"></i></span>Отчёты о выводе из оборота</button>
+  </div>
+  <!-- Карточка пользователя внизу меню (сюда переезжает меню из шапки, см. _applyRole в auth.js) -->
+  
+</nav>
+<div class="mob-nav-backdrop" id="mobNavBackdrop" onclick="closeMobNav()" aria-hidden="true"></div>
+<div class="main">
+<div class="topbar"><button type="button" class="btn btn-g btn-sm topbar-icon-btn mob-menu-btn" id="mobMenuBtn" onclick="toggleMobNav()" title="Меню" aria-label="Открыть меню"><i class="ic ic-menu"></i></button><button type="button" class="op-home-btn" onclick="opHome()" title="На главную" aria-label="На главную"><i class="ic ic-left"></i><span>Главная</span></button><div class="tb-head"><span class="tb-ic" id="tIc" aria-hidden="true"></span><div class="tb-tx"><div class="tb-crumbs" id="tCrumbs"></div><h2 id="tT">Устройства</h2><p id="tS">Управление весовым оборудованием</p></div></div><div style="display:flex;align-items:center;gap:8px;margin-left:auto"><button type="button" class="btn btn-g btn-sm topbar-btn admin-only" onclick="openBalanceModal()" id="topBalanceBtn" title="Баланс по товарным группам"><i class="ic ic-coins"></i> Баланс</button><div class="nt-wrap admin-only"><button type="button" class="btn btn-g btn-sm topbar-icon-btn" id="ntBtn" onclick="ntToggle()" aria-label="Уведомления"><i class="ic ic-bell"></i><span class="nt-dot" id="ntDot" style="display:none">0</span></button><div class="nt-panel" id="ntPanel"><div class="nt-head"><span>Уведомления</span><button type="button" class="btn btn-g btn-sm" onclick="ntClearAll()" title="Убрать все уведомления из списка"><i class="ic ic-broom"></i> Очистить</button></div><div class="nt-list" id="ntList"></div></div></div><div class="st-wrap admin-only"><button type="button" class="btn btn-g btn-sm topbar-icon-btn" id="styleBtn" onclick="styleToggle()" title="Стиль оформления" aria-label="Стиль оформления" aria-haspopup="true" aria-expanded="false"><i class="ic ic-palette"></i></button><div class="st-panel" id="stylePanel" role="menu" aria-label="Стиль оформления"><div class="st-panel-h"><span>Стиль оформления</span><small>Сохраняется в профиле</small></div><div class="st-grid"><button type="button" class="st-opt" data-st="strict" onclick="setUiStyle('strict')"><span class="st-prev st-prev-strict"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Графит</b><small>Строгий · тёмное меню</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="light-blue" onclick="setUiStyle('light-blue')"><span class="st-prev st-prev-blue"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Сапфир</b><small>Светлое · синий</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="emerald" onclick="setUiStyle('emerald')"><span class="st-prev st-prev-emerald"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Изумруд</b><small>Светлое · бирюза</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="ocean" onclick="setUiStyle('ocean')"><span class="st-prev st-prev-ocean"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Океан</b><small>Синее меню · светлый</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="warm" onclick="setUiStyle('warm')"><span class="st-prev st-prev-warm"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Карамель</b><small>Тёплый · янтарь</small></span><i class="ic ic-check st-opt-ck"></i></button><button type="button" class="st-opt" data-st="indigo" onclick="setUiStyle('indigo')"><span class="st-prev st-prev-indigo"><span class="st-p-sb"><i></i><i class="a"></i><i></i></span><span class="st-p-mn"><b></b><em></em></span></span><span class="st-opt-t"><b>Аметист</b><small>Светлое · индиго</small></span><i class="ic ic-check st-opt-ck"></i></button></div></div></div><button type="button" class="btn btn-g btn-sm topbar-icon-btn" onclick="toggleTheme()" id="themeBtn"><i class="ic ic-moon"></i></button><div class="um-wrap"><button type="button" class="um-btn" id="umBtn" onclick="umToggle()" aria-haspopup="true" aria-expanded="false"><i class="ic ic-user um-ava"></i><span class="um-ini" id="umIni"></span><span class="um-nm"><span id="topUserName"></span><span class="um-role" id="umBtnRole"></span></span><i class="ic ic-down um-caret"></i></button>
+<div class="um-menu" id="umMenu">
+  <div class="um-card">
+    <span class="um-av um-av-lg" id="umCardAva"><i class="ic ic-user"></i></span>
+    <div class="um-card-t"><div class="um-card-n" id="umCardName"></div><div class="um-card-r" id="umCardRole"></div></div>
+  </div>
+  <button type="button" class="um-item admin-only" onclick="umGo('settings')"><i class="ic ic-gear"></i> Настройки</button>
+  <button type="button" class="um-item um-big" onclick="opBigToggle()" role="switch" aria-checked="false" id="umBigBtn"><i class="ic ic-fit"></i> Крупный режим<span class="um-sw" aria-hidden="true"></span></button>
+  <button type="button" class="um-item um-exit" onclick="umLogout()"><i class="ic ic-exit"></i> Выйти</button>
+</div></div></div></div>
+<div class="content">
+
+<!-- ГЛАВНАЯ ОПЕРАТОРА: плитки действий (op-home.js); бокового меню у оператора нет. -->
+<!-- Полный экран браузер включает только по действию пользователя, поэтому подсказка
+     видна, пока он выключен; клик в любом месте тоже разворачивает. -->
+<!-- ГЛАВНАЯ АДМИНИСТРАТОРА — сводка, графики, «требует внимания» (static/js/insights.js) -->
+<!--#include sections/dash.html-->
+
+
+<!--#include sections/home.html-->
+
+<!-- SETTINGS (обёртка с вкладками: Устройства / СУЗ / Пользователи) -->
+<!--#include sections/settings.html-->
+
+<!-- CATALOG -->
+<!--#include sections/catalog.html-->
+
+<!-- ORDERS -->
+<!--#include sections/orders.html-->
+
+<!-- STOCK (остаток КМ — остаток пула, из которого оператор выгружает в весы) -->
+<!--#include sections/stock.html-->
+
+<!-- UPLOAD -->
+<!-- Скрытые <select> — источник значений для upload.js/downloads.js;
+     плитки и переключатели рисует scBind (app.js). -->
+<!--#include sections/upload.html-->
+
+<!-- DOWNLOAD -->
+<!--#include sections/download.html-->
+
+<!-- LABELS (принтеры Zebra/ZPL + визуальный редактор шаблонов этикеток) -->
+<!--#include sections/labels.html-->
+<!--#include sections/weigh.html-->
+
+<!-- PARTY NUMBERS (партионный учёт ЧЗ) -->
+<!--#include sections/party.html-->
+
+<!-- ВСД МЕРКУРИЙ -->
+<!--#include sections/vsd.html-->
+
+<!-- REPORT -->
+<!--#include sections/report.html-->
+
+<!-- CIRC -->
+<!--#include sections/circ.html-->
+
+<!-- WITHDRAW (Вывод из оборота, LK_RECEIPT) -->
+<!--#include sections/circ-out.html-->
+
+<!-- AGGREGATION (коробки, КИТУ) -->
+<!--#include sections/agg.html-->
+<!--#include sections/shop.html-->
+<!--#include sections/shop-admin.html-->
+<!--#include sections/upd.html-->
+
+<!-- HISTORY -->
+<!--#include sections/hist-dl.html-->
+
+<!--#include sections/hist-valrep.html-->
+
+<!--#include sections/hist-util.html-->
+
+<!--#include sections/hist-circ.html-->
+
+<!--#include sections/hist-withdraw.html-->
+
+<!--#include sections/validation.html-->
+
+
+
+<!--#include modals/histCodesModal.html-->
+<!--#include modals/updModal.html-->
+<!--#include modals/valBatchModal.html-->
+<!--#include modals/shopBatchModal.html-->
+
+<!-- ВАЖНО: окно НЕ должно лежать внутри .section — неактивная секция display:none
+     и скрывает всё поддерево, даже fixed-модалку с .open. -->
+
+<!-- Восстановление отчётов валидации: корзина + отчёты из журнала кодов -->
+<!--#include modals/valRecModal.html-->
+<!--#include modals/dlReportModal.html-->
+<!--#include modals/balanceModal.html-->
+<!-- Скрипты собраны tools/build_static.py из static/js/*.js (порядок — BUNDLES):
+     первая часть грузится до bwip-js, вторая — после. -->
+<script src="js/app-core.min.js?v=8ab3f1ab6d"></script>
+<script src="js/app-ui.min.js?v=c0086bf57b"></script>
+<div id="appDebug" style="position:fixed;bottom:0;left:0;right:0;background:#1a0000;color:#ff6666;font-family:monospace;font-size:11.5px;padding:4px 8px;z-index:99999;display:none;max-height:80px;overflow:auto"></div>
+<script>
+/* Панель ошибок внизу экрана раньше открывалась сама при ЛЮБОЙ ошибке —
+   в том числе при безобидных сбоях внешних скриптов (плагин КриптоПро,
+   bwip-js с CDN), которые при жёсткой перезагрузке (Ctrl+Shift+R, кэш
+   не используется) срабатывают почти всегда. Из-за этого после каждого
+   Ctrl+Shift+R пользователя "выкидывало" на чёрное окно лога.
+   Теперь ошибки уходят в консоль браузера (F12), а панель включается
+   только вручную: ?debug=1 в адресе или localStorage.sglmark_debug='1'. */
+var _appDebugOn=(function(){try{return location.search.indexOf('debug=1')>=0||localStorage.getItem('sglmark_debug')==='1'}catch(e){return false}})();
+function _appDebugLog(text){
+  console.error(text);
+  if(!_appDebugOn)return;
+  var d=document.getElementById('appDebug');
+  if(d){d.style.display='block';d.innerHTML+=text+'<br>'}
+}
+window.onerror=function(msg,url,line){_appDebugLog('[ERR] '+msg+' (строка '+line+')')};
+window.addEventListener('unhandledrejection',function(e){_appDebugLog('[ERR] Promise: '+((e.reason&&e.reason.message)||e.reason))});
+console.log('[APP]  загружен');
+/* ══ START ══ */
+/* Быстрый старт: при открытии грузим только мелкие справочники, нужные
+   сразу. Каталог и товарные группы грузит вход (_applyRole/_applyLogin),
+   заказы — сам раздел «Заказы КМ» при открытии. Списки выгрузок и
+   истории отчётов не нужны для первого экрана: подтягиваются фоном через
+   секунду, когда главная уже нарисована (разделы, где они нужны, при
+   открытии всё равно загружают их заново). Раньше всё это — включая
+   полный список заказов на сотни КБ — грузилось до показа главной. */
+(async()=>{try{await Promise.all([lFT(),lSuz()]);wsInit();console.log('[APP]  OK')}catch(e){console.error('[APP] Init:',e)}})();
+setTimeout(function(){Promise.all([lDlHist(),lUtilHist(),lCircHist()]).catch(function(e){console.error('[APP] Фоновая загрузка:',e)})},1000);
+</script>
+</div><!-- /.content -->
+</div><!-- /.main -->
+</div><!-- /.app -->
+</body>

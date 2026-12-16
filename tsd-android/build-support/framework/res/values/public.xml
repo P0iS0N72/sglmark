@@ -1,0 +1,23 @@
+<resources>
+  <public type="attr" name="theme" id="0x01010000"/>
+  <public type="attr" name="label" id="0x01010001"/>
+  <public type="attr" name="icon" id="0x01010002"/>
+  <public type="attr" name="name" id="0x01010003"/>
+  <public type="attr" name="exported" id="0x01010010"/>
+  <public type="attr" name="launchMode" id="0x0101001d"/>
+  <public type="attr" name="screenOrientation" id="0x0101001e"/>
+  <public type="attr" name="configChanges" id="0x0101001f"/>
+  <public type="attr" name="minSdkVersion" id="0x0101020c"/>
+  <public type="attr" name="maxSdkVersion" id="0x01010271"/>
+  <public type="attr" name="versionCode" id="0x0101021b"/>
+  <public type="attr" name="versionName" id="0x0101021c"/>
+  <public type="attr" name="windowSoftInputMode" id="0x0101022b"/>
+  <public type="attr" name="targetSdkVersion" id="0x01010270"/>
+  <public type="attr" name="allowBackup" id="0x01010280"/>
+  <public type="attr" name="hardwareAccelerated" id="0x010102d3"/>
+  <public type="attr" name="usesCleartextTraffic" id="0x010104ec"/>
+  <public type="style" name="Theme.Material.Light.NoActionBar" id="0x01030241"/>
+  <public type="attr" name="drawable" id="0x01010199"/>
+  <public type="attr" name="roundIcon" id="0x0101052c"/>
+  <public type="attr" name="required" id="0x0101028e"/>
+</resources>

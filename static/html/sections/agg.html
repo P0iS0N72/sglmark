@@ -1,0 +1,48 @@
+<div class="section" id="s-agg">
+
+  <!-- Как это работает — четыре шага; подробности — в «Как работает агрегация» внизу. -->
+  <div class="ag-steps">
+    <div class="ag-step"><span>1</span><div><b>Соберите коробку</b><small>сканером здесь или «Коробки» на взвешивании</small></div></div>
+    <div class="ag-step"><span>2</span><div><b>Наклейте этикетку</b><small>шаблон с полем «Код коробки (КИТУ)»</small></div></div>
+    <div class="ag-step"><span>3</span><div><b>Введите коды в оборот</b><small>как обычно, по кодам пачек</small></div></div>
+    <div class="ag-step"><span>4</span><div><b>Отправьте в ГИС МТ</b><small>«Формирование упаковки» с подписью</small></div></div>
+  </div>
+  <!-- Сводка по статусам — она же фильтр списка коробок. -->
+
+  <div class="ag-kpis" id="agKpis"></div>
+
+  <div class="card ag-card">
+    <div class="card-h">
+      <div class="card-t"><i class="ic ic-layers"></i> Коробки <span class="ag-cnt" id="agCnt"></span></div>
+      <div class="flt-bar ag-tools">
+        <label class="ag-prn" title="Принтер этого рабочего места: сюда печатаются этикетки коробок из «Агрегации». Запоминается для вашего пользователя в этом браузере."><i class="ic ic-printer"></i><select class="inp inp-sm" id="agPrn" aria-label="Принтер этикеток коробок" onchange="agPrnSet(this.value)"></select></label>
+        <input class="inp inp-sm" id="agQ" placeholder="Поиск: КИТУ, товар или код" aria-label="Поиск коробок" oninput="agRender()">
+        <button type="button" class="btn btn-g btn-sm" onclick="agRefresh(true)" title="Обновить статусы в ГИС МТ"><i class="ic ic-refresh"></i></button>
+        <button type="button" class="btn btn-g btn-sm" onclick="agSettings(1)" title="Формат КИТУ, ёмкость и шаблон этикетки коробки"><i class="ic ic-gear"></i></button>
+        <button type="button" class="btn btn-p btn-sm" onclick="agNew()"><i class="ic ic-plus"></i> Новая коробка</button>
+      </div>
+    </div>
+    <div class="ag-bulk" id="agBulk" hidden>
+      <label class="ag-chk"><input type="checkbox" id="agAll" onchange="agSelAll(this.checked)"><span id="agSelN">Выбрано: 0</span></label>
+      <div class="ag-bulk-a">
+        <button type="button" class="btn btn-g btn-sm" id="agBPrint" onclick="agPrintSel()"><i class="ic ic-printer"></i> Этикетки</button>
+        <button type="button" class="btn btn-g btn-sm" id="agBUnpack" onclick="agSend('unpack')"><i class="ic ic-undo"></i> Расформировать</button>
+        <button type="button" class="btn btn-p btn-sm" id="agBSend" onclick="agSend('agg')"><i class="ic ic-send-off"></i> Отправить в ГИС МТ</button>
+        <button type="button" class="btn btn-d btn-sm" id="agBDel" onclick="agDeleteSel()"><i class="ic ic-trash"></i> Удалить</button>
+      </div>
+    </div>
+    <div class="card-b ag-list" id="agList"></div>
+  </div>
+
+  <details class="ag-help">
+    <summary><i class="ic ic-doc"></i> Как работает агрегация</summary>
+    <ol>
+      <li><b>Соберите коробку.</b> «Новая коробка» → сканируйте коды пачек, или включите «Коробки» на экране «Взвешивание»: каждая напечатанная этикетка ляжет в текущую коробку. Коробка закрывается сама при заполнении.</li>
+      <li><b>Наклейте этикетку коробки</b> с кодом КИТУ — шаблон с полем «Код коробки (КИТУ)» (DataMatrix или штрихкод).</li>
+      <li><b>Введите коды в оборот</b> как обычно. Коробку отправляйте <u>после</u> ввода в оборот: ввод по кодам пачек расформировывает уже сформированную коробку.</li>
+      <li><b>Отправьте коробки в ГИС МТ</b> — документ «Формирование упаковки» с подписью. После обработки КИТУ виден в Честном знаке: покупатель принимает всю коробку одним сканом.</li>
+      <li><b>Изменить состав</b> сформированной коробки — откройте её: сканируйте код, чтобы добавить, «×» у кода — изъять, затем «Отправить изменения» (документ «Трансформация упаковки»).</li>
+      <li><b>Расформировать</b> — коробка больше не существует в ГИС МТ. Его КИТУ повторно использовать нельзя: «Пересобрать в новую коробку» создаст коробку с новым КИТУ и теми же кодами. Вывод из оборота кода из коробки расформировывает её автоматически.</li>
+    </ol>
+  </details>
+</div>

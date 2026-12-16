@@ -1,0 +1,18 @@
+<div class="overlay" id="ordDetailModal"><div class="modal" style="max-width:700px">
+  <div class="modal-t"><i class="ic ic-clipboard"></i> <span id="odTitle">Заказ КМ</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:12px">
+    <div><b>GTIN:</b> <span id="odGtin"></span></div>
+    <div><b>Количество:</b> <span id="odQty"></span></div>
+    <div><b>Статус:</b> <span id="odStatus"></span></div>
+    <div><b>Буфер:</b> <span id="odBuffer"></span></div>
+    <div><b>Тип оплаты:</b> <span id="odPayType"></span></div>
+  </div>
+  <div id="odKmError" style="display:none;font-size:11px;color:var(--red);background:var(--red-bg);border:1px solid rgba(239,82,82,.15);border-radius:var(--r);padding:8px 12px;margin-bottom:12px"></div>
+  <div style="font-size:11px;font-weight:600;margin-bottom:6px">Коды маркировки (<span id="odCount">0</span>)</div>
+  <div class="od-codes" id="odCodes" role="list" aria-label="Список кодов маркировки заказа"></div>
+  <div class="modal-f">
+    <button type="button" class="btn btn-g" onclick="$('ordDetailModal').classList.remove('open')">Закрыть</button>
+    <button type="button" class="btn btn-s op-hidden" id="odDownBtn" onclick="odDownload()"><i class="ic ic-download"></i> CSV</button>
+    <button type="button" class="btn btn-p" id="odToStockBtn" style="display:none" onclick="oToStock(_odId)"><i class="ic ic-stack"></i> Отправить в остаток</button>
+  </div>
+</div></div>

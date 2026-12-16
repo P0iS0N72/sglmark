@@ -1,0 +1,25 @@
+<div class="section" id="s-hist-valrep">
+<div class="card vr-wrap lf-stick">
+  <div class="card-h" style="flex-wrap:wrap;gap:8px">
+    <div class="card-t"><i class="ic ic-clipboard"></i> Отчёты валидации</div>
+    <div class="flt-bar vr-tools">
+      <button type="button" class="btn btn-s btn-sm admin-only vr-batch-btn" id="valBatchBtn" style="display:none" onclick="valBatchOpen()" title="Отправить отмеченные отчёты в «Нанесение» и «Ввод в оборот» одним действием"><i class="ic ic-upload"></i> В ГИС МТ</button>
+      <input class="inp" id="valSavedSearch" placeholder="Поиск..." aria-label="Поиск по отчётам валидации" style="width:160px" oninput="valSessGoPage(1)">
+      <span id="valSavedCount" style="font-size:11.5px;color:var(--text-muted)"></span>
+      <div class="date-flt"><span class="date-flt-ic" title="Фильтр по дате производства"><i class="ic ic-calendar"></i></span><input id="valProdDateFilter" type="date" aria-label="Фильтр по дате производства" onchange="valSessGoPage(1)"><button type="button" class="date-flt-clr" title="Сбросить фильтр по дате" aria-label="Сбросить фильтр по дате" onclick="document.getElementById('valProdDateFilter').value='';valSessGoPage(1)"><i class="ic ic-close"></i></button></div>
+      <button type="button" class="btn btn-g btn-sm admin-only" onclick="valPrintForm()" title="Печать выбранных отчётов"><i class="ic ic-printer"></i> Печать</button>
+      <span id="valMergeWhy" style="display:none;font-size:11.5px;color:var(--yellow)"></span>
+      <button type="button" class="btn btn-v btn-sm" id="valMergeBtn" style="display:none" onclick="valMergeSelected()"><i class="ic ic-merge"></i> Объединить (<span id="valMergeCnt">0</span>)</button>
+      <button type="button" class="vr-ref" id="valRefBtn" onclick="valRefresh()" title="Обновить список — фильтры, поиск и страница сохраняются" aria-label="Обновить список"><i class="ic ic-refresh"></i></button>
+      <button type="button" class="btn btn-d btn-sm admin-only" id="valDelSelBtn" style="display:none" onclick="valDelSelected()"><i class="ic ic-trash"></i> Удалить</button>
+    </div>
+  </div>
+  <div class="ct-bar lf-bar" id="valLfb" style="display:none"></div>
+  <div class="card-b" style="padding:0">
+    <div id="valSavedList" style="display:flex;flex-direction:column;gap:0">
+      <div class="empty" style="padding:28px"><div class="empty-i"><i class="ic ic-clipboard"></i></div><div class="empty-t">Нет сохранённых отчётов</div></div>
+    </div>
+    <div id="valSavedPagination"></div>
+  </div>
+</div>
+</div>

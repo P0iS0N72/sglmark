@@ -1,0 +1,136 @@
+<div class="section" id="s-validation">
+<div class="card">
+  <div class="card-h"><div class="card-t"><i class="ic ic-download"></i> Источник для проверки</div></div>
+  <div class="card-b">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+      <!-- "Валидация" первая и активна по умолчанию — основной сценарий. -->
+      <button type="button" class="settings-tab active" data-valmode="standalone" onclick="valModeSwitch('standalone')"><i class="ic ic-search"></i> Валидация</button>
+      <button type="button" class="settings-tab" data-valmode="dl" onclick="valModeSwitch('dl')"><i class="ic ic-download"></i> Валидация из выгрузки с весов</button>
+    </div>
+    <div id="valDlModeDiv">
+      <div class="field" style="margin-bottom:0"><label for="valDl">Выгрузка с весов</label><select class="inp" id="valDl" onchange="valLoad()"></select></div>
+    </div>
+    <!-- Сканирование запускается при открытии вкладки; видимостью панели управляет valModeSwitch. -->
+    <div id="valStandaloneModeDiv" style="display:none"></div>
+  </div>
+</div>
+
+<div class="card" id="valCard" style="display:none;margin-top:12px">
+  <div class="card-h">
+    <div class="card-t"><i class="ic ic-search"></i> Сканирование</div>
+    <div style="display:flex;gap:6px;align-items:center"><span id="valStats" class="tm" style="color:var(--accent2)">0 / 0</span>
+      <button type="button" class="btn btn-g btn-sm" onclick="valFsToggle(true)" title="Режим сканирования на весь экран — крупный счётчик и сигналы"><i class="ic ic-fit"></i> На весь экран</button></div>
+  </div>
+  <div class="card-b">
+    <textarea class="inp" id="valInput" placeholder="Сюда сканируйте КМ..." aria-label="Поле для сканирования кодов маркировки" rows="2" style="font-family:var(--mono);font-size:13px;padding:10px 12px;resize:none;width:100%" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="btn btn-p" onclick="valCheckAll()"><i class="ic ic-search"></i> Проверить все</button>
+      <button type="button" class="btn btn-g" onclick="$('valInput').value='';$('valInput').focus()">Очистить</button>
+      <button type="button" class="btn btn-g" onclick="valReset()">Сброс валидации</button>
+      <button type="button" class="btn btn-g" id="valGismtBtn" onclick="valCheckGismt()" title="Проверить криптохвост кодов на сервере ГИС МТ (не только по формату, а по-настоящему)"><i class="ic ic-satellite"></i> Сверить с ГИС МТ</button>
+      <span id="valBuf" style="font-size:12px;color:var(--text-muted);margin-left:auto">0 кодов</span>
+    </div>
+    <div id="valResult" style="min-height:28px;margin-top:8px"></div>
+    <div class="pw" style="margin-top:6px"><div class="pb" id="valBar" style="width:0%"></div></div>
+    <div class="val-stats">
+      <div class="val-stat"><span class="val-stat-ic vs-all"><i class="ic ic-qr"></i></span><span class="val-stat-tx"><b id="valStatTotal">0</b><span>Всего</span></span></div>
+      <div class="val-stat"><span class="val-stat-ic vs-ok"><i class="ic ic-check"></i></span><span class="val-stat-tx"><b id="valStatOk">0</b><span>Принято</span></span></div>
+      <div class="val-stat"><span class="val-stat-ic vs-wgt"><i class="ic ic-scale"></i></span><span class="val-stat-tx"><b id="valStatWgt">0.000</b><span id="valStatWgtLabel">кг <i class="ic ic-xs ic-check"></i></span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Полноэкранный режим сканирования (valFsToggle): #valInput на время режима
+     переносится сюда вместе с обработчиками, при выходе — возвращается. -->
+<div id="valFs" class="val-fs vfs2" style="display:none">
+  <div class="val-fs-top">
+    <div class="vfs-title">
+      <span class="vfs-ic"><i class="ic ic-check"></i></span>
+      <div class="vfs-tt"><div class="vfs-btn-sp" aria-hidden="true"></div><div class="val-fs-label" id="valFsLabel">Валидация · сканирование</div><div id="valFsName" class="val-fs-name">—</div></div>
+    </div>
+    <div class="vfs-btns">
+      <div class="vfs-clock" aria-label="Текущие дата и время">
+        <div class="vfs-clock-date">
+          <span class="vfs-ci" aria-hidden="true"><i class="ic ic-calendar"></i></span>
+          <span class="vfs-clock-d"><span id="vfsClockW"></span><b id="vfsClockD"></b></span>
+        </div>
+        <span class="vfs-clock-sep" aria-hidden="true"></span>
+        <div class="vfs-clock-time">
+          <svg class="vfs-face" viewBox="0 0 40 40" aria-hidden="true">
+            <circle class="vfs-face-bg" cx="20" cy="20" r="17.5"/>
+            <g class="vfs-face-tk"><line x1="20" y1="5.5" x2="20" y2="8.5"/><line x1="34.5" y1="20" x2="31.5" y2="20"/><line x1="20" y1="34.5" x2="20" y2="31.5"/><line x1="5.5" y1="20" x2="8.5" y2="20"/></g>
+            <line class="vfs-face-h" id="vfsHandH" x1="20" y1="20" x2="20" y2="11.5"/>
+            <line class="vfs-face-m" id="vfsHandM" x1="20" y1="20" x2="20" y2="8"/>
+            <circle class="vfs-face-c" cx="20" cy="20" r="2.2"/>
+          </svg>
+          <span class="vfs-tm" id="vfsClockT">--:--</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-g" onclick="valFsListToggle()" title="Список провалидированных кодов маркировки"><i class="ic ic-clipboard"></i><span class="vfs-bt-l"> Список КМ</span><span class="vfs-bt-s"> Список</span> <span class="vfs-cnt" id="valFsListBtnCnt">0</span></button>
+      <button type="button" class="btn btn-g" onclick="valFsBack()" title="Назад"><i class="ic ic-left"></i><span class="vfs-bt-l"> Назад</span><span class="vfs-bt-s"> Назад</span></button>
+      <button type="button" class="btn btn-p vfs-save" onclick="valSave()"><i class="ic ic-save"></i><span class="vfs-bt-l"> Сохранить отчёт</span><span class="vfs-bt-s"> Сохранить</span></button>
+    </div>
+  </div>
+  <div class="val-fs-body">
+    <div class="val-fs-main vfs-card">
+      <div class="vfs-ring" id="vfsRingBox">
+        <svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="vfsGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#10b981"/></linearGradient>
+            <radialGradient id="vfsFill" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="currentColor" stop-opacity=".14"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+          <circle class="vfs-ring-halo" cx="110" cy="110" r="106"/>
+          <circle class="vfs-ring-fill" cx="110" cy="110" r="90"/>
+          <circle class="vfs-ring-bg" cx="110" cy="110" r="96"/><circle class="vfs-ring-fg" id="vfsRing" cx="110" cy="110" r="96"/></svg>
+        <div class="vfs-ring-in">
+          <div class="val-fs-count"><span id="valFsOk">0</span></div>
+          <div id="valFsOf" class="val-fs-of"></div>
+        </div>
+      </div>
+      <div id="valFsWgt" class="val-fs-wgt"></div>
+      <div id="valFsUnit" class="val-fs-unit"></div>
+      <div id="valFsLast" class="val-fs-last">Сканируйте код маркировки</div>
+      <div id="valFsSlot" class="val-fs-slot"></div>
+      <div class="val-fs-mini vfs-chips">
+        <span class="vfs-chip ok"><i class="ic ic-check"></i>Принято <b id="vfsOkN">0</b></span>
+        <span class="vfs-chip err"><i class="ic ic-x-circle"></i>Ошибок <b id="valFsFail">0</b></span>
+        <span class="vfs-chip dup"><i class="ic ic-refresh"></i>Повторов <b id="valFsDup">0</b></span>
+      </div>
+    </div>
+    <div class="val-fs-side vfs-card">
+      <div class="val-fs-side-t"><i class="ic ic-clock"></i> Последние сканы</div>
+      <div id="valFsHist" class="vfs-hist"></div>
+    </div>
+  </div>
+  <!-- Список провалидированных КМ (см. valFsListToggle) -->
+  <div id="valFsList" class="val-fs-list" style="display:none">
+    <div class="val-fs-list-h">
+      <div style="font-weight:800;font-size:18px">Провалидированные КМ: <span id="valFsListCnt">0</span></div>
+      <input class="inp" id="valFsListQ" placeholder="Поиск по коду…" aria-label="Поиск по коду" oninput="_valFsListRender()" style="max-width:280px">
+      <button type="button" class="btn btn-g" onclick="valFsListToggle()"><i class="ic ic-close"></i> Закрыть</button>
+    </div>
+    <div class="val-fs-list-b"><table class="tbl"><thead><tr><th class="tc" style="width:56px">№</th><th>Код маркировки</th><th class="tr" style="width:120px">Вес / кол-во</th></tr></thead><tbody id="valFsListBody"></tbody></table></div>
+  </div>
+</div>
+
+<div class="card" id="valTable" style="display:none;margin-top:12px">
+  <div class="card-h" style="flex-wrap:wrap;gap:8px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="card-t"><i class="ic ic-clipboard"></i> Результат валидации</div>
+      <label class="val-date-chip" for="valRepProdDate"><i class="ic ic-calendar"></i><span>Дата производства</span>
+        <input class="inp" id="valRepProdDate" type="date" onchange="valRepProdDateChanged(this.value)"></label>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-s btn-sm op-hidden" onclick="valCsv()"><i class="ic ic-download"></i> CSV полный</button>
+      <button type="button" class="btn btn-v btn-sm op-hidden" onclick="valToReport()"><i class="ic ic-upload"></i> Нанесение <span class="val-okmark" title="только принятые коды"><i class="ic ic-check"></i></span></button>
+      <button type="button" class="btn btn-s btn-sm op-hidden" onclick="valToCirc()"><i class="ic ic-refresh"></i> Оборот <span class="val-okmark" title="только принятые коды"><i class="ic ic-check"></i></span></button>
+      <button type="button" class="btn btn-p btn-sm" onclick="valSave()"><i class="ic ic-save"></i> Сохранить</button>
+    </div>
+  </div>
+  <div class="card-b" style="padding-bottom:0">
+    <div style="overflow-x:auto"><table><thead><tr><th style="width:30px">№</th><th style="width:150px">Статус</th><th>Код КМ (24 символа)</th><th>Наименование</th><th style="width:80px;text-align:right" id="valMassColHeader">Масса, кг</th><th style="width:30px"></th></tr></thead><tbody id="valTB"></tbody></table></div>
+    <div id="valPgBox"></div>
+    <div id="valTotalRow" class="val-total" style="display:none">
+      <div class="val-total-main"><span class="val-total-ic"><i class="ic ic-stack"></i></span><span>Итого</span><b id="valTotalKg">0.000</b><span id="valTotalKgLabel">кг</span></div>
+      <div class="val-total-sub">Валидировано <b id="valTotalOk">0</b> из <b id="valTotalAll">0</b><span class="val-total-bar"><i id="valTotalBar"></i></span></div>
+    </div>
+  </div>
+</div>
+</div>

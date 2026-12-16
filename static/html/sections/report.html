@@ -1,0 +1,39 @@
+<!-- ОТЧЁТ О НАНЕСЕНИИ — в стиле «Вывода из оборота»: шапка раздела и шаги -->
+<div class="section" id="s-report"><div class="cw">
+<div class="card cw-card">
+  <div class="cw-hero">
+    <span class="cw-hero-ic"><i class="ic ic-apply"></i></span>
+    <div class="cw-hero-t"><b>Отчёт о нанесении КМ</b><span>Документ ГИС МТ «Отчёт о нанесении» — подтверждение нанесения кодов</span></div>
+  </div>
+  <div class="cw-body">
+  <div class="cw-step"><b>1</b>Откуда коды</div>
+  <div class="cw-stack">
+  <div class="field"><label for="rSrc">Источник данных</label><select class="inp" id="rSrc" onchange="rToggle()"><option value="">— не выбрано —</option><option value="download">Из истории выгрузок</option><option value="validation">Результат валидации</option><option value="file">Загрузить из CSV файла</option></select></div>
+  <div id="rDlDiv"><div class="field"><label for="rDl">Выгрузка</label><select class="inp" id="rDl" onchange="rDlChanged()"></select></div></div>
+  <div id="rFileDiv" style="display:none"><div class="field"><label for="rFile">CSV файл</label><input type="file" accept=".csv,.txt" class="inp" id="rFile" onchange="rFileLoad(this)"></div><div id="rFileInfo" style="font-size:11.5px;margin-bottom:6px"></div></div>
+  <div id="rValDiv" style="display:none">
+    <div class="field"><label for="rValSel">Отчёт валидации</label><select class="inp" id="rValSel" onchange="rValSelChanged()"><option value="">— выберите отчёт —</option></select></div>
+    <div id="rValInfo" style="display:none;padding:10px 12px;border-radius:var(--r);background:var(--green-bg);border:1px solid rgba(32,212,146,.15);font-size:12px;margin-bottom:8px"><div id="rValName" style="font-weight:600;margin-bottom:4px"></div><i class="ic ic-check" style="color:var(--green);vertical-align:-3px;margin-right:4px"></i><span id="rValCount" style="font-weight:700">0</span> шт <span id="rValWgtWrap">&nbsp;·&nbsp; <span id="rValWgt" style="color:var(--accent2);font-weight:700">0.000</span> кг</span></div>
+  </div>
+  </div>
+  <div class="cw-step"><b>2</b>Параметры отчёта</div>
+  <div class="cw-fg">
+  <div class="field"><label for="rPG">Товарная группа</label><select class="inp" id="rPG" onchange="rBatchSync()"></select></div>
+  <div class="field"><label for="rProdDate">Дата производства</label><input class="inp" id="rProdDate" type="date" onchange="rProdDateChanged()"></div>
+  <div class="field"><label for="rExpDate">Срок годности</label><input class="inp" id="rExpDate" type="date"></div>
+  </div>
+  <div id="rBatchDiv" style="display:none">
+    <div class="cw-fg">
+      <div class="field" id="rBatchSelF"><label for="rBatch">Номер партии (из резерва)</label><select class="inp" id="rBatch" onchange="rBatchSelected()"></select></div>
+      <div class="field"><label for="rBatchManual" id="rBatchManL">…или ввести вручную</label><input class="inp" id="rBatchManual" onchange="rBatchCheck()" placeholder="GTIN + ГГММДД + номер"></div>
+    </div>
+    <div id="rBatchHint" style="font-size:11px;color:var(--text-dim);margin:-4px 0 8px"></div>
+    <div id="rBatchWarn" style="font-size:11.5px;margin-bottom:8px;min-height:16px"></div>
+  </div>
+  </div>
+  <div class="cw-foot">
+    <button type="button" class="btn cw-go" onclick="rSend()"><span class="cw-go-t">Отправить отчёт о нанесении</span></button>
+    <div id="rRes" class="cw-res"></div>
+  </div>
+</div>
+</div></div>

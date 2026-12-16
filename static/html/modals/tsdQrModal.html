@@ -1,0 +1,22 @@
+<!-- QR для устройства (ТСД или телефон): установка приложения и подключение.
+     Открывается из окна пользователя (users.js/umKeyQr); ссылку на APK ставит _umTsdDraw(). -->
+<div class="overlay" id="tsdQrModal"><div class="modal tq-modal">
+  <div class="modal-h"><div class="modal-t"><span class="mh-ic"><i class="ic ic-qr"></i></span><span class="tq-tt">Подключение устройства<small id="tqSub"></small></span></div>
+    <button type="button" class="close" onclick="umKeyQr(0)"><i class="ic ic-close"></i></button></div>
+  <div class="tq-grid">
+    <div class="tq-card">
+      <div class="tq-h"><span class="tq-n">1</span><div><b>Установить приложение</b><span>камерой телефона или ТСД</span></div></div>
+      <div class="tq-img" id="umTsdApkQr"></div>
+      <div class="tq-f"><a class="tq-link" download="sglmark-tsd.apk" id="umTsdApk"><i class="ic ic-download"></i> APK <span id="umTsdVer"></span></a>
+        <button type="button" class="tq-dl" onclick="umQrDl('apk')" title="Скачать QR установки картинкой PNG"><i class="ic ic-image"></i> PNG</button></div>
+    </div>
+    <div class="tq-card">
+      <div class="tq-h"><span class="tq-n">2</span><div><b>Подключить</b><span>в приложении: «Подключение»</span></div></div>
+      <div class="tq-img" id="umTsdKeyQr"></div>
+      <div class="tq-f"><span class="tq-warn"><i class="ic ic-key"></i> содержит ключ входа</span>
+        <button type="button" class="tq-dl" onclick="umQrDl('key')" title="Скачать QR подключения картинкой PNG"><i class="ic ic-image"></i> PNG</button></div>
+    </div>
+  </div>
+  <div class="modal-f tq-foot"><button type="button" class="btn btn-g" onclick="umQrDl('card')" title="Оба QR на одной картинке — удобно распечатать и повесить у рабочего места"><i class="ic ic-download"></i> Оба QR одной картинкой</button>
+    <button type="button" class="btn btn-p" onclick="umKeyQr(0)">Готово</button></div>
+</div></div>

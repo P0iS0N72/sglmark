@@ -1,0 +1,7 @@
+<div class="overlay" id="nkModal"><div class="modal" style="max-width:500px">
+  <div class="modal-t"><i class="ic ic-box"></i> Загрузить из национального каталога</div>
+  
+  <div id="nkGroupDiv"><div class="row"><div class="col field"><label for="nkPG">Товарная группа</label><select class="inp" id="nkPG"></select></div><div class="col field" style="max-width:110px"><label for="nkLim">Лимит</label><input class="inp" id="nkLim" type="number" value="100" min="1" max="1000"></div></div></div>
+  <div id="nkStatus" style="font-size:11px;margin-top:8px;min-height:18px"></div>
+  <div class="modal-f"><button type="button" class="btn btn-g" onclick="$('nkModal').classList.remove('open')">Отмена</button><button type="button" class="btn btn-v" id="nkBtn" onclick="nkExec()"><i class="ic ic-box"></i> Загрузить</button></div>
+</div></div>

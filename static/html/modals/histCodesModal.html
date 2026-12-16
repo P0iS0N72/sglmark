@@ -1,0 +1,14 @@
+<div class="overlay" id="histCodesModal"><div class="modal hcm" role="dialog" aria-labelledby="histCodesTitle">
+  <div class="hcm-h">
+    <span class="hcm-ic"><i class="ic ic-clipboard"></i></span>
+    <div class="hcm-tt"><div class="hcm-t" id="histCodesTitle">Коды маркировки</div><div class="hcm-s" id="histCodesSub"></div></div>
+    <button type="button" class="btn btn-s hcm-btn" id="histCodesCsvBtn" onclick="histCodesCsv()" title="Скачать коды в CSV"><i class="ic ic-download"></i> CSV</button>
+    <button type="button" class="close hcm-x" onclick="$('histCodesModal').classList.remove('open')" title="Закрыть" aria-label="Закрыть"><i class="ic ic-close"></i></button>
+  </div>
+  <div class="hcm-err" id="histCodesErr" style="display:none"></div>
+  <div class="hcm-bar">
+    <div class="hcm-info" id="histCodesInfo"></div>
+    <label class="hcm-q"><i class="ic ic-search"></i><input type="text" id="histCodesQ" placeholder="Найти код…" autocomplete="off" oninput="histCodesFilter()" aria-label="Найти код"></label>
+  </div>
+  <div class="hcm-b" id="histCodesBody"></div>
+</div></div>

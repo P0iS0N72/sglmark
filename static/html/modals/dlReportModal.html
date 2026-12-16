@@ -1,0 +1,16 @@
+<div class="overlay" id="dlReportModal"><div class="modal" style="max-width:1600px;width:92%">
+  <div class="modal-h" style="flex-wrap:wrap;gap:8px"><div class="modal-t"><i class="ic ic-chart"></i> Отчёт — <span id="dlRepCount">0</span> строк</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button type="button" class="btn btn-s btn-sm op-hidden" onclick="dlRepCsv()"><i class="ic ic-download"></i> CSV</button><button type="button" class="btn btn-v btn-sm op-hidden" onclick="dlToReport()"><i class="ic ic-upload"></i> Нанесение</button><button type="button" class="btn btn-p btn-sm op-hidden" onclick="dlToCirc()"><i class="ic ic-refresh"></i> Оборот</button><button type="button" class="btn btn-g btn-sm" onclick="goValidation()"><i class="ic ic-search"></i> Валидация</button><button type="button" class="close" onclick="dlReportClose()"><i class="ic ic-close"></i> </button></div></div>
+  <div class="modal-b">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div><b><i class="ic ic-box"></i> Итого:</b> <span id="dlRepTotal" style="color:var(--green);font-weight:700">0</span> кг <span id="dlRepDev" style="font-weight:600"></span></div>
+        <div style="display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:8px;padding:4px 10px 4px 12px">
+          <label for="dlRepProdDate" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--text-muted);white-space:nowrap"><i class="ic ic-calendar"></i> Дата производства</label>
+          <input class="inp" id="dlRepProdDate" type="date" style="padding:4px 6px;font-weight:700;color:var(--green);width:150px" onchange="dlRepProdDateChanged(this.value)">
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center"><input class="inp" id="dlRepSearch" placeholder="Поиск..." aria-label="Поиск по записям выгрузки" style="width:200px" oninput="dlRepRender()"><span id="dlRepFiltered" style="font-size:11.5px;color:var(--text-muted)"></span></div>
+    </div>
+    <div class="dlrep-scroll"><table><thead><tr><th style="width:30px">№</th><th>Наименование</th><th style="width:130px">GTIN</th><th>Код КМ</th><th style="width:90px">Масса (кг)</th><th class="admin-only" style="width:30px"></th></tr></thead><tbody id="dlRepTB"></tbody></table></div>
+  </div>
+</div></div>
