@@ -913,6 +913,7 @@ def clear_val_sessions(actor: str = ""):
         _trash_put(list(state.val_sessions), "удалены все отчёты", actor)
         state.val_sessions[:] = []
         _save_sess([])
+    prior_codes.invalidate()
     return {"ok": True}
 
 
@@ -928,6 +929,7 @@ def delete_val_session(sess_id: str, actor: str = ""):
         _save_sess([])
     km_events.delete_detail("val", sess_id)
     doc_link.forget(sess_id)
+    prior_codes.invalidate()
     return {"ok": True}
 
 
@@ -941,6 +943,156 @@ def get_val_session_prior(sess_id: str):
     out = prior_codes.detail(_with_docs_ro(s)[0])
     out["ok"] = True
     return out
+
+
+def _row_km_key(row: dict) -> str:
+    """Ключ КМ строки отчёта (как в val_codes.keys_of и doc_link._session_keys_calc)."""
+    for field in ("scanned", "code"):
+        k = doc_link.km_key(row.get(field))
+        if k:
+            return k
+    return ""
+
+
+def _recalc_weight_kg(ok_rows: list) -> str:
+    """Пересчитать массу проверенных строк, кг (как _valMassG в validation-check.js)."""
+    total_g = 0.0
+    unit_cache: dict = {}
+    for r in ok_rows:
+        try:
+            w = float(r.get("weight") or 0)
+        except (TypeError, ValueError):
+            w = 0.0
+        if w <= 0 and r.get("goodsType") != "weight":
+            gt = _row_gtin(r)
+            if gt not in unit_cache:
+                unit_cache[gt] = unit_mass.unit_g(gt)
+            w = unit_cache[gt]
+        total_g += w
+    return f"{total_g / 1000:.3f}"
+
+
+@router.post("/{sess_id}/remove-prior")
+async def remove_val_session_prior(sess_id: str, request: Request):
+    """Удалить все повторяющиеся КМ (уже отправлявшиеся/бывшие в ранних отчётах)."""
+    body = await request.json()
+    return await run_in_threadpool(_remove_prior, sess_id, body if isinstance(body, dict) else {})
+
+
+def _remove_prior(sess_id: str, body: dict):
+    actor = str(body.get("actor") or "").strip()
+    delete_if_empty = bool(body.get("delete_if_empty"))
+    with state.val_sessions_lock:
+        s0 = next((x for x in state.val_sessions if str(x.get("id", "")) == str(sess_id)), None)
+        if not s0:
+            return {"ok": False, "error": "Отчёт не найден"}
+        user = next((x for x in state.users_db if x.get("login") == actor), None)
+        role = str((user or {}).get("role") or "")
+        if role == "operator":
+            same_owner = (str(s0.get("user_id") or "") == str((user or {}).get("id") or "")
+                          or str(s0.get("user_login") or "") == actor)
+            if not same_owner:
+                return JSONResponse({"ok": False, "error": "Можно изменять только свои отчёты"}, status_code=403)
+        elif role != "admin":
+            require_role(actor, "admin")
+        shown = _with_docs_ro(s0)[0]
+        lock = _lock_info(shown)
+        if lock["locked"]:
+            return JSONResponse({"ok": False, "locked": True,
+                                 "error": "Отчёт уже передан в ГИС МТ (" + ", ".join(lock["lockedBy"]).lower()
+                                          + ") — удалять коды нельзя"}, status_code=409)
+    try:
+        from app.services import circ_queue
+        if any(q.get("state") == "wait" and str(q.get("valSessionId") or "") == str(sess_id)
+               for q in circ_queue.list_items()):
+            return JSONResponse({"ok": False, "locked": True,
+                                 "error": "Ввод в оборот по этому отчёту уже в очереди на отправку — удалять коды нельзя"},
+                                status_code=409)
+    except SQLAlchemyError as e:
+        log.warning("Очередь ввода в оборот не проверена перед удалением повторов: %s", e)
+
+    bad_keys = prior_codes.keys(shown)
+    if not bad_keys:
+        return {"ok": True, "removed": 0, "remaining": int(s0.get("okCount") or 0),
+                "totalWgtKg": str(s0.get("totalWgtKg") or "0.000")}
+
+    deleted_session = False
+    gone = None
+    updated = None
+    removed_count = 0
+    with state.val_sessions_lock:
+        s = next((x for x in state.val_sessions if str(x.get("id", "")) == str(sess_id)), None)
+        if not s:
+            return {"ok": False, "error": "Отчёт не найден"}
+        lock = _lock_info(_with_docs_ro(s)[0])
+        if lock["locked"]:
+            return JSONResponse({"ok": False, "locked": True,
+                                 "error": "Отчёт уже передан в ГИС МТ (" + ", ".join(lock["lockedBy"]).lower()
+                                          + ") — удалять коды нельзя"}, status_code=409)
+        new_report = []
+        seen_keep = set()
+        removed_ok = 0
+        removed_rows = 0
+        for r in (s.get("report") or []):
+            k = _row_km_key(r)
+            if k and (k in bad_keys or k in seen_keep):
+                removed_rows += 1
+                if r.get("scanned"):
+                    removed_ok += 1
+                continue
+            if k:
+                seen_keep.add(k)
+            new_report.append(r)
+        removed_count = removed_ok or removed_rows
+        ok_rows = [r for r in new_report if r.get("scanned")]
+        if not ok_rows:
+            if not delete_if_empty:
+                if role != "admin":
+                    return {"ok": False, "allPrior": True, "canDelete": False,
+                            "removed": removed_rows, "remaining": 0,
+                            "error": "Все коды в этом отчёте уже использовались ранее. Попросите администратора удалить отчёт целиком."}
+                return {"ok": False, "allPrior": True, "canDelete": True,
+                        "removed": removed_rows, "remaining": 0,
+                        "error": "Все коды в этом отчёте уже использовались ранее. Удалить отчёт целиком?"}
+            require_role(actor, "admin")
+            gone = dict(s)
+            _trash_put([gone], f"все {removed_rows} КМ были повторными — удалён целиком", actor)
+            state.val_sessions[:] = [x for x in state.val_sessions if str(x.get("id", "")) != str(sess_id)]
+            _save_sess([])
+            deleted_session = True
+        else:
+            prev_copy = dict(s)
+            _trash_put([prev_copy], f"удалено повторяющихся КМ: {removed_count}", actor)
+            old_scanned = s.get("scanned") or []
+            if old_scanned:
+                new_scanned = [c for c in old_scanned if doc_link.km_key(c) not in bad_keys]
+            else:
+                new_scanned = [r["scanned"] for r in ok_rows]
+            s["report"] = new_report
+            s["okMap"] = {str(i): r["scanned"] for i, r in enumerate(new_report) if r.get("scanned")}
+            s["scanned"] = new_scanned
+            s["total"] = len(new_report)
+            s["okCount"] = len(ok_rows)
+            s["failCount"] = len(s.get("fails") or [])
+            s["pendingCount"] = max(0, len(new_report) - len(ok_rows) - s["failCount"])
+            s["totalWgtKg"] = _recalc_weight_kg(ok_rows)
+            if actor and str(s.get("user_login") or "") != actor:
+                s["editedBy"] = actor
+            _save_sess([sess_id])
+            updated = dict(s)
+
+    _meta_cache.pop(str(sess_id), None)
+    _assign_cache["sig"] = None
+    doc_link.forget(sess_id)
+    prior_codes.invalidate()
+    if deleted_session:
+        km_events.delete_detail("val", sess_id)
+        log_op(actor, "Удалён отчёт валидации (все КМ повторные)", _sess_title(gone or {}))
+        return {"ok": True, "deletedSession": True, "removed": removed_count, "remaining": 0}
+    km_events.record_val_session(updated)
+    log_op(actor, "Удалены повторяющиеся КМ из отчёта валидации",
+           f"{_sess_title(updated)}: удалено {removed_count} КМ, осталось {updated['okCount']} КМ ({updated['totalWgtKg']} кг)")
+    return {"ok": True, "removed": removed_count, "remaining": updated["okCount"], "totalWgtKg": updated["totalWgtKg"]}
 
 
 @router.put("/{sess_id}/sent")
@@ -1172,6 +1324,7 @@ def _merge_val_sessions(_body: dict):
         state.val_sessions[:] = [s for s in state.val_sessions if str(s.get("id", "")) not in keep_out]
         state.val_sessions.insert(0, merged)
         _save_sess([merged.get("id")])
+    prior_codes.invalidate()
     log_op(actor, "Объединены отчёты валидации",
            f"{_sess_title(merged)}: {len(sessions)} шт. → {merged['okCount']} КМ, дата производства {prod_date}"
            + (f", повторных КМ отброшено: {len(cross_dups)}" if cross_dups else ""))

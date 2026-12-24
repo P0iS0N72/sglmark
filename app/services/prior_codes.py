@@ -131,16 +131,28 @@ def _sig(s: dict) -> tuple:
     return s.get("date"), s.get("okCount"), len(rep) if isinstance(rep, list) else -1, _own(s)
 
 
+def _sessions_stamp() -> tuple[int, int, set[str]]:
+    """Отпечаток текущего списка отчётов (кол-во, хэш, живые id) для кэша."""
+    with state.val_sessions_lock:
+        snap = tuple((str(s.get("id") or ""), int(s.get("okCount") or 0),
+                      str(s.get("date") or s.get("createdAt") or ""))
+                     for s in state.val_sessions)
+    return len(snap), hash(snap), {x[0] for x in snap if x[0]}
+
+
 def for_sessions(sessions: list) -> dict:
     """{id отчёта: кратко} — только у отчётов, чьи коды уже отправлялись."""
-    ver, n_all = hist_store.version(), len(state.val_sessions)
+    ver = hist_store.version()
+    n_all, snap_hash, live_ids = _sessions_stamp()
+    stamp = (n_all, snap_hash)
     res: dict = {}
     todo = []
     with _cache_lock:
         for s in sessions:
             sid = str(s.get("id") or "")
             hit = _cache.get(sid)
-            if hit and hit[0] == ver and hit[1] == n_all and hit[2] == _sig(s):
+            stale_ref = bool(hit and hit[3] and hit[3].get("sessId") and hit[3]["sessId"] not in live_ids)
+            if hit and not stale_ref and hit[0] == ver and hit[1] == stamp and hit[2] == _sig(s):
                 if hit[3]:
                     res[sid] = hit[3]
             elif sid:
@@ -156,7 +168,7 @@ def for_sessions(sessions: list) -> dict:
                 _cache.clear()
             for s in todo:
                 sid = str(s.get("id"))
-                _cache[sid] = (ver, n_all, _sig(s), got.get(sid))
+                _cache[sid] = (ver, stamp, _sig(s), got.get(sid))
         res.update({k: v for k, v in got.items() if v})
     return res
 
@@ -175,13 +187,13 @@ def text(p: dict | None) -> str:
     return f"{p['n']} КМ {what}" + (f" ({d.astimezone(TZ):%d.%m %H:%M})" if d else "")
 
 
-def detail(sess: dict) -> dict:
-    """Подробно для окна: ранние документы и отчёты, общие коды."""
+def _query(sess: dict) -> tuple[dict, dict, dict]:
+    """Общая выборка повторов: (by_doc, by_sess, {km_key: set(kinds)})."""
     sid = str(sess.get("id") or "")
     cut, own = _cut(sess), _own(sess)
     codes: dict = {}
     if not sid or not cut:
-        return {"docs": [], "sessions": [], "total": 0, "codes": []}
+        return {}, {}, {}
     with db_read() as conn:
         rows = conn.execute(_sql("""
             SELECT d.kind, d.row_id, d.doc_id, d.created_at, d.status, d.val_session_id, v.km_key
@@ -213,6 +225,27 @@ def detail(sess: dict) -> dict:
         e = by_sess.setdefault(other, {"id": str(other), "at": _iso(od), "user": login, "n": 0})
         e["n"] += 1
         codes.setdefault(key, set()).add("sess")
+    return by_doc, by_sess, codes
+
+
+def keys(sess: dict) -> set[str]:
+    """Полное множество km_key всех повторяющихся кодов отчёта (без обрезки)."""
+    return set(_query(sess)[2].keys())
+
+
+def invalidate() -> None:
+    """Сбросить кэш повторов для всех отчётов (после удаления/слияния/правки)."""
+    with _cache_lock:
+        _cache.clear()
+
+
+def detail(sess: dict) -> dict:
+    """Подробно для окна: ранние документы и отчёты, общие коды."""
+    by_doc, by_sess, codes = _query(sess)
+    sid = str(sess.get("id") or "")
+    if sid and not codes:
+        with _cache_lock:
+            _cache.pop(sid, None)
     docs = sorted(by_doc.values(), key=lambda x: str(x["at"]), reverse=True)
     docs.sort(key=lambda x: _KINDS.index(x["kind"]))
     sessions = sorted(by_sess.values(), key=lambda x: x["at"], reverse=True)

@@ -97,7 +97,7 @@ function _valVsdLine(v,sid){
     var allBusy=opts.length&&opts.every(function(o){return o.busy});
     var how=v.manual?(v.dup?'вручную · повтор':''):v.found?'':allBusy?'все заняты':'не выбран';
     var howTip=v.dup?'Выбран вручную; этот же ВСД стоит и в другом отчёте':allBusy?'Все ВСД на дату уже стоят в других отчётах — можно выбрать вручную':'ВСД не выбран — выберите';
-    return '<div class="vsdb is-multi'+(v.manual?' is-manual':v.found?'':' is-choose')+'" title="'+esc(v.found?tip:'Выберите ВСД')+'" onclick="event.stopPropagation()">'+ic
+    return '<div class="vsdb is-multi'+(v.manual?' is-manual':v.found?'':' is-choose')+'"'+(cur?' data-vsd-uuid="'+esc(cur)+'"':'')+' title="'+esc(v.found?tip:'Выберите ВСД')+'" onclick="event.stopPropagation()">'+ic
       +'<div class="vsdb-b">'+_valVsdHead(total,how,howTip)
       +'<span class="vsdb-sw"><select class="vsdb-sel" aria-label="ВСД для отчёта" onchange="valVsdPick(\''+sidJs+'\',this)">'
       +'<option value=""'+(cur?'':' selected')+'>'+(cur?'— подобрать заново —':'— выберите ВСД —')+'</option>'
@@ -108,7 +108,7 @@ function _valVsdLine(v,sid){
       +_valVsdX(sid)+'</div>';
   }
   var num=((v.series||'')+' '+(v.number||'')).trim();
-  return '<div class="vsdb'+(v.manual?' is-manual':'')+'" title="'+esc(tip)+'" onclick="event.stopPropagation()">'+ic
+  return '<div class="vsdb'+(v.manual?' is-manual':'')+'"'+(v.uuid?' data-vsd-uuid="'+esc(v.uuid)+'"':'')+' title="'+esc(tip)+'" onclick="event.stopPropagation()">'+ic
     +'<div class="vsdb-b">'+_valVsdHead(total,num?'№ '+esc(num):'')
     +'<div class="vsdb-v" title="Номер ВСД (UUID) — выделите, чтобы скопировать">'+esc(v.uuid||'')+'</div></div>'
     +(v.volume?'<span class="vsdb-kg">'+esc(_valVsdKg(v))+'</span>':'')
@@ -119,18 +119,27 @@ function _valVsdLine(v,sid){
 /* Коды отчёта уже отправлялись раньше: пересканировали то, что уже
    наносили или вводили в оборот (app/services/prior_codes.py). */
 var _VAL_PRIOR={circ:'уже вводились в оборот',util:'уже наносились',sess:'уже были в другом отчёте'};
+var _valPriorBusy=false;
 function _valPriorDt(iso){var d=new Date(iso||'');return isNaN(d)?'':d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function _valCanCleanPrior(s){
+  return !!(_currentUser&&(_currentUser.role==='admin'||_currentUser.role==='operator')
+    &&s&&!s.locked&&!(s.circQueue&&s.circQueue.state==='wait'));
+}
 function _valPriorLine(s){
   var p=s&&s.prior;if(!p||!_VAL_PRIOR[p.kind])return '';
-  var dt=_valPriorDt(p.at);
-  return '<button type="button" class="vr-prior" onclick="event.stopPropagation();valPriorOpen(\''+esc(String(s.id))+'\')" title="Показать, где уже были эти коды">'
-    +'<i class="ic ic-copy"></i><span><b>'+p.n+' КМ</b> '+_VAL_PRIOR[p.kind]+(dt?' · '+esc(dt):'')+'</span><i class="ic ic-right"></i></button>';
+  var dt=_valPriorDt(p.at),sidJs=esc(String(s.id));
+  return '<div class="vr-prior-row">'
+    +'<button type="button" class="vr-prior" onclick="event.stopPropagation();valPriorOpen(\''+sidJs+'\')" title="Показать, где уже были эти коды">'
+    +'<i class="ic ic-copy"></i><span><b>'+p.n+' КМ</b> '+_VAL_PRIOR[p.kind]+(dt?' · '+esc(dt):'')+'</span><i class="ic ic-right"></i></button>'
+    +(_valCanCleanPrior(s)?'<button type="button" class="vr-prior-del" onclick="event.stopPropagation();valPriorRemove(\''+sidJs+'\')" title="Удалить все повторяющиеся КМ из этого отчёта"><i class="ic ic-trash"></i><span>Удалить повторы</span></button>':'')
+    +'</div>';
 }
 var _VAL_PRIOR_KIND={circ:'Ввод в оборот',util:'Нанесение',sess:'Отчёт валидации'};
 async function valPriorOpen(sid){
   var r;
   try{r=await(await fetch('/api/val-sessions/'+encodeURIComponent(sid)+'/prior')).json()}catch(e){toast(''+e.message,'e');return}
   if(!r||!r.ok){toast(''+((r&&r.error)||'Не удалось получить данные'),'e');return}
+  if(!(r.total||0)){toast('Повторяющихся кодов больше нет — список обновлён','s');await _valFetchPage();return}
   var s=_valSessById(sid)||{};
   _hcmReset('Коды уже отправлялись',(s.name||s.dlName||'Отчёт валидации')+(s.date?' · '+_valPriorDt(s.date):''));
   _histCodesCurrent={codes:(r.codes||[]).map(function(c){return c.k}),name:'повторные КМ'};
@@ -149,14 +158,67 @@ async function valPriorOpen(sid){
       +'<span class="vp-t"><b>Отчёт валидации · '+esc(_valPriorDt(x.at))+'</b><span>'+esc(x.user||'')+'</span></span>'
       +'<span class="vp-n">'+x.n+' КМ</span>'
       +'<button type="button" class="vp-go" onclick="valPriorSess(\''+esc(String(x.id))+'\')" title="Открыть этот отчёт">Открыть<i class="ic ic-right"></i></button></div>'})).join('');
+  var canDel=_valCanCleanPrior(s)&&(r.total||0)>0;
   var n=0;
-  $('histCodesBody').innerHTML='<div class="vp-head">Эти коды уже отправлялись — проверьте, не сканировали ли товар второй раз</div>'
+  $('histCodesBody').innerHTML='<div class="vp-head"><span>Эти коды уже отправлялись — проверьте, не сканировали ли товар второй раз</span>'
+    +(canDel?'<button type="button" class="vp-del" onclick="valPriorRemove(\''+esc(String(sid))+'\','+(r.total||0)+')"><i class="ic ic-trash"></i>Удалить все повторяющиеся ('+(r.total||0)+')</button>':'')
+    +'</div>'
     +'<div class="vp-srcs">'+(src||'<div class="hcm-empty">Ничего не найдено</div>')+'</div>'
     +'<div class="hcm-list">'+(r.codes||[]).map(function(c){var i=n++;
       return '<div class="hcm-row" data-i="'+i+'" onclick="histCodeCopy('+i+')" title="Нажмите, чтобы скопировать код"><span class="hcm-n">'+(i+1)+'</span><span class="hcm-c">'+_codeHtml(c.k)+'</span>'
         +'<span class="vp-w">'+['util','circ','sess'].filter(function(k){return c.w.indexOf(k)>=0}).map(function(k){return '<em class="is-'+k+'">'+(k==='circ'?'оборот':k==='util'?'нанесение':'отчёт')+'</em>'}).join('')+'</span></div>'}).join('')+'</div>'
     +'<div class="hcm-empty" id="histCodesEmpty" style="display:none">Ничего не найдено</div>';
   $('histCodesModal').classList.add('open');
+}
+async function valPriorRemove(sid,knownCount){
+  if(_valPriorBusy)return;
+  _valPriorBusy=true;
+  try{
+    var s=_valSessById(sid)||{},cnt=+knownCount||0;
+    if(!cnt){
+      var info;
+      try{info=await(await fetch('/api/val-sessions/'+encodeURIComponent(sid)+'/prior')).json()}catch(e){toast(''+e.message,'e');return}
+      if(!info||!info.ok){toast(''+((info&&info.error)||'Не удалось получить список повторов'),'e');return}
+      cnt=+info.total||0;
+      if(!cnt){toast('Повторяющихся кодов не найдено','i');await _valFetchPage();return}
+    }
+    var name=s.name||s.dlName||'Отчёт валидации';
+    var ok=await confirmDialog(
+      'Из отчёта «'+name+'» будут удалены все '+cnt+' КМ, которые уже встречались в более ранних документах ГИС МТ или отчётах валидации.\n\nМасса и количество КМ пересчитаются автоматически. Прежняя версия отчёта сохранится в корзине.',
+      {title:'Удалить повторяющиеся КМ: '+cnt,okText:'Удалить ('+cnt+')',okClass:'btn-d'}
+    );
+    if(!ok)return;
+    var actor=_currentUser?_currentUser.login:'';
+    var send=async function(delEmpty){
+      var resp=await fetch('/api/val-sessions/'+encodeURIComponent(sid)+'/remove-prior',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({actor:actor,delete_if_empty:!!delEmpty})
+      });
+      return await resp.json();
+    };
+    var r=await send(false);
+    if(r&&r.allPrior){
+      if(!r.canDelete){toast(''+(r.error||'Все коды в отчёте повторные'),'e',7000);return}
+      var delOk=await confirmDialog(
+        'Все '+cnt+' КМ в этом отчёте уже использовались ранее. После их удаления в отчёте не останется кодов.\n\nУдалить отчёт целиком (в корзину)?',
+        {title:'Отчёт станет пустым',okText:'Удалить отчёт',okClass:'btn-d'}
+      );
+      if(!delOk)return;
+      r=await send(true);
+    }
+    if(!r||!r.ok){toast(''+((r&&r.error)||'Не удалось удалить повторяющиеся КМ'),'e',7000);return}
+    var m=$('histCodesModal');if(m)m.classList.remove('open');
+    if(typeof _valSavedSessId!=='undefined'&&String(_valSavedSessId)===String(sid))_valSavedSessId=null;
+    if(r.deletedSession){
+      delete _valMergeSel[String(sid)];
+      delete _valSelObj[String(sid)];
+      toast('Отчёт удалён в корзину: все '+r.removed+' КМ были повторными','s',6000);
+    }else{
+      toast('Удалено повторяющихся КМ: '+r.removed+', осталось: '+r.remaining+(parseFloat(r.totalWgtKg)>0?' ('+_valKg(r.totalWgtKg)+' кг)':''),'s',6000);
+    }
+    await _valFetchPage();
+  }catch(e){toast(''+(e.message||e),'e')}
+  finally{_valPriorBusy=false}
 }
 /* Ранний отчёт из окна «Коды уже отправлялись» — только просмотр. */
 async function valPriorSess(id){
@@ -619,6 +681,35 @@ function _drawValSessions(){
 
   _renderPagination('valSavedPagination',_valSessPageState,pg.totalPages,'valSessGoPage');
   _valMergeBtnUpd();
+  if(isAdminNow)_valVsdCheckExcess(_valListSeq);
+}
+async function _valVsdCheckExcess(seq){
+  var seen={},uuids=[];
+  _valSessions.forEach(function(s){
+    var u=s&&s.vsd&&s.vsd.found&&s.vsd.uuid;
+    var done=s&&s.circDoc&&_stCls(s.circDoc.status)==='b-g';
+    if(!u||done||seen[u])return;
+    seen[u]=1;uuids.push(u);
+  });
+  if(!uuids.length)return;
+  var r;
+  try{r=await(await fetch('/api/vetis/vsd/excess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uuids:uuids})})).json()}catch(e){return}
+  if(seq!==_valListSeq||!r||!r.items)return;
+  var list=$('valSavedList');if(!list)return;
+  Object.keys(r.items).forEach(function(u){
+    var info=r.items[u];if(!info)return;
+    var bad=info.vsdStatus==='WITHDRAWN',over=!bad&&!!info.isOverproduction;
+    if(!bad&&!over)return;
+    var pct=info.overproductionPercent?(' +'+info.overproductionPercent+'%'):'';
+    var cls=bad?'is-bad':'is-warn';
+    var txt=bad?'аннулирован':'превышение'+pct;
+    var tip=bad?'ВСД аннулирован в «Меркурии» (WITHDRAWN) — ГИС МТ отклонит ввод в оборот':'Превышение объёма производства по ВСД'+pct;
+    Array.prototype.slice.call(list.querySelectorAll('.vsdb[data-vsd-uuid]')).forEach(function(el){
+      if(el.getAttribute('data-vsd-uuid')!==u)return;
+      var h=el.querySelector('.vsdb-h');if(!h||h.querySelector('.vsdb-ex'))return;
+      h.insertAdjacentHTML('beforeend','<span class="vsdb-ex '+cls+'" title="'+esc(tip)+'">'+esc(txt)+'</span>');
+    });
+  });
 }
 
 /* opts.keepOpen — не закрывать экран: valToReport/valToCirc сразу после

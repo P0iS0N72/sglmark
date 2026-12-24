@@ -165,9 +165,8 @@ function rProdDateChanged(){
 }
 
 /* ══ НОМЕР ПАРТИИ (batchNumber в отчёте о нанесении) ══
-   Группы — MK_RULES.batchGroups (API СУЗ 3.0, ред. 68). Молоко, сладости,
-   корма — номер из резерва ГИС МТ; мясные изделия — резерва нет, номер
-   собирается сам: GTIN + дата ГГММДД + внутренний номер, обязателен с 30.10.2026. */
+   Группы — MK_RULES.batchGroups (True API v769.0): для молока, сладостей,
+   кормов и мясных изделий доступен резерв ГИС МТ и проверка /party-numbers/check. */
 function rBatchApplicable(){
   var pg=$('rPG')?$('rPG').value:'';
   return MK_RULES.batchGroups.indexOf(pg)>=0;
@@ -237,6 +236,7 @@ async function rBatchCheck(){
       body:JSON.stringify({partyNumber:num,productionDate:($('rProdDate')?$('rProdDate').value:''),gtin:_rCurrentGtin||'',pg:($('rPG')?$('rPG').value:'')})})).json();
     if(!r.valid){if(warn)warn.innerHTML='<span style="color:var(--red)"><i class="ic ic-x-circle" style="vertical-align:-3px;margin-right:4px"></i>'+esc(r.error||'Номер партии не подходит')+'</span>';return false}
     if(r.warnings&&r.warnings.length&&warn)warn.innerHTML='<span style="color:var(--yellow)"><i class="ic ic-warn" style="vertical-align:-3px;margin-right:4px"></i>'+esc(r.warnings.join('; '))+'</span>';
+    else if(r.source==='registry'&&r.info&&warn)warn.innerHTML='<span style="color:var(--green)"><i class="ic ic-check" style="vertical-align:-3px;margin-right:4px"></i>Партия найдена в реестре ГИС МТ'+(r.info.productionVsd?' · ВСД '+esc(r.info.productionVsd):'')+'</span>';
     return true;
   }catch(e){return true}
 }

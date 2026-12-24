@@ -20,6 +20,7 @@ from app.core.config import VSD_KEEP_DAYS
 from app.core.logging_setup import get_logger
 from app.core.oplog import log_op
 from app.services import vetis_client
+from app.services.suz_client import true_api_call
 from app.stores import state
 
 log = get_logger("sglmark.vetis")
@@ -447,3 +448,73 @@ def refresh_vsd(body: dict = None):
     rows = vsd_store.select(site_guid=site, doc_type="PRODUCTIVE", status="CONFIRMED", date_from=df, date_to=dt)
     return {"ok": True, "rows": rows, "count": len(rows), "lastSync": vsd_store.last_sync(),
             "fetched": r.get("fetched", 0), "busy": bool(r.get("skipped")), "warning": r.get("warning", "")}
+
+
+# ── Проверка статуса ВСД и превышения объёмов (True API /api/v3/true-api/vsd/excess) ──
+_excess_cache: dict = {}
+_excess_lock = threading.Lock()
+_EXCESS_TTL = 300
+
+
+def check_vsd_excess(uuids: list) -> dict:
+    """Статус ВСД в ГИС МТ (CONFIRMED / WITHDRAWN / ...) и флаг превышения объёмов."""
+    norm, seen = [], set()
+    for raw in uuids or []:
+        u = str(raw or "").strip()
+        if not u or u == "-" or not _GUID_RE.match(u):
+            continue
+        k = u.lower()
+        if k not in seen:
+            seen.add(k)
+            norm.append(u)
+    if not norm:
+        return {"ok": True, "items": {}}
+
+    now = time.monotonic()
+    items: dict = {}
+    todo = []
+    with _excess_lock:
+        for u in norm:
+            hit = _excess_cache.get(u.lower())
+            if hit and now - hit[0] < _EXCESS_TTL:
+                items[u] = hit[1]
+            else:
+                todo.append(u)
+
+    err = ""
+    for i in range(0, len(todo), 100):
+        chunk = todo[i:i + 100]
+        r = true_api_call("POST", "/api/v3/true-api/vsd/excess",
+                          body={"vsdList": chunk},
+                          extra_headers={"X-Source-App": "TAPI"})
+        if not r.get("ok"):
+            err = str(r.get("error") or "Не удалось проверить ВСД в ГИС МТ")
+            log.warning("vsd/excess: %s", err)
+            continue
+        results = (r.get("data") or {}).get("results") or []
+        with _excess_lock:
+            if len(_excess_cache) > 2000:
+                _excess_cache.clear()
+            for row in results:
+                if not isinstance(row, dict):
+                    continue
+                vid = str(row.get("vsd") or "").strip()
+                if not vid:
+                    continue
+                rec = {
+                    "vsd": vid,
+                    "vsdStatus": str(row.get("vsdStatus") or ""),
+                    "productGroup": str(row.get("productGroup") or ""),
+                    "gtin": str(row.get("gtin") or ""),
+                    "isOverproduction": bool(row.get("isOverproduction")),
+                    "overproductionPercent": row.get("overproductionPercent"),
+                }
+                _excess_cache[vid.lower()] = (now, rec)
+                items[vid] = rec
+    return {"ok": not err or bool(items), "items": items, "error": err}
+
+
+@router.post("/vsd/excess")
+def check_vsd_excess_api(body: dict = None):
+    body = body or {}
+    return check_vsd_excess(body.get("uuids") or [])

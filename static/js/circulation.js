@@ -131,6 +131,17 @@ async function _ccSendImpl(){
     return p});
   /* Не уходила ли партия в оборот раньше (_warnIfAlreadySent в report.js) */
   if(!await _warnIfAlreadySent(codes,['circ']))return;
+  /* Проверка статуса ВСД (аннулирование / превышение объёмов) по True API /vsd/excess */
+  if(vsd&&_VSD_UUID_RE.test(vsd)){
+    var ex=_ccVsdExcess[vsd];
+    if(ex===undefined)ex=await _ccVsdFetchExcess(vsd);
+    if(ex&&ex.vsdStatus==='WITHDRAWN'){
+      if(!await confirmDialog('Выбранный ВСД аннулирован в «Меркурии» (статус WITHDRAWN). ГИС МТ отклонит ввод в оборот.\n\nВсё равно отправить?',{title:'ВСД аннулирован',okText:'Отправить',okClass:'btn-d'}))return;
+    }else if(ex&&ex.isOverproduction){
+      var pct=ex.overproductionPercent?(' ('+ex.overproductionPercent+'%)'):'';
+      if(!await confirmDialog('По выбранному ВСД зафиксировано превышение объёмов производства'+pct+'.\n\nВсё равно отправить?',{title:'Превышение объёма по ВСД',okText:'Отправить'}))return;
+    }
+  }
   const docBody={participant_inn:inn,owner_inn:inn,producer_inn:inn,production_date:prodDateFmt,production_type:'OWN_PRODUCTION',products};
   const docJson=JSON.stringify(docBody);
   const productDocB64=_utf8ToB64(docJson);
@@ -172,6 +183,32 @@ async function _ccSendImpl(){
    Подбор строго по GTIN и дате выработки (ВСД с другой датой — чужой документ).
    Ведущий ноль GTIN из «Меркурия» нормализует сервер. Ручной ввод не затираем. */
 var _ccVsdRows=[];
+var _ccVsdExcess={};
+var _VSD_UUID_RE=/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+async function _ccVsdFetchExcess(uuid){
+  if(!uuid||!_VSD_UUID_RE.test(uuid))return null;
+  try{
+    var r=await(await fetch('/api/vetis/vsd/excess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uuids:[uuid]})})).json();
+    var info=(r&&r.items&&r.items[uuid])||null;
+    if(info)_ccVsdExcess[uuid]=info;
+    return info;
+  }catch(e){return null}
+}
+async function _ccVsdCheckExcess(uuid){
+  var hint=$('ccVsdHint');
+  if(!hint||!uuid||!_VSD_UUID_RE.test(uuid))return;
+  Array.prototype.slice.call(hint.querySelectorAll('.cc-vsd-ex')).forEach(function(el){el.remove()});
+  var info=_ccVsdExcess[uuid];
+  if(!info)info=await _ccVsdFetchExcess(uuid);
+  if(!info)return;
+  if(($('ccVsd')?$('ccVsd').value.trim():'')!==uuid)return;
+  if(info.vsdStatus==='WITHDRAWN'){
+    hint.insertAdjacentHTML('beforeend','<div class="cc-vsd-ex is-bad">Внимание: ВСД аннулирован в «Меркурии» (WITHDRAWN) — ГИС МТ отклонит ввод в оборот</div>');
+  }else if(info.isOverproduction){
+    var pct=info.overproductionPercent?(' (+'+info.overproductionPercent+'%)'):'';
+    hint.insertAdjacentHTML('beforeend','<div class="cc-vsd-ex is-warn">Превышение объёма производства по ВСД'+esc(pct)+'</div>');
+  }
+}
 
 async function ccVsdAuto(){
   var f=$('ccVsd'),hint=$('ccVsdHint');
@@ -221,6 +258,7 @@ async function ccVsdAuto(){
           +'. Нажмите на поле, чтобы выбрать другой, или впишите номер вручную.'
         : 'Подставлен из ветеринарных документов: '+(_ccVsdRows[0].product||'');
     }
+    _ccVsdCheckExcess(f.value);
   }catch(e){/* без подстановки поле просто останется пустым */}
 }
 
@@ -265,6 +303,7 @@ function ccVsdPick(i){
   f.value=row.uuid||'';
   f.dataset.auto='1';
   ccVsdClose();
+  _ccVsdCheckExcess(f.value);
   /* Выбор запоминается в отчёте валидации — его же возьмёт пакетная отправка */
   if(_ccVsdSess)fetch('/api/val-sessions/'+encodeURIComponent(_ccVsdSess)+'/vsd',{method:'PUT',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({uuid:row.uuid||'',actor:(_currentUser?_currentUser.login:'')})}).catch(function(){});

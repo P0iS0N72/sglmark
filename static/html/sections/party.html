@@ -35,7 +35,7 @@
         </div>
         <div class="pn-row2">
           <div class="field"><label for="pnOwnDate">Дата производства</label><input class="inp" id="pnOwnDate" type="date" oninput="partyOwnBuild()"><div class="pn-pg"></div></div>
-          <div class="field"><label for="pnOwnSer">Серия (1–12) · Enter — ещё номер</label><input class="inp tm" id="pnOwnSer" maxlength="12" oninput="partyOwnBuild()" onkeydown="if(event.key==='Enter'){event.preventDefault();partyOwnAdd()}"><div id="pnOwnSerErr" class="pn-pg"></div></div>
+          <div class="field"><label for="pnOwnSer" title="Enter в поле серии добавляет ещё один номер в список">Серия (1–12)</label><input class="inp tm" id="pnOwnSer" maxlength="12" placeholder="Enter — ещё номер" oninput="partyOwnBuild()" onkeydown="if(event.key==='Enter'){event.preventDefault();partyOwnAdd()}"><div id="pnOwnSerErr" class="pn-pg"></div></div>
         </div>
         <div class="field pn-own-list"><label for="pnOwn">Номера к резервированию</label>
           <textarea class="inp tm" id="pnOwn" rows="2" oninput="partyOwnManual()"></textarea>

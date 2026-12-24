@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=897a4c7f95">
 <meta name="theme-color" content="#0f172a">
 <link rel="stylesheet" href="css/icons.min.css?v=765748008a">
-<link rel="stylesheet" href="css/app.min.css?v=3374f25c80">
+<link rel="stylesheet" href="css/app.min.css?v=cc1f042a5d">
 </head>
 <body>
 <div id="toastArea"></div>
@@ -1423,7 +1423,7 @@ ondrop="event.preventDefault();this.classList.remove('dv');$('dbRestoreFile').fi
 </div>
 <div class="pn-row2">
 <div class="field"><label for="pnOwnDate">Дата производства</label><input class="inp" id="pnOwnDate" type="date" oninput="partyOwnBuild()"><div class="pn-pg"></div></div>
-<div class="field"><label for="pnOwnSer">Серия (1–12) · Enter — ещё номер</label><input class="inp tm" id="pnOwnSer" maxlength="12" oninput="partyOwnBuild()" onkeydown="if(event.key==='Enter'){event.preventDefault();partyOwnAdd()}"><div id="pnOwnSerErr" class="pn-pg"></div></div>
+<div class="field"><label for="pnOwnSer" title="Enter в поле серии добавляет ещё один номер в список">Серия (1–12)</label><input class="inp tm" id="pnOwnSer" maxlength="12" placeholder="Enter — ещё номер" oninput="partyOwnBuild()" onkeydown="if(event.key==='Enter'){event.preventDefault();partyOwnAdd()}"><div id="pnOwnSerErr" class="pn-pg"></div></div>
 </div>
 <div class="field pn-own-list"><label for="pnOwn">Номера к резервированию</label>
 <textarea class="inp tm" id="pnOwn" rows="2" oninput="partyOwnManual()"></textarea>
@@ -2076,7 +2076,7 @@ ondrop="event.preventDefault();this.classList.remove('dv');$('dbRestoreFile').fi
 <div class="modal-b" style="max-height:60vh;overflow-y:auto"><div style="border:1px solid var(--border);border-radius:var(--r2);overflow:hidden"><table><thead><tr><th>Товарная группа</th><th style="text-align:right">Баланс</th></tr></thead><tbody id="balanceModalTB"><tr><td colspan="2" style="text-align:center;color:var(--text-dim)">Загрузка...</td></tr></tbody></table></div></div>
 <div class="modal-f"><button type="button" class="btn btn-g btn-sm" onclick="lBalanceModal()"><i class="ic ic-refresh"></i> Обновить</button></div>
 </div></div>
-<script src="js/app-core.min.js?v=bc353ba2ab"></script>
+<script src="js/app-core.min.js?v=9461ddbfaf"></script>
 <script src="js/app-ui.min.js?v=5843b2cc4e"></script>
 <div id="appDebug" style="position:fixed;bottom:0;left:0;right:0;background:#1a0000;color:#ff6666;font-family:monospace;font-size:11.5px;padding:4px 8px;z-index:99999;display:none;max-height:80px;overflow:auto"></div>
 <script>

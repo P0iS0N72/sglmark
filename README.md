@@ -12,7 +12,7 @@
 
 <br />
 
-[![Version](https://img.shields.io/badge/Version-3.0.1-2563EB?style=flat-square)](https://github.com/P0iS0N72/sglmark/releases/tag/v3.0.1)
+[![Version](https://img.shields.io/badge/Version-3.0.2-2563EB?style=flat-square)](https://github.com/P0iS0N72/sglmark/releases/tag/v3.0.2)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 ![LAN Only](https://img.shields.io/badge/Сеть-Только_локальная_(LAN)-334155?style=flat-square)
 ![Manual Marking](https://img.shields.io/badge/Маркировка-Ручная-D97706?style=flat-square)

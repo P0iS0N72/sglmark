@@ -628,8 +628,9 @@
 /* Вывод из оборота — одна колонка: параметры документа сверху, коды ниже */
 #s-circ-out .cw-grid{grid-template-columns:minmax(0,1fr)}
 #s-circ-out .cw-scan{position:static}
-.cw-row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 220px;gap:0 14px}
+.cw-row3{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) 220px;gap:0 14px}
 .cw-row3>.field{min-width:0}
+.cw-row3 select.inp{width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #s-circ-out .co-doc-g{grid-template-columns:minmax(0,1fr) 220px}
 #s-circ-out #coDocNameDiv{max-width:none}
 @media (min-width:1100px){
@@ -638,7 +639,8 @@
   #s-circ-out .co-doc-h{grid-column:1/-1}
   #s-circ-out .co-doc-g{display:contents}
 }
-@media (max-width:900px){.cw-row3{grid-template-columns:1fr 1fr}.cw-row3>.cw-f-pg{grid-column:1/-1}}
+@media (max-width:1680px){.cw-row3{grid-template-columns:minmax(0,1fr) 220px}.cw-row3>.cw-f-pg{grid-column:1/-1}}
+@media (max-width:900px){.cw-row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cw-row3>.cw-f-pg{grid-column:1/-1}}
 @media (max-width:600px){.cw-row3,#s-circ-out .co-doc-g{grid-template-columns:1fr}}
 @media (max-width:760px){
 

@@ -535,8 +535,10 @@ html:not(.op-kiosk) .content .card-h.ch-dup :is(.ct-search, .sh-search, .srch-w)
 }
 select.inp {
   appearance: auto !important; -webkit-appearance: menulist !important;
-  background-image: none !important; padding-top: 0 !important; padding-bottom: 0 !important;
+  background-image: none !important;
+  padding-top: 0 !important; padding-bottom: 0 !important;
   padding-right: 10px !important; line-height: 38px !important; white-space: nowrap;
+  width: 100%; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis;
 }
 #s-stock .flt-bar select.inp { width: auto !important; min-width: 145px; }
 .ag-tools .ag-prn .inp { width: auto !important; min-width: 210px; max-width: 280px; }

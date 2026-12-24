@@ -379,6 +379,39 @@ def check_party_number(body: dict):
     pg = str(body.get("pg") or "").strip() or _pg_for_gtin(gtin)
     if pg in BATCH_SELF_GROUPS:
         return {"ok": True, "valid": True, "warnings": warnings}
+    # Проверяем сначала локальный резерв (без лишнего сетевого запроса).
+    local_nums = {row["partyNumber"] for row in party_store.select_all()}
+    if number in local_nums:
+        return {"ok": True, "valid": True, "warnings": warnings, "source": "reserve"}
+
+    # Официальный метод True API v770.0: проверка по реестру выпущенных партий.
+    r = true_api_call("POST", "/api/v3/true-api/party-numbers/check", body={"partyNumbers": [number]})
+    if r.get("ok"):
+        info_list = (r.get("data") or {}).get("partyNumberInfo") or []
+        item = next((x for x in info_list if isinstance(x, dict) and x.get("partyNumber") == number), None)
+        if item:
+            err_code = item.get("errorCode")
+            if not err_code:
+                return {
+                    "ok": True, "valid": True, "warnings": warnings, "source": "registry",
+                    "info": {
+                        "gtin": item.get("gtin", ""),
+                        "productionDate": item.get("productionDate", ""),
+                        "expirationDate": item.get("expirationDate", ""),
+                        "productGroup": item.get("productGroup", ""),
+                        "productionVsd": item.get("productionVsd", ""),
+                    },
+                }
+            if err_code == 422:
+                return {"ok": True, "valid": True, "warnings": warnings, "source": "reserve"}
+            if err_code == 404:
+                reserved = _fetch_reserved()
+                if reserved["ok"] and number in {row["partyNumber"] for row in reserved["rows"]}:
+                    return {"ok": True, "valid": True, "warnings": warnings, "source": "reserve"}
+                warnings.append("Партия не найдена ни в резерве, ни в реестре ГИС МТ — проверьте номер")
+                return {"ok": True, "valid": True, "warnings": warnings, "notFound": True}
+
+    # Мягкий фолбэк при недоступности /check: сверяем с резервом.
     reserved = _fetch_reserved()
     if reserved["ok"] and number not in {row["partyNumber"] for row in reserved["rows"]}:
         warnings.append("Номер не найден в резерве ГИС МТ — при отправке отчёта он будет проверен по реестру партий")

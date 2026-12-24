@@ -223,13 +223,14 @@ def suz_token_status():
                 left = int((_dt.fromisoformat(raw) - now).total_seconds())
             except (ValueError, TypeError):
                 left = None
+        fmt = _token_format(tok_val)
         out[key] = {
             "present": has,
-            "format": _token_format(tok_val),
+            "format": fmt,
             "expiresAt": raw,
             "secondsLeft": left,
-            # Срок неизвестен (метка не распарсилась) — считаем, что обновить нужно.
-            "needsRefresh": (not has) or left is None or left <= margin,
+            # Срок неизвестен или старый JWT (отключается 01.01.2027, True API v775.0) — нужно обновить.
+            "needsRefresh": (not has) or fmt == "JWT" or left is None or left <= margin,
             "unknownExpiry": has and left is None,
         }
     # Без connectionId (установка без заказов КМ) токен СУЗ не требуется.

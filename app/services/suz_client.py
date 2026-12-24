@@ -101,7 +101,7 @@ def _looks_like_html(resp) -> bool:
     return t.startswith("<!doctype") or t.startswith("<html")
 
 
-def true_api_call(method, path, params=None, body=None, timeout=30):
+def true_api_call(method, path, params=None, body=None, timeout=30, extra_headers=None):
     token = state.suz_config.get("trueApiToken", "") or state.suz_config.get("clientToken", "")
     if not token:
         return {"ok": False, "error": "Токен True API не настроен. Нажмите «Проверить подключение»."}
@@ -110,6 +110,8 @@ def true_api_call(method, path, params=None, body=None, timeout=30):
     qs = "&".join(f"{k}={v}" for k, v in params.items() if v)
     url = f"{base}{path}?{qs}" if qs else f"{base}{path}"
     headers = {"Content-Type": "application/json", "Accept": "application/json", "Authorization": f"Bearer {token}"}
+    if extra_headers:
+        headers.update(extra_headers)
     try:
         if method.upper() == "GET":
             resp = http_req.get(url, headers=headers, timeout=timeout)

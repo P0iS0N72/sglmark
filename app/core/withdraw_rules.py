@@ -1,6 +1,6 @@
 """Правила документа «Вывод из оборота» (LK_RECEIPT) — единственный источник.
 
-По «Описанию True API ГИС МТ» v767.0 (04.12.2026): параметры LK_RECEIPT, справочники
+По «Описанию True API ГИС МТ» v775.0 (23.12.2026): параметры LK_RECEIPT, справочники
 «Причины выбытия» и «Проверка места осуществления деятельности».
 
 Сервер берёт отсюда причины и их доступность (app/routers/shop_reports.py),
@@ -29,6 +29,7 @@ ACTION_GROUPS = [
         ("MEDICAL_USE", "Использование для медицинского применения"),
         ("VETERINARY_USE", "Использование для ветеринарного применения"),
         ("CAR_SERVICE_USE", "Использование при техобслуживании или ремонте"),
+        ("FOOD_SERVICE", "Использование для общественного питания"),
         ("DONATION", "Безвозмездная передача"),
     ]),
     ("Списание", [
@@ -55,7 +56,7 @@ ACTIONS_SHORT = {
     "MEDICAL_USE": "Медиц. применение", "VETERINARY_USE": "Ветеринар. применение",
     "BEYOND_EEC_EXPORT": "Экспорт за пределы ЕАЭС", "EAS_TRADE": "Продажа в страны ЕАЭС",
     "BY_SAMPLES": "Продажа по образцам", "DISTANCE": "Дистанц. продажа", "VENDING": "Вендинговый аппарат",
-    "PACKING": "Фасовка", "CAR_SERVICE_USE": "Техобслуживание/ремонт", "STATE_CONTRACT": "Гос. контракт",
+    "PACKING": "Фасовка", "CAR_SERVICE_USE": "Техобслуживание/ремонт", "FOOD_SERVICE": "Общепит", "STATE_CONTRACT": "Гос. контракт",
     "STATE_SECRET": "Гос. тайна", "OTHER": "Другое",
 }
 
@@ -72,6 +73,8 @@ AVAIL = {
     "LOSS": {"except": ["softdrinks"]},
     "DONATION": {"except": ["otp", "ncp", "tobacco"]},
     "EXPIRATION": {"only": ["antiseptic", "grocery", "nabeer", "vetpharma", "toys", "conserve", "petfood", "chemistry", "wheelchairs", "milk", "seafood", "autofluids", "beer", "vegetableoil", "softdrinks", "bio", "fire", "construction", "water"]},
+    # True API v772.0: новая причина «Использование для общественного питания».
+    "FOOD_SERVICE": {"only": ["lp"]},
     "MEDICAL_USE": {"only": ["wheelchairs"]},
     "MISMATCH": {"only": ["beer"]},
     "PACKING": {"only": ["grocery", "petfood", "chemistry", "milk", "meat", "frozen", "radio", "vegetableoil", "sweets", "softdrinks"]},
@@ -80,7 +83,8 @@ AVAIL = {
     "RETAIL": {"except": ["titan"]},
     "RETURN": {"only": ["bicycle", "perfumery", "toys", "chemistry", "lp", "shoes", "furslp", "electronics", "tires"]},
     "STATE_CONTRACT": {"except": ["grocery"]},
-    "STATE_SECRET": {"except": ["alcohol", "nabeer", "cableraw", "beer", "pyrotechnics", "polymer", "industrial", "nicotindev", "sweets", "furslp", "titan", "homeware", "fertilizers"]},
+    # True API v773.0: из исключений STATE_SECRET убран nicotindev.
+    "STATE_SECRET": {"except": ["alcohol", "nabeer", "cableraw", "beer", "pyrotechnics", "polymer", "industrial", "sweets", "furslp", "titan", "homeware", "fertilizers"]},
     "UTILIZATION": {"except": ["softdrinks", "furslp"]},
     # True API v766.0: «Бакалейная продукция» (grocery) добавлена в VENDING.
     "VENDING": {"only": ["carparts", "antiseptic", "grocery", "nabeer", "vetpharma", "perfumery", "toys", "conserve", "petfood", "chemistry", "wheelchairs", "milk", "seafood", "autofluids", "meat", "frozen", "vegetableoil", "softdrinks", "bio", "water", "electronics"]},
@@ -100,6 +104,7 @@ ALTERNATIVES = {
     "MEDICAL_USE": ["OWN_USE", "OTHER"],
     "VETERINARY_USE": ["OWN_USE", "OTHER"],
     "CAR_SERVICE_USE": ["OWN_USE", "OTHER"],
+    "FOOD_SERVICE": ["OWN_USE", "OTHER"],
     "RETURN": ["OTHER"],
     "MISMATCH": ["OTHER"],
 }
